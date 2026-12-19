@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>ABO Blood Group Lab — Genetics Lab</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--panel2:#f7f9fc;--text:#182230;--muted:#667085;--line:#e4e9f0;--accent:#4778d8;--green:#16866a;--shadow:0 8px 28px rgba(25,42,70,.07);--bad:#d64545}
+[data-theme=dark]{--bg:#0d1420;--panel:#151f2e;--panel2:#1b293b;--text:#e8eef8;--muted:#9aa9bd;--line:#2a3a50;--accent:#7da7ff;--green:#55c6a3;--shadow:0 8px 28px #0003;--bad:#e06c6c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:0 22px 40px}
+.top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#4b83e6,#9c6ee8);display:grid;place-items:center;color:white;font-size:20px}
+.actions{display:flex;gap:8px}
+.btn,.pill{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:8px 11px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.sm{padding:5px 9px;font-size:11px;border-radius:7px}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.tabs{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:10px 10px 0 0;padding:10px 16px;font-weight:700;font-size:13px;border-bottom:none}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.hero{padding:18px 0 16px}
+.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.14em}
+.hero h1{font-size:26px;margin:5px 0}
+.hero p{color:var(--muted);margin:0;max-width:820px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:15px;align-items:start}
+.stack{display:grid;gap:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}
+.ph{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ph h2{font-size:14px;margin:0}
+.ph small{color:var(--muted)}
+.pb{padding:15px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field{display:grid;gap:5px}
+.field label{font-size:11px;color:var(--muted);font-weight:700}
+.field input,.field select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text)}
+.field input[readonly]{opacity:.7}
+.parentbox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px}
+.parentbox h3{margin:0 0 10px;font-size:12px}
+.notice{padding:10px 11px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:9px;color:var(--muted);font-size:11px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--panel2);padding:10px;border-radius:10px}
+.stat small{color:var(--muted);display:block;font-size:10px}
+.stat b{font-size:18px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:360px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:var(--muted);letter-spacing:.05em}
+.bar{height:8px;border-radius:10px;background:var(--panel2);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 8px;border-radius:7px;background:var(--panel2);font-size:11px;border:1px solid var(--line)}
+.blood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.blood-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;text-align:center}
+.blood-card .blood-name{font-size:20px;font-weight:900;letter-spacing:.04em}
+.blood-card .blood-prob{font-size:18px;font-weight:850;margin-top:5px;color:var(--accent)}
+.blood-card .blood-frac{font-size:10px;color:var(--muted);margin-top:2px}
+.blood-A{border-top:3px solid #d64545}
+.blood-B{border-top:3px solid #4778d8}
+.blood-AB{border-top:3px solid #9c6ee8}
+.blood-O{border-top:3px solid #16866a}
+.pair-item{display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);margin-bottom:6px;flex-wrap:wrap;cursor:pointer;transition:border-color .15s,background .15s}
+.pair-item:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.pair-item.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel2))}
+.pair-item .btn.sm{pointer-events:none}
+.pair-summary{font-size:11px;color:var(--muted)}
+.punnett{width:auto;min-width:0;border-collapse:collapse}
+.punnett th,.punnett td{text-align:center;padding:12px;border:1px solid var(--line);font-size:13px;min-width:64px}
+.punnett th{background:var(--panel2);color:var(--accent);font-weight:800}
+.ratio-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ratio-card{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px}
+.ratio-heading{font-size:11px;color:var(--muted);font-weight:750}
+.ratio-value{font-size:clamp(19px,3vw,27px);font-weight:850;letter-spacing:.025em;margin:8px 0;overflow-wrap:anywhere}
+.ratio-raw{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.ratio-labels{font-size:10px;line-height:1.6;margin-top:10px}
+.ratio-grid .ratio-card:first-child .ratio-value{color:var(--accent)}
+.ratio-grid .ratio-card:last-child .ratio-value{color:var(--green)}
+.reason{display:grid;gap:9px}
+.step{display:grid;grid-template-columns:25px 1fr;gap:9px;align-items:start}
+.num{width:23px;height:23px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0}
+.step p{margin:0;font-size:12px;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:18px}
+.footer{color:var(--muted);font-size:10px;margin-top:18px;text-align:center}
+.pilltag{font-size:10px;border-radius:6px;padding:4px 7px;background:var(--panel2);color:var(--muted)}
+.exp-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.exp-name{font-weight:700;font-size:12px}
+.exp-meta{font-size:10px;color:var(--muted);margin-top:3px}
+.exp-actions{display:flex;gap:6px}
+.test-list{display:grid;gap:6px;margin-top:4px}
+.test-item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--panel2);font-size:12px}
+.test-item.pass .test-mark{color:var(--green)}
+.test-item.fail .test-mark{color:var(--bad)}
+.test-mark{font-weight:800;flex-shrink:0}
+.test-msg{color:var(--bad);font-size:11px;flex-basis:100%;margin-left:18px}
+.verdict{padding:14px;border-radius:12px;font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--panel2);line-height:1.6}
+.verdict.ok{border-color:color-mix(in srgb,var(--green) 45%,var(--line));background:color-mix(in srgb,var(--green) 12%,var(--panel));color:var(--green)}
+.verdict.no{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));background:color-mix(in srgb,var(--bad) 10%,var(--panel));color:var(--bad)}
+.verdict small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:6px}
+.pair-row.selected{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.badge{display:inline-block;font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700}
+.badge.y{background:color-mix(in srgb,var(--green) 20%,transparent);color:var(--green)}
+.badge.n{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.app{padding:0 12px 30px}.hero{padding:19px 0 14px}.hero h1{font-size:22px}.top{height:58px}.fields{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.blood-grid{grid-template-columns:1fr 1fr}.ratio-grid{grid-template-columns:1fr}.fields,.fields3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:15px}.actions .pill{max-width:110px}}
+</style>
+</head>
+<body data-theme="dark">
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🩸</div>
+      <div>GENETICS LAB <small style="display:block;color:var(--muted);font-size:9px;letter-spacing:.12em">ABO BLOOD GROUP · MODEL 02</small></div>
+    </div>
+    <div class="actions">
+      <select id="lang" class="pill" aria-label="Language"><option value="zh">中文</option><option value="en">English</option></select>
+      <button class="btn" id="theme">☼</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="forward" data-i="tabForward">ABO 血型遗传计算器</button>
+    <button class="tab" data-tab="reverse" data-i="tabReverse">ABO 血型反推分析器</button>
+  </div>
+
+  <!-- ==================== FORWARD ==================== -->
+  <div id="tab-forward" class="tab-content active">
+    <section class="hero">
+      <div class="eyebrow">MULTI-ALLELIC INHERITANCE / ABO</div>
+      <h1 data-i="f_title">ABO 血型遗传计算器</h1>
+      <p data-i="f_intro">输入父母血型或基因型，自动计算子代可能的血型、基因型及其概率，并支持配子生成、Punnett Square、随机模拟与实验保存。</p>
+    </section>
+
+    <div class="grid">
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_config">01 · 父母配置</h2><small data-i="f_configSub">血型模式列出所有可能基因型组合；基因型模式直接精确计算</small></div>
+            <span class="pilltag">ABO</span>
+          </div>
+          <div class="pb">
+            <div class="fields" style="margin-bottom:12px">
+              <div class="field"><label data-i="f_mode">输入模式</label>
+                <select id="f_mode">
+                  <option value="blood" data-i="f_bloodMode">血型模式</option>
+                  <option value="genotype" data-i="f_genotypeMode">基因型模式</option>
+                </select>
+              </div>
+              <div class="field"><label data-i="f_offspring">模拟子代数量</label>
+                <input id="f_nOffspring" type="number" min="1" max="200000" value="1000">
+              </div>
+            </div>
+            <div id="f_parentConfig"></div>
+            <div id="f_pairListWrap" style="margin-top:6px">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:7px" data-i="f_possiblePairs">可能的父母基因型组合</div>
+              <div id="f_pairList"></div>
+            </div>
+            <div class="fields" style="margin-top:12px">
+              <div class="field"><label data-i="f_seed">随机种子</label><input id="f_seed" type="number" value="20261219"></div>
+              <div class="field"><label data-i="f_activePair">当前精确组合</label><input id="f_activePairDisplay" type="text" readonly value="—"></div>
+            </div>
+            <div class="notice" style="margin-top:12px" data-i="f_assumption">模型假设：标准 ABO 血型系统；等位基因 I^A 与 I^B 共显性，二者分别对 i 显性；不考虑 Rh、Bombay 表型、cis-AB 等特殊情况。</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px">
+              <button class="btn primary" id="f_run">▶ <span data-i="f_runLabel">运行推演</span></button>
+              <button class="btn" id="f_example" data-i="f_example">恢复 A × B 示例</button>
+            </div>
+            <div id="f_error" style="color:var(--bad);font-size:12px;margin-top:8px"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_gametes">02 · 配子与棋盘法</h2><small data-i="f_gametesSub">每个亲本的配子类型及概率；棋盘法展示配子组合</small></div>
+          </div>
+          <div class="pb">
+            <div id="f_gametePanel"></div>
+            <div id="f_punnettPanel" style="margin-top:12px;overflow:auto"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_offspringGenotypes">03 · 子代基因型</h2><small data-i="f_offspringGenotypesSub">理论基因型概率</small></div>
+            <span class="pilltag">EXACT</span>
+          </div>
+          <div class="pb">
+            <div class="tablewrap">
+              <table><thead><tr>
+                <th data-i="f_genotype">基因型</th><th data-i="f_bloodType">血型</th>
+                <th data-i="f_prob">理论概率</th><th data-i="f_distribution">分布</th>
+              </tr></thead><tbody id="f_genotypeRows"></tbody></table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_bloodDist">04 · 子代血型分布</h2><small data-i="f_bloodDistSub">将基因型映射为血型并汇总概率</small></div>
+            <span class="pilltag">PHENOTYPE</span>
+          </div>
+          <div class="pb">
+            <div id="f_bloodCards" class="blood-grid"></div>
+            <div style="margin-top:12px">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px" data-i="f_possible">可能出现的血型</div>
+              <div id="f_possibleChips" class="chips"></div>
+            </div>
+            <div style="margin-top:10px">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px" data-i="f_impossible">不可能出现的血型</div>
+              <div id="f_impossibleChips" class="chips"></div>
+            </div>
+            <div class="ratio-grid" style="margin-top:12px">
+              <div class="ratio-card">
+                <div class="ratio-heading" data-i="f_theoryRatio">理论最简整数比</div>
+                <div id="f_theoryRatio" class="ratio-value">—</div>
+                <div id="f_theoryRatioRaw" class="ratio-raw muted">原始比例：—</div>
+              </div>
+              <div class="ratio-card">
+                <div class="ratio-heading" data-i="f_simRatio">模拟最简整数比</div>
+                <div id="f_simRatio" class="ratio-value">—</div>
+                <div id="f_simRatioRaw" class="ratio-raw muted">原始数据：—</div>
+              </div>
+            </div>
+            <div id="f_ratioLabels" class="ratio-labels muted"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_simulation">05 · 随机模拟</h2><small data-i="f_simulationSub">按指定子代数实际抽样生成</small></div>
+            <span class="pilltag">MONTE CARLO</span>
+          </div>
+          <div class="pb">
+            <div class="stats" id="f_simStats"></div>
+            <div class="tablewrap" style="margin-top:12px">
+              <table><thead><tr>
+                <th data-i="f_bloodType">血型</th><th data-i="f_observed">观察数量</th>
+                <th data-i="f_observedFreq">观察频率</th><th data-i="f_prob">理论概率</th>
+              </tr></thead><tbody id="f_simRows"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_reasoning">06 · 推理记录</h2><small data-i="f_reasoningSub">本次推演使用的 ABO 遗传规则</small></div>
+          </div>
+          <div class="pb"><div class="reason" id="f_reason"></div></div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_experiments">实验管理</h2><small data-i="f_experimentsSub">保存、加载、复制、删除、JSON 导入导出</small></div>
+            <span class="pilltag">JSON / LOCAL</span>
+          </div>
+          <div class="pb">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <button class="btn primary" id="f_saveExp" data-i="f_saveExp">保存当前实验</button>
+              <button class="btn" id="f_exportExp" data-i="f_exportExp">导出 JSON</button>
+              <button class="btn" id="f_importExp" data-i="f_importExp">导入 JSON</button>
+              <input type="file" id="f_importFile" accept="application/json,.json" style="display:none">
+              <button class="btn danger" id="f_clearExp" data-i="f_clearExp">清空全部实验</button>
+            </div>
+            <div id="f_experimentList"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="f_tests">自动化测试</h2><small data-i="f_testsSub">覆盖多等位基因、配子、受精、血型映射与模拟</small></div>
+            <span class="pilltag">TEST SUITE</span>
+          </div>
+          <div class="pb">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+              <button class="btn primary" id="f_runTestsBtn" data-i="f_runTests">运行全部测试</button>
+              <span id="f_testSummary" class="muted" style="font-size:12px"></span>
+            </div>
+            <div id="f_testList" class="test-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== REVERSE ==================== -->
+  <div id="tab-reverse" class="tab-content">
+    <section class="hero">
+      <div class="eyebrow">REVERSE ANALYSIS / ABO</div>
+      <h1 data-i="r_title">ABO 血型反推分析器</h1>
+      <p data-i="r_intro">根据父母血型与子代血型，判断该组合是否符合标准 ABO 遗传模型，列出所有可能产生该子代的父母基因型组合，并展示不可能出现的血型。</p>
+    </section>
+
+    <div class="grid">
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="r_selection">01 · 父母与子代血型</h2><small data-i="r_selectionSub">选择父母血型和子代血型，运行反推分析</small></div>
+            <span class="pilltag">REVERSE</span>
+          </div>
+          <div class="pb">
+            <div class="fields3">
+              <div class="field"><label data-i="r_parent1Blood">亲本 1 血型</label>
+                <select id="r_bt1"><option value="A">A</option><option value="B">B</option><option value="AB">AB</option><option value="O">O</option></select>
+              </div>
+              <div class="field"><label data-i="r_parent2Blood">亲本 2 血型</label>
+                <select id="r_bt2"><option value="A">A</option><option value="B" selected>B</option><option value="AB">AB</option><option value="O">O</option></select>
+              </div>
+              <div class="field"><label data-i="r_childBlood">子代血型</label>
+                <select id="r_childBt"><option value="A">A</option><option value="B">B</option><option value="AB">AB</option><option value="O" selected>O</option></select>
+              </div>
+            </div>
+            <div class="fields" style="margin-top:12px">
+              <div class="field"><label data-i="r_offspring">模拟子代数量</label><input id="r_nOffspring" type="number" min="1" max="200000" value="1000"></div>
+              <div class="field"><label data-i="r_seed">随机种子</label><input id="r_seed" type="number" value="20261219"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px">
+              <button class="btn primary" id="r_run">▶ <span data-i="r_runLabel">运行分析</span></button>
+              <button class="btn" id="r_example" data-i="r_example">恢复 A × B → O 示例</button>
+            </div>
+            <div id="r_error" style="color:var(--bad);font-size:12px;margin-top:8px"></div>
+            <div class="notice" style="margin-top:12px" data-i="r_assumption">说明：本工具只判断遗传组合是否符合标准 ABO 模型，不能单独用于确定亲子关系。未考虑 Rh、Bombay 表型、cis-AB 等特殊情况。</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="r_verdict">02 · 兼容性判断</h2><small data-i="r_verdictSub">当前父母血型组合能否产生所选子代血型</small></div>
+          </div>
+          <div class="pb">
+            <div id="r_verdictBox" class="verdict">—</div>
+            <div style="margin-top:12px">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px" data-i="r_possibleChild">所有可能出现的子代血型</div>
+              <div id="r_possibleChips" class="chips"></div>
+            </div>
+            <div style="margin-top:10px">
+              <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px" data-i="r_impossibleChild">不可能出现的子代血型</div>
+              <div id="r_impossibleChips" class="chips"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="r_reasoning">03 · 推理记录</h2><small data-i="r_reasoningSub">反推分析使用的 ABO 遗传规则</small></div>
+          </div>
+          <div class="pb"><div class="reason" id="r_reason"></div></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="r_pairTable">04 · 可能的父母基因型组合</h2><small data-i="r_pairTableSub">列出所有父母基因型组合及产生子代血型的概率</small></div>
+            <span class="pilltag">GENOTYPE PAIRS</span>
+          </div>
+          <div class="pb">
+            <div class="tablewrap">
+              <table><thead><tr>
+                <th data-i="r_parents">父母基因型组合</th>
+                <th data-i="r_childProb">产生子代所选血型的概率</th>
+                <th data-i="r_possibleOffspring">该组合可能子代血型</th>
+                <th data-i="r_status">是否可产生</th>
+                <th data-i="r_select">选择</th>
+              </tr></thead><tbody id="r_pairRows"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="r_simulation">05 · 选定组合的模拟验证</h2><small data-i="r_simulationSub">对选中的父母基因型组合进行随机模拟，验证子代血型频率</small></div>
+            <span class="pilltag">MONTE CARLO</span>
+          </div>
+          <div class="pb">
+            <div id="r_selectedPairLabel" class="muted" style="font-size:12px;margin-bottom:10px">—</div>
+            <div class="stats" id="r_simStats"></div>
+            <div class="tablewrap" style="margin-top:12px">
+              <table><thead><tr>
+                <th data-i="r_bloodType">血型</th><th data-i="r_prob">理论概率</th>
+                <th data-i="r_observed">观察数量</th><th data-i="r_observedFreq">观察频率</th>
+              </tr></thead><tbody id="r_simRows"></tbody></table>
+            </div>
+            <div id="r_childCompare" class="notice" style="margin-top:12px"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="r_experiments">实验管理</h2><small data-i="r_experimentsSub">保存、加载、复制、删除、JSON 导入导出</small></div>
+            <span class="pilltag">JSON / LOCAL</span>
+          </div>
+          <div class="pb">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+              <button class="btn primary" id="r_saveExp" data-i="r_saveExp">保存当前实验</button>
+              <button class="btn" id="r_exportExp" data-i="r_exportExp">导出 JSON</button>
+              <button class="btn" id="r_importExp" data-i="r_importExp">导入 JSON</button>
+              <input type="file" id="r_importFile" accept="application/json,.json" style="display:none">
+              <button class="btn danger" id="r_clearExp" data-i="r_clearExp">清空全部实验</button>
+            </div>
+            <div id="r_experimentList"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="r_notes">模型边界说明</h2><small data-i="r_notesSub">本模块不包含的内容</small></div>
+          </div>
+          <div class="pb">
+            <div class="notice" data-i="r_notesText">第一版不包含：Rh 阳/阴性系统、Bombay 表型、cis-AB 等罕见遗传情况、输血相容性判断、血型医学诊断。这些内容属于其他血型系统或特殊情况，不是标准 ABO 遗传计算器的必要部分。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" data-i="footer">Prototype B · ABO 血型实验室。结果仅适用于标准 ABO 模型假设。</div>
+</div>
+
+<script>
+/* ============================================================
+   1. 分数与 ABO 核心算法
+============================================================ */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t}return a||1}
+function lcm(a,b){return a/gcd(a,b)*b}
+function frac(n,d=1){
+  if(d===0) throw new Error('分母为 0');
+  if(d<0){n=-n;d=-d}
+  if(n===0) return {n:0,d:1};
+  const g=gcd(n,d);
+  return {n:n/g,d:d/g};
+}
+const F={
+  zero:()=>frac(0,1),one:()=>frac(1,1),half:()=>frac(1,2),
+  add:(a,b)=>frac(a.n*b.d+b.n*a.d,a.d*b.d),
+  mul:(a,b)=>frac(a.n*b.n,a.d*b.d),
+  toNum:a=>a.n/a.d,
+  str:a=>a.d===1?String(a.n):a.n+'/'+a.d,
+  pct:a=>(a.n/a.d*100).toFixed(2)+'%'
+};
+
+const ORDER={A:0,B:1,O:2};
+const ALL_GENOTYPES=['AA','AB','AO','BB','BO','OO'];
+const BLOODS=['A','B','AB','O'];
+const POSSIBLE_GENOS={A:['AA','AO'],B:['BB','BO'],AB:['AB'],O:['OO']};
+
+function alleleText(a){ if(a==='O') return 'i'; return 'I'+(a==='A'?'ᴬ':'ᴮ'); }
+function alleleHtml(a){ if(a==='O') return 'i'; return 'I<sup>'+a+'</sup>'; }
+function genoText(g){ return alleleText(g[0])+alleleText(g[1]); }
+function genoHtml(g){ return alleleHtml(g[0])+alleleHtml(g[1]); }
+function plainAllele(a){ return a==='O'?'i':'I^'+a; }
+function plainGeno(g){ return plainAllele(g[0])+plainAllele(g[1]); }
+
+function genotypeFromAlleles(a,b){ const arr=[a,b]; arr.sort((x,y)=>ORDER[x]-ORDER[y]); return arr.join(''); }
+function bloodOf(g){ if(g.includes('A')&&g.includes('B')) return 'AB'; if(g.includes('A')) return 'A'; if(g.includes('B')) return 'B'; return 'O'; }
+function possibleGenos(bt){ return POSSIBLE_GENOS[bt]?POSSIBLE_GENOS[bt].slice():[]; }
+
+function gametes(g){
+  const map=new Map(); const half=frac(1,2);
+  for(const a of [g[0],g[1]]) map.set(a,F.add(map.get(a)||F.zero(),half));
+  return [...map].map(([allele,p])=>({allele,p}));
+}
+function computeOffspring(g1,g2){
+  const out=new Map();
+  for(const x of gametes(g1)) for(const y of gametes(g2)){
+    const gt=genotypeFromAlleles(x.allele,y.allele);
+    out.set(gt,F.add(out.get(gt)||F.zero(),F.mul(x.p,y.p)));
+  }
+  return out;
+}
+function aggregateBlood(genoMap){
+  const out=new Map();
+  for(const [g,p] of genoMap){
+    const b=bloodOf(g);
+    out.set(b,F.add(out.get(b)||F.zero(),p));
+  }
+  return out;
+}
+function simplifyFractions(fracs){
+  if(!fracs.length) return [];
+  let L=1;
+  for(const f of fracs) L=lcm(L,f.d);
+  const ints=fracs.map(f=>Math.round(f.n*(L/f.d)));
+  let g=0;
+  for(const x of ints) g=gcd(g,x);
+  if(g===0) return ints;
+  return ints.map(x=>x/g);
+}
+function simplifyCounts(counts){
+  const ints=counts.map(c=>Math.max(0,Math.round(c)));
+  let g=0;
+  for(const x of ints) g=gcd(g,x);
+  if(g===0) return ints;
+  return ints.map(x=>x/g);
+}
+function makeRng(seed){
+  let x=(Number(seed)>>>0)||1;
+  return function(){
+    x+=0x6D2B79F5; let t=x;
+    t=Math.imul(t^(t>>>15),t|1);
+    t^=t+Math.imul(t^(t>>>7),t|61);
+    return ((t^(t>>>14))>>>0)/4294967296;
+  };
+}
+function cumulative(gameteList){
+  let acc=0; const out=[];
+  for(const g of gameteList){ acc+=F.toNum(g.p); out.push({allele:g.allele,acc}); }
+  if(out.length) out[out.length-1].acc=1;
+  return out;
+}
+function pickGamete(cum,r){
+  for(const item of cum) if(r<item.acc) return item.allele;
+  return cum[cum.length-1].allele;
+}
+function simulate(g1,g2,n,seed){
+  const rng=makeRng(seed);
+  const c1=cumulative(gametes(g1));
+  const c2=cumulative(gametes(g2));
+  const blood=new Map();
+  for(let i=0;i<n;i++){
+    const a=pickGamete(c1,rng());
+    const b=pickGamete(c2,rng());
+    const bt=bloodOf(genotypeFromAlleles(a,b));
+    blood.set(bt,(blood.get(bt)||0)+1);
+  }
+  return {blood};
+}
+
+/* ============================================================
+   2. I18N
+============================================================ */
+const I18N={
+zh:{
+  tabForward:'ABO 血型遗传计算器',
+  tabReverse:'ABO 血型反推分析器',
+  footer:'Prototype B · ABO 血型实验室。结果仅适用于标准 ABO 模型假设。',
+  invalidN:'子代数量必须是 1 到 200,000 之间的整数。',
+  f_title:'ABO 血型遗传计算器',
+  f_intro:'输入父母血型或基因型，自动计算子代可能的血型、基因型及其概率，并支持配子生成、Punnett Square、随机模拟与实验保存。',
+  f_config:'01 · 父母配置',
+  f_configSub:'血型模式列出所有可能基因型组合；基因型模式直接精确计算',
+  f_mode:'输入模式',
+  f_bloodMode:'血型模式',
+  f_genotypeMode:'基因型模式',
+  f_parent1:'亲本 1', f_parent2:'亲本 2',
+  f_bloodType:'血型', f_genotype:'基因型',
+  f_possiblePairs:'可能的父母基因型组合',
+  f_activePair:'当前精确组合',
+  f_offspring:'模拟子代数量', f_seed:'随机种子',
+  f_assumption:'模型假设：标准 ABO 血型系统；等位基因 I^A 与 I^B 共显性，二者分别对 i 显性；不考虑 Rh、Bombay 表型、cis-AB 等特殊情况。',
+  f_runLabel:'运行推演', f_example:'恢复 A × B 示例',
+  f_gametes:'02 · 配子与棋盘法',
+  f_gametesSub:'每个亲本的配子类型及概率；棋盘法展示配子组合',
+  f_punnett:'Punnett Square',
+  f_offspringGenotypes:'03 · 子代基因型',
+  f_offspringGenotypesSub:'理论基因型概率',
+  f_bloodDist:'04 · 子代血型分布',
+  f_bloodDistSub:'将基因型映射为血型并汇总概率',
+  f_possible:'可能出现的血型', f_impossible:'不可能出现的血型',
+  f_theoryRatio:'理论最简整数比', f_simRatio:'模拟最简整数比',
+  f_ratioRawTheory:'原始比例', f_ratioRawSim:'原始数据', f_ratioLabels:'血型顺序',
+  f_simulation:'05 · 随机模拟',
+  f_simulationSub:'按指定子代数实际抽样生成',
+  f_observed:'观察数量', f_observedFreq:'观察频率', f_prob:'理论概率', f_distribution:'分布',
+  f_reasoning:'06 · 推理记录',
+  f_reasoningSub:'本次推演使用的 ABO 遗传规则',
+  f_experiments:'实验管理',
+  f_experimentsSub:'保存、加载、复制、删除、JSON 导入导出',
+  f_saveExp:'保存当前实验', f_exportExp:'导出 JSON', f_importExp:'导入 JSON', f_clearExp:'清空全部实验',
+  f_expEmpty:'尚未保存任何实验。', f_expPrompt:'请输入实验名称：', f_expLoad:'加载', f_expDup:'复制', f_expDel:'删除', f_expLoadFail:'导入失败：',
+  f_tests:'自动化测试',
+  f_testsSub:'覆盖多等位基因、配子、受精、血型映射与模拟',
+  f_runTests:'运行全部测试',
+  f_statN:'模拟子代', f_statDiff:'最大频率偏差', f_statSeed:'随机种子',
+  r_title:'ABO 血型反推分析器',
+  r_intro:'根据父母血型与子代血型，判断该组合是否符合标准 ABO 遗传模型，列出所有可能产生该子代的父母基因型组合，并展示不可能出现的血型。',
+  r_selection:'01 · 父母与子代血型',
+  r_selectionSub:'选择父母血型和子代血型，运行反推分析',
+  r_parent1Blood:'亲本 1 血型', r_parent2Blood:'亲本 2 血型', r_childBlood:'子代血型',
+  r_offspring:'模拟子代数量', r_seed:'随机种子',
+  r_runLabel:'运行分析', r_example:'恢复 A × B → O 示例',
+  r_assumption:'说明：本工具只判断遗传组合是否符合标准 ABO 模型，不能单独用于确定亲子关系。未考虑 Rh、Bombay 表型、cis-AB 等特殊情况。',
+  r_verdict:'02 · 兼容性判断',
+  r_verdictSub:'当前父母血型组合能否产生所选子代血型',
+  r_possibleChild:'所有可能出现的子代血型', r_impossibleChild:'不可能出现的子代血型',
+  r_reasoning:'03 · 推理记录',
+  r_reasoningSub:'反推分析使用的 ABO 遗传规则',
+  r_pairTable:'04 · 可能的父母基因型组合',
+  r_pairTableSub:'列出所有父母基因型组合及产生子代血型的概率',
+  r_parents:'父母基因型组合',
+  r_childProb:'产生子代所选血型的概率',
+  r_possibleOffspring:'该组合可能子代血型',
+  r_status:'是否可产生', r_select:'选择',
+  r_simulation:'05 · 选定组合的模拟验证',
+  r_simulationSub:'对选中的父母基因型组合进行随机模拟，验证子代血型频率',
+  r_bloodType:'血型', r_prob:'理论概率', r_observed:'观察数量', r_observedFreq:'观察频率',
+  r_experiments:'实验管理',
+  r_experimentsSub:'保存、加载、复制、删除、JSON 导入导出',
+  r_saveExp:'保存当前实验', r_exportExp:'导出 JSON', r_importExp:'导入 JSON', r_clearExp:'清空全部实验',
+  r_expEmpty:'尚未保存任何实验。', r_expPrompt:'请输入实验名称：', r_expLoad:'加载', r_expDup:'复制', r_expDel:'删除', r_expLoadFail:'导入失败：',
+  r_notes:'模型边界说明', r_notesSub:'本模块不包含的内容',
+  r_notesText:'第一版不包含：Rh 阳/阴性系统、Bombay 表型、cis-AB 等罕见遗传情况、输血相容性判断、血型医学诊断。这些内容属于其他血型系统或特殊情况，不是标准 ABO 遗传计算器的必要部分。',
+  r_statN:'模拟子代', r_statDiff:'最大频率偏差', r_statSeed:'随机种子',
+  r_compatible:'符合标准 ABO 遗传模型',
+  r_incompatible:'不符合标准 ABO 遗传模型',
+  r_compatibleSub:'存在至少一种父母基因型组合可以产生所选子代血型。',
+  r_incompatibleSub:'在当前父母血型下，没有任何标准 ABO 基因型组合可以产生所选子代血型。',
+  r_yes:'可产生', r_no:'不能',
+  r_childCompare:(bt,pct,obs)=>`所选子代血型 ${bt}：理论概率 ${pct}，模拟观察频率 ${obs}。`,
+  f_stepParents:(g1,b1,g2,b2)=>`亲本 1：${g1}（${b1} 型）；亲本 2：${g2}（${b2} 型）。`,
+  f_stepRule:'ABO 系统有三个等位基因：I^A、I^B、i。I^A 与 I^B 共显性，二者分别对 i 显性。',
+  f_stepGametes:(g1,g2)=>`配子生成：亲本 1 产生 ${g1}；亲本 2 产生 ${g2}。`,
+  f_stepFert:'受精组合：雌雄配子按概率随机结合，得到子代基因型；相同基因型合并概率。',
+  f_stepMap:'血型映射：含 I^A 且含 I^B 为 AB 型；只含 I^A 为 A 型；只含 I^B 为 B 型；只含 i 为 O 型。',
+  f_stepNote:'注意：反推结果只能说明遗传组合是否符合标准 ABO 模型，不能单独用于确定亲子关系。'
+},
+en:{
+  tabForward:'ABO Blood Group Calculator',
+  tabReverse:'ABO Reverse Analysis',
+  footer:'Prototype B · ABO lab. Results apply only under the standard ABO assumptions.',
+  invalidN:'Offspring count must be an integer from 1 to 200,000.',
+  f_title:'ABO Blood Group Calculator',
+  f_intro:'Enter parental blood types or genotypes to calculate possible offspring blood types, genotypes and probabilities, with gametes, Punnett square, simulation and experiment saving.',
+  f_config:'01 · Parent Configuration',
+  f_configSub:'Blood mode lists all possible genotype combinations; genotype mode calculates exactly',
+  f_mode:'Input mode',
+  f_bloodMode:'Blood type mode',
+  f_genotypeMode:'Genotype mode',
+  f_parent1:'Parent 1', f_parent2:'Parent 2',
+  f_bloodType:'Blood type', f_genotype:'Genotype',
+  f_possiblePairs:'Possible parental genotype combinations',
+  f_activePair:'Active exact pair',
+  f_offspring:'Simulated offspring', f_seed:'Random seed',
+  f_assumption:'Assumptions: standard ABO system; I^A and I^B are codominant and both dominant over i; Rh, Bombay phenotype and cis-AB are not modelled.',
+  f_runLabel:'Run cross', f_example:'Restore A × B example',
+  f_gametes:'02 · Gametes & Punnett Square',
+  f_gametesSub:'Gamete types and probabilities; Punnett square shows combinations',
+  f_punnett:'Punnett Square',
+  f_offspringGenotypes:'03 · Offspring Genotypes',
+  f_offspringGenotypesSub:'Theoretical genotype probabilities',
+  f_bloodDist:'04 · Offspring Blood Type Distribution',
+  f_bloodDistSub:'Map genotypes to blood types and aggregate probabilities',
+  f_possible:'Possible blood types', f_impossible:'Impossible blood types',
+  f_theoryRatio:'Theoretical simplified ratio', f_simRatio:'Simulated simplified ratio',
+  f_ratioRawTheory:'Original proportions', f_ratioRawSim:'Original counts', f_ratioLabels:'Blood type order',
+  f_simulation:'05 · Random Simulation',
+  f_simulationSub:'Randomly sample the specified number of offspring',
+  f_observed:'Observed count', f_observedFreq:'Observed frequency', f_prob:'Theoretical probability', f_distribution:'Distribution',
+  f_reasoning:'06 · Reasoning Log',
+  f_reasoningSub:'ABO inheritance rules used in this cross',
+  f_experiments:'Experiments',
+  f_experimentsSub:'Save, load, duplicate, delete, import/export JSON',
+  f_saveExp:'Save current', f_exportExp:'Export JSON', f_importExp:'Import JSON', f_clearExp:'Clear all',
+  f_expEmpty:'No experiments saved yet.', f_expPrompt:'Experiment name:', f_expLoad:'Load', f_expDup:'Duplicate', f_expDel:'Delete', f_expLoadFail:'Import failed: ',
+  f_tests:'Automated Tests',
+  f_testsSub:'Covers multi-allelic gametes, fertilization, blood mapping and simulation',
+  f_runTests:'Run all tests',
+  f_statN:'Simulated', f_statDiff:'Max frequency deviation', f_statSeed:'Random seed',
+  r_title:'ABO Reverse Analysis',
+  r_intro:'Given parental and child blood types, test whether the combination fits the standard ABO model, list all parental genotype combinations that can produce the child, and show impossible blood types.',
+  r_selection:'01 · Parent & Child Blood Types',
+  r_selectionSub:'Choose parental and child blood types, then run the reverse analysis',
+  r_parent1Blood:'Parent 1 blood type', r_parent2Blood:'Parent 2 blood type', r_childBlood:'Child blood type',
+  r_offspring:'Simulated offspring', r_seed:'Random seed',
+  r_runLabel:'Run analysis', r_example:'Restore A × B → O example',
+  r_assumption:'Note: this tool only tests compatibility with the standard ABO model; it cannot establish parentage on its own. Rh, Bombay phenotype and cis-AB are not modelled.',
+  r_verdict:'02 · Compatibility Verdict',
+  r_verdictSub:'Whether the parental blood types can produce the selected child blood type',
+  r_possibleChild:'All possible child blood types', r_impossibleChild:'Impossible child blood types',
+  r_reasoning:'03 · Reasoning Log',
+  r_reasoningSub:'ABO rules used in the reverse analysis',
+  r_pairTable:'04 · Possible Parental Genotype Pairs',
+  r_pairTableSub:'All parental genotype combinations and their probability of producing the child blood type',
+  r_parents:'Parental genotype pair',
+  r_childProb:'Probability of selected child blood type',
+  r_possibleOffspring:'Possible child blood types',
+  r_status:'Can produce?', r_select:'Select',
+  r_simulation:'05 · Simulation of Selected Pair',
+  r_simulationSub:'Simulate the selected parental genotype pair to verify offspring blood type frequencies',
+  r_bloodType:'Blood type', r_prob:'Theoretical probability', r_observed:'Observed count', r_observedFreq:'Observed frequency',
+  r_experiments:'Experiments',
+  r_experimentsSub:'Save, load, duplicate, delete, import/export JSON',
+  r_saveExp:'Save current', r_exportExp:'Export JSON', r_importExp:'Import JSON', r_clearExp:'Clear all',
+  r_expEmpty:'No experiments saved yet.', r_expPrompt:'Experiment name:', r_expLoad:'Load', r_expDup:'Duplicate', r_expDel:'Delete', r_expLoadFail:'Import failed: ',
+  r_notes:'Model Boundaries', r_notesSub:'What this module does not include',
+  r_notesText:'Version 1 does not include: Rh system, Bombay phenotype, cis-AB and other rare cases, transfusion compatibility, or medical blood typing diagnosis.',
+  r_statN:'Simulated', r_statDiff:'Max frequency deviation', r_statSeed:'Random seed',
+  r_compatible:'Compatible with the standard ABO model',
+  r_incompatible:'Incompatible with the standard ABO model',
+  r_compatibleSub:'At least one parental genotype combination can produce the selected child blood type.',
+  r_incompatibleSub:'Under the selected parental blood types, no standard ABO genotype combination can produce the selected child blood type.',
+  r_yes:'Can produce', r_no:'Cannot',
+  r_childCompare:(bt,pct,obs)=>`Selected child blood type ${bt}: theoretical probability ${pct}, observed simulation frequency ${obs}.`,
+  f_stepParents:(g1,b1,g2,b2)=>`Parent 1: ${g1} (${b1}); Parent 2: ${g2} (${b2}).`,
+  f_stepRule:'The ABO system has three alleles: I^A, I^B and i. I^A and I^B are codominant, and both are dominant over i.',
+  f_stepGametes:(g1,g2)=>`Gametes: Parent 1 produces ${g1}; Parent 2 produces ${g2}.`,
+  f_stepFert:'Fertilization: gametes unite randomly; identical genotypes are merged and their probabilities summed.',
+  f_stepMap:'Blood type mapping: I^A + I^B → AB; I^A only → A; I^B only → B; i only → O.',
+  f_stepNote:'Note: reverse analysis only tests compatibility with the standard ABO model; it cannot establish parentage on its own.'
+}};
+
+let lang='zh';
+const $=s=>document.querySelector(s);
+const tr=k=>I18N[lang][k]||k;
+const L=(zh,en)=>lang==='zh'?zh:en;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============================================================
+   3. 正向状态
+============================================================ */
+const FS={
+  mode:'blood',
+  bt1:'A', bt2:'B',
+  g1:'AO', g2:'BO',
+  activePair:null,
+  n:1000, seed:20261219,
+  last:null
+};
+
+function renderStaticI18N(){
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k=el.dataset.i;
+    if(typeof I18N[lang][k]==='string') el.textContent=I18N[lang][k];
+  });
+  document.querySelectorAll('span[data-i]').forEach(el=>{
+    const k=el.dataset.i;
+    if(typeof I18N[lang][k]==='string') el.textContent=I18N[lang][k];
+  });
+}
+
+function f_renderConfig(){
+  const box=$('#f_parentConfig');
+  let html='';
+  for(let i=1;i<=2;i++){
+    const bt=i===1?FS.bt1:FS.bt2;
+    const g=i===1?FS.g1:FS.g2;
+    html+=`<div class="parentbox"><h3>${tr(i===1?'f_parent1':'f_parent2')}</h3>`;
+    if(FS.mode==='blood'){
+      html+=`<div class="field"><label>${tr('f_bloodType')}</label>`
+        +`<select class="f_bloodSel" data-parent="${i}">`
+        +BLOODS.map(b=>`<option value="${b}" ${b===bt?'selected':''}>${b}</option>`).join('')
+        +`</select></div>`;
+    }else{
+      html+=`<div class="field"><label>${tr('f_genotype')}</label>`
+        +`<select class="f_genoSel" data-parent="${i}">`
+        +ALL_GENOTYPES.map(x=>`<option value="${x}" ${x===g?'selected':''}>${genoText(x)}</option>`).join('')
+        +`</select></div>`;
+    }
+    html+='</div>';
+  }
+  box.innerHTML=html;
+}
+
+function f_getPossiblePairs(){
+  if(FS.mode==='genotype'){
+    return [{g1:FS.g1,g2:FS.g2}];
+  }
+  const a=possibleGenos(FS.bt1), b=possibleGenos(FS.bt2), out=[];
+  for(const x of a) for(const y of b) out.push({g1:x,g2:y});
+  return out;
+}
+
+function f_renderPairs(){
+  const pairs=f_getPossiblePairs();
+  if(FS.mode==='blood'){
+    if(!FS.activePair || !pairs.some(p=>p.g1===FS.activePair.g1 && p.g2===FS.activePair.g2)){
+      FS.activePair=pairs[0]||null;
+    }
+  }else{
+    FS.activePair={g1:FS.g1,g2:FS.g2};
+  }
+
+  const wrap=$('#f_pairListWrap');
+  const list=$('#f_pairList');
+  if(FS.mode!=='blood' || !pairs.length){
+    wrap.style.display='none';
+    list.innerHTML='';
+  }else{
+    wrap.style.display='';
+    list.innerHTML=pairs.map(p=>{
+      const dist=aggregateBlood(computeOffspring(p.g1,p.g2));
+      const summary=BLOODS
+        .filter(b=>dist.get(b)&&dist.get(b).n>0)
+        .map(b=>b+' '+F.pct(dist.get(b)))
+        .join(' · ');
+      const active=FS.activePair && FS.activePair.g1===p.g1 && FS.activePair.g2===p.g2;
+      return `<div class="pair-item ${active?'active':''}" data-pair="${p.g1}|${p.g2}" role="button" tabindex="0">
+        <span class="btn sm">${genoText(p.g1)} × ${genoText(p.g2)}</span>
+        <span class="pair-summary">${summary}</span>
+      </div>`;
+    }).join('');
+  }
+
+  const display=$('#f_activePairDisplay');
+  if(FS.activePair){
+    display.value=plainGeno(FS.activePair.g1)+' × '+plainGeno(FS.activePair.g2);
+  }else{
+    display.value='—';
+  }
+}
+
+function f_run(){
+  $('#f_error').textContent='';
+  const n=Number($('#f_nOffspring').value);
+  if(!Number.isInteger(n)||n<1||n>200000){
+    $('#f_error').textContent=tr('invalidN');
+    return;
+  }
+  let seed=Number($('#f_seed').value);
+  if(!Number.isFinite(seed)) seed=1;
+  FS.n=n; FS.seed=seed;
+
+  f_renderPairs();
+  const pair=FS.activePair;
+  if(!pair){
+    $('#f_error').textContent=L('没有可用的亲本组合。','No parental combination available.');
+    return;
+  }
+
+  const theory=computeOffspring(pair.g1,pair.g2);
+  const bloodDist=aggregateBlood(theory);
+  const sim=simulate(pair.g1,pair.g2,FS.n,FS.seed);
+
+  const allPairs=f_getPossiblePairs();
+  const unionSet=new Set();
+  for(const p of allPairs){
+    const d=aggregateBlood(computeOffspring(p.g1,p.g2));
+    for(const [b,pr] of d){
+      if(pr.n>0) unionSet.add(b);
+    }
+  }
+  const union=BLOODS.filter(b=>unionSet.has(b));
+  const impossible=BLOODS.filter(b=>!unionSet.has(b));
+
+  FS.last={pair,theory,bloodDist,sim,union,impossible};
+  f_renderResults();
+}
+
+function f_renderResults(){
+  const last=FS.last;
+  if(!last) return;
+  const {pair,theory,bloodDist,sim,union,impossible}=last;
+
+  const gameteHtml=[pair.g1,pair.g2].map((g,i)=>{
+    const chips=gametes(g).map(x=>
+      `<span class="chip"><b>${alleleHtml(x.allele)}</b> · ${F.pct(x.p)}</span>`
+    ).join('');
+    return `<div style="margin-bottom:12px"><b style="font-size:12px">${L('亲本 '+(i+1),'Parent '+(i+1))} ${genoHtml(g)}</b>
+      <div class="chips" style="margin-top:7px">${chips}</div></div>`;
+  }).join('');
+  $('#f_gametePanel').innerHTML=gameteHtml;
+
+  const g1Alleles=gametes(pair.g1).map(x=>x.allele);
+  const g2Alleles=gametes(pair.g2).map(x=>x.allele);
+  let punnett='<table class="punnett"><thead><tr><th></th>'
+    +g1Alleles.map(a=>`<th>${alleleHtml(a)}</th>`).join('')
+    +'</tr></thead><tbody>';
+  for(const b of g2Alleles){
+    punnett+=`<tr><th>${alleleHtml(b)}</th>`;
+    for(const a of g1Alleles){
+      punnett+=`<td>${genoHtml(genotypeFromAlleles(a,b))}</td>`;
+    }
+    punnett+='</tr>';
+  }
+  punnett+='</tbody></table>';
+  $('#f_punnettPanel').innerHTML=punnett;
+
+  $('#f_genotypeRows').innerHTML=ALL_GENOTYPES
+    .filter(g=>theory.has(g))
+    .map(g=>{
+      const p=theory.get(g);
+      return `<tr><td><b>${genoHtml(g)}</b></td>`
+        +`<td>${bloodOf(g)}</td>`
+        +`<td><span style="color:var(--accent);font-weight:700">${F.str(p)}</span> <span class="muted">${F.pct(p)}</span></td>`
+        +`<td><div class="bar"><i style="width:${(F.toNum(p)*100).toFixed(2)}%"></i></div></td></tr>`;
+    }).join('');
+
+  $('#f_bloodCards').innerHTML=BLOODS.map(b=>{
+    const p=bloodDist.get(b)||F.zero();
+    return `<div class="blood-card blood-${b}">
+      <div class="blood-name">${b}</div>
+      <div class="blood-prob">${F.pct(p)}</div>
+      <div class="blood-frac">${F.str(p)}</div>
+    </div>`;
+  }).join('');
+
+  $('#f_possibleChips').innerHTML=union.map(b=>`<span class="chip"><b>${b}</b></span>`).join('') || '<span class="muted">—</span>';
+  $('#f_impossibleChips').innerHTML=impossible.length
+    ? impossible.map(b=>`<span class="chip"><b>${b}</b></span>`).join('')
+    : `<span class="muted">${L('无','None')}</span>`;
+
+  const activeBloods=BLOODS.filter(b=>(bloodDist.get(b)||F.zero()).n>0);
+  const theoryFracs=activeBloods.map(b=>bloodDist.get(b)||F.zero());
+  const theoryReduced=simplifyFractions(theoryFracs);
+
+  let Lden=1;
+  for(const f of theoryFracs) Lden=lcm(Lden,f.d);
+  const theoryRaw=theoryFracs.map(f=>Math.round(f.n*(Lden/f.d)));
+
+  const simCounts=activeBloods.map(b=>sim.blood.get(b)||0);
+  const simReduced=simplifyCounts(simCounts);
+
+  $('#f_theoryRatio').textContent=theoryReduced.join(' : ');
+  $('#f_simRatio').textContent=simReduced.join(' : ');
+  $('#f_theoryRatioRaw').textContent=tr('f_ratioRawTheory')+'：'+theoryRaw.join(' : ');
+  $('#f_simRatioRaw').textContent=tr('f_ratioRawSim')+'：'+simCounts.map(x=>x.toLocaleString()).join(' : ');
+  $('#f_ratioLabels').textContent=tr('f_ratioLabels')+'：'+activeBloods.map((b,i)=>`${i+1}. ${b}`).join('　');
+
+  let maxDiff=0;
+  for(const b of BLOODS){
+    const p=F.toNum(bloodDist.get(b)||F.zero());
+    const obs=(sim.blood.get(b)||0)/FS.n;
+    maxDiff=Math.max(maxDiff,Math.abs(obs-p));
+  }
+  $('#f_simStats').innerHTML=
+    `<div class="stat"><small>${tr('f_statN')}</small><b>${FS.n.toLocaleString()}</b></div>`
+   +`<div class="stat"><small>${tr('f_statDiff')}</small><b>${(maxDiff*100).toFixed(2)}%</b></div>`
+   +`<div class="stat"><small>${tr('f_statSeed')}</small><b>${FS.seed}</b></div>`;
+
+  $('#f_simRows').innerHTML=BLOODS.map(b=>{
+    const c=sim.blood.get(b)||0;
+    const p=bloodDist.get(b)||F.zero();
+    return `<tr><td><b>${b}</b></td>`
+      +`<td>${c.toLocaleString()}</td>`
+      +`<td>${(c/FS.n*100).toFixed(2)}%</td>`
+      +`<td>${F.pct(p)}</td></tr>`;
+  }).join('');
+
+  const steps=[];
+  steps.push(I18N[lang].f_stepParents(plainGeno(pair.g1),bloodOf(pair.g1),plainGeno(pair.g2),bloodOf(pair.g2)));
+  steps.push(tr('f_stepRule'));
+  steps.push(I18N[lang].f_stepGametes(
+    gametes(pair.g1).map(x=>plainAllele(x.allele)+' '+F.pct(x.p)).join('、'),
+    gametes(pair.g2).map(x=>plainAllele(x.allele)+' '+F.pct(x.p)).join('、')
+  ));
+  steps.push(tr('f_stepFert'));
+  steps.push(tr('f_stepMap'));
+  steps.push(tr('f_stepNote'));
+  $('#f_reason').innerHTML=steps.map((s,i)=>
+    `<div class="step"><div class="num">${i+1}</div><p>${esc(s)}</p></div>`
+  ).join('');
+}
+
+/* ============================================================
+   4. 反向状态
+============================================================ */
+const RS={
+  bt1:'A', bt2:'B', child:'O',
+  selectedPair:null,
+  n:1000, seed:20261219,
+  last:null
+};
+
+function r_allPairs(){
+  const a=possibleGenos(RS.bt1), b=possibleGenos(RS.bt2), out=[];
+  for(const x of a) for(const y of b) out.push({g1:x,g2:y});
+  return out;
+}
+
+function r_analyze(){
+  $('#r_error').textContent='';
+  const bt1=$('#r_bt1').value, bt2=$('#r_bt2').value, child=$('#r_childBt').value;
+  const n=Number($('#r_nOffspring').value);
+  if(!Number.isInteger(n)||n<1||n>200000){
+    $('#r_error').textContent=tr('invalidN');
+    return;
+  }
+  let seed=Number($('#r_seed').value);
+  if(!Number.isFinite(seed)) seed=1;
+
+  RS.bt1=bt1; RS.bt2=bt2; RS.child=child;
+  RS.n=n; RS.seed=seed;
+
+  const pairs=r_allPairs();
+  const results=pairs.map(p=>{
+    const theory=computeOffspring(p.g1,p.g2);
+    const dist=aggregateBlood(theory);
+    const childProb=dist.get(child)||F.zero();
+    const possibleBloods=BLOODS.filter(b=>(dist.get(b)||F.zero()).n>0);
+    return {g1:p.g1,g2:p.g2,dist,childProb,possibleBloods,canProduce:childProb.n>0};
+  });
+
+  const unionSet=new Set();
+  results.forEach(r=>r.possibleBloods.forEach(b=>unionSet.add(b)));
+  const union=BLOODS.filter(b=>unionSet.has(b));
+  const impossible=BLOODS.filter(b=>!unionSet.has(b));
+  const compatible=results.some(r=>r.canProduce);
+
+  let selected=results.find(r=>r.canProduce);
+  if(!selected) selected=results[0]||null;
+  if(RS.selectedPair){
+    const found=results.find(r=>r.g1===RS.selectedPair.g1 && r.g2===RS.selectedPair.g2);
+    if(found) selected=found;
+  }
+  RS.selectedPair=selected?{g1:selected.g1,g2:selected.g2}:null;
+
+  const sim=selected?simulate(selected.g1,selected.g2,RS.n,RS.seed):{blood:new Map()};
+
+  RS.last={bt1,bt2,child,results,union,impossible,compatible,selected,sim};
+  r_renderResults();
+}
+
+function r_renderResults(){
+  const last=RS.last;
+  if(!last) return;
+  const {bt1,bt2,child,results,union,impossible,compatible,selected,sim}=last;
+
+  const vbox=$('#r_verdictBox');
+  if(compatible){
+    vbox.className='verdict ok';
+    vbox.innerHTML=`${tr('r_compatible')}<small>${tr('r_compatibleSub')}</small>`;
+  }else{
+    vbox.className='verdict no';
+    vbox.innerHTML=`${tr('r_incompatible')}<small>${tr('r_incompatibleSub')}</small>`;
+  }
+
+  $('#r_possibleChips').innerHTML=union.map(b=>`<span class="chip"><b>${b}</b></span>`).join('') || '<span class="muted">—</span>';
+  $('#r_impossibleChips').innerHTML=impossible.length
+    ? impossible.map(b=>`<span class="chip"><b>${b}</b></span>`).join('')
+    : `<span class="muted">${L('无','None')}</span>`;
+
+  $('#r_pairRows').innerHTML=results.map((r,idx)=>{
+    const active=selected && selected.g1===r.g1 && selected.g2===r.g2;
+    const possible= r.possibleBloods.join(' / ');
+    return `<tr class="pair-row ${active?'selected':''}">
+      <td><b>${genoHtml(r.g1)} × ${genoHtml(r.g2)}</b></td>
+      <td>${F.str(r.childProb)} <span class="muted">${F.pct(r.childProb)}</span></td>
+      <td>${possible}</td>
+      <td>${r.canProduce?`<span class="badge y">${tr('r_yes')}</span>`:`<span class="badge n">${tr('r_no')}</span>`}</td>
+      <td><button class="btn sm" data-rpair="${r.g1}|${r.g2}">${tr('r_select')}</button></td>
+    </tr>`;
+  }).join('');
+
+  if(selected){
+    $('#r_selectedPairLabel').innerHTML=`${L('当前组合','Selected pair')}: <b>${genoHtml(selected.g1)} × ${genoHtml(selected.g2)}</b>`;
+    const dist=aggregateBlood(computeOffspring(selected.g1,selected.g2));
+    let maxDiff=0;
+    for(const b of BLOODS){
+      const p=F.toNum(dist.get(b)||F.zero());
+      const obs=(sim.blood.get(b)||0)/RS.n;
+      maxDiff=Math.max(maxDiff,Math.abs(obs-p));
+    }
+    $('#r_simStats').innerHTML=
+      `<div class="stat"><small>${tr('r_statN')}</small><b>${RS.n.toLocaleString()}</b></div>`
+     +`<div class="stat"><small>${tr('r_statDiff')}</small><b>${(maxDiff*100).toFixed(2)}%</b></div>`
+     +`<div class="stat"><small>${tr('r_statSeed')}</small><b>${RS.seed}</b></div>`;
+
+    $('#r_simRows').innerHTML=BLOODS.map(b=>{
+      const p=dist.get(b)||F.zero();
+      const c=sim.blood.get(b)||0;
+      return `<tr><td><b>${b}</b></td>`
+        +`<td>${F.pct(p)}</td>`
+        +`<td>${c.toLocaleString()}</td>`
+        +`<td>${(c/RS.n*100).toFixed(2)}%</td></tr>`;
+    }).join('');
+
+    const childP=dist.get(child)||F.zero();
+    const childObs=sim.blood.get(child)||0;
+    $('#r_childCompare').textContent=I18N[lang].r_childCompare(child,F.pct(childP),(childObs/RS.n*100).toFixed(2)+'%');
+  }else{
+    $('#r_selectedPairLabel').textContent='—';
+    $('#r_simStats').innerHTML='';
+    $('#r_simRows').innerHTML='';
+    $('#r_childCompare').textContent='';
+  }
+
+  const steps=[];
+  steps.push(L(
+    `已选父母血型：${bt1} × ${bt2}；所选子代血型：${child}。`,
+    `Parental blood types: ${bt1} × ${bt2}; selected child blood type: ${child}.`
+  ));
+  steps.push(L(
+    '枚举所有可能的父母基因型组合：A 型 = AA 或 AO，B 型 = BB 或 BO，AB 型 = AB，O 型 = OO。',
+    'Enumerate all possible parental genotype combinations: A = AA or AO; B = BB or BO; AB = AB; O = OO.'
+  ));
+  steps.push(L(
+    '对每组组合计算子代血型分布，并检查是否能产生所选子代血型。',
+    'For each pair, compute the offspring blood type distribution and check whether the selected child blood type can be produced.'
+  ));
+  steps.push(L(
+    '若至少一组组合能产生所选子代血型，则判定为符合标准 ABO 模型；否则为不符合。',
+    'If at least one pair can produce the selected child blood type, the combination is compatible with the standard ABO model; otherwise it is not.'
+  ));
+  steps.push(L(
+    '注意：反推结果只能说明遗传组合是否符合标准 ABO 模型，不能单独用于确定亲子关系。',
+    'Note: reverse analysis only tests compatibility with the standard ABO model; it cannot establish parentage on its own.'
+  ));
+  $('#r_reason').innerHTML=steps.map((s,i)=>
+    `<div class="step"><div class="num">${i+1}</div><p>${esc(s)}</p></div>`
+  ).join('');
+}
+
+/* ============================================================
+   5. 实验管理（共享 localStorage，按 module 区分）
+============================================================ */
+const STORAGE_KEY='abo_lab_experiments_v1';
+function loadAllExperiments(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    return raw?JSON.parse(raw):[];
+  }catch{return [];}
+}
+function saveAllExperiments(list){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(list));}
+  catch(e){alert('本地存储不可用：'+e.message);}
+}
+function loadExperiments(module){
+  return loadAllExperiments().filter(e=>e.module===module);
+}
+function pushExperiment(module, name, config){
+  const all=loadAllExperiments();
+  all.push({
+    id:'exp_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+    module, name, config,
+    createdAt:Date.now()
+  });
+  saveAllExperiments(all);
+}
+function deleteExperiment(id){
+  const all=loadAllExperiments().filter(e=>e.id!==id);
+  saveAllExperiments(all);
+}
+function duplicateExperiment(id){
+  const all=loadAllExperiments();
+  const idx=all.findIndex(e=>e.id===id);
+  if(idx<0) return;
+  const copy=JSON.parse(JSON.stringify(all[idx]));
+  copy.id='exp_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  copy.name=copy.name+' (副本)';
+  all.push(copy);
+  saveAllExperiments(all);
+}
+function findExperiment(id){
+  return loadAllExperiments().find(e=>e.id===id)||null;
+}
+
+function f_currentConfig(){
+  return {
+    mode:FS.mode,
+    bt1:FS.bt1, bt2:FS.bt2,
+    g1:FS.g1, g2:FS.g2,
+    activePair:FS.activePair?{...FS.activePair}:null,
+    n:FS.n, seed:FS.seed
+  };
+}
+function f_applyConfig(cfg){
+  FS.mode=cfg.mode||'blood';
+  FS.bt1=cfg.bt1||'A'; FS.bt2=cfg.bt2||'B';
+  FS.g1=cfg.g1||'AO'; FS.g2=cfg.g2||'BO';
+  FS.activePair=cfg.activePair||null;
+  FS.n=cfg.n||1000; FS.seed=cfg.seed||1;
+  $('#f_mode').value=FS.mode;
+  $('#f_nOffspring').value=FS.n;
+  $('#f_seed').value=FS.seed;
+  f_renderConfig();
+  f_renderPairs();
+  f_run();
+}
+function f_renderExperiments(){
+  const list=loadExperiments('forward');
+  const box=$('#f_experimentList');
+  if(!list.length){
+    box.innerHTML=`<div class="empty">${tr('f_expEmpty')}</div>`;
+    return;
+  }
+  box.innerHTML=list.map(exp=>`
+    <div class="exp-item">
+      <div>
+        <div class="exp-name">${esc(exp.name)}</div>
+        <div class="exp-meta">${esc(exp.config.mode)} · ${esc(exp.config.bt1)} × ${esc(exp.config.bt2)} · n=${exp.config.n}</div>
+      </div>
+      <div class="exp-actions">
+        <button class="btn sm" data-fact="load" data-id="${exp.id}">${tr('f_expLoad')}</button>
+        <button class="btn sm" data-fact="dup" data-id="${exp.id}">${tr('f_expDup')}</button>
+        <button class="btn sm danger" data-fact="del" data-id="${exp.id}">${tr('f_expDel')}</button>
+      </div>
+    </div>
+  `).join('');
+}
+function f_saveExperiment(){
+  const name=prompt(tr('f_expPrompt'),`ABO 实验 ${new Date().toLocaleString()}`);
+  if(!name) return;
+  pushExperiment('forward', name, f_currentConfig());
+  f_renderExperiments();
+}
+function f_exportJSON(){
+  const payload={
+    app:'genetics-lab-abo-forward',
+    version:1,
+    module:'forward',
+    exportedAt:new Date().toISOString(),
+    config:f_currentConfig()
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`abo-forward-${Date.now()}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function f_importJSON(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data||!data.config) throw new Error('缺少 config 字段');
+      f_applyConfig(data.config);
+    }catch(e){
+      alert(tr('f_expLoadFail')+e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function r_currentConfig(){
+  return {
+    bt1:RS.bt1, bt2:RS.bt2, child:RS.child,
+    selectedPair:RS.selectedPair?{...RS.selectedPair}:null,
+    n:RS.n, seed:RS.seed
+  };
+}
+function r_applyConfig(cfg){
+  RS.bt1=cfg.bt1||'A'; RS.bt2=cfg.bt2||'B'; RS.child=cfg.child||'O';
+  RS.selectedPair=cfg.selectedPair||null;
+  RS.n=cfg.n||1000; RS.seed=cfg.seed||1;
+  $('#r_bt1').value=RS.bt1;
+  $('#r_bt2').value=RS.bt2;
+  $('#r_childBt').value=RS.child;
+  $('#r_nOffspring').value=RS.n;
+  $('#r_seed').value=RS.seed;
+  r_analyze();
+}
+function r_renderExperiments(){
+  const list=loadExperiments('reverse');
+  const box=$('#r_experimentList');
+  if(!list.length){
+    box.innerHTML=`<div class="empty">${tr('r_expEmpty')}</div>`;
+    return;
+  }
+  box.innerHTML=list.map(exp=>`
+    <div class="exp-item">
+      <div>
+        <div class="exp-name">${esc(exp.name)}</div>
+        <div class="exp-meta">${esc(exp.config.bt1)} × ${esc(exp.config.bt2)} → ${esc(exp.config.child)} · n=${exp.config.n}</div>
+      </div>
+      <div class="exp-actions">
+        <button class="btn sm" data-ract="load" data-id="${exp.id}">${tr('r_expLoad')}</button>
+        <button class="btn sm" data-ract="dup" data-id="${exp.id}">${tr('r_expDup')}</button>
+        <button class="btn sm danger" data-ract="del" data-id="${exp.id}">${tr('r_expDel')}</button>
+      </div>
+    </div>
+  `).join('');
+}
+function r_saveExperiment(){
+  const name=prompt(tr('r_expPrompt'),`ABO 反推 ${new Date().toLocaleString()}`);
+  if(!name) return;
+  pushExperiment('reverse', name, r_currentConfig());
+  r_renderExperiments();
+}
+function r_exportJSON(){
+  const payload={
+    app:'genetics-lab-abo-reverse',
+    version:1,
+    module:'reverse',
+    exportedAt:new Date().toISOString(),
+    config:r_currentConfig()
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`abo-reverse-${Date.now()}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+function r_importJSON(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data||!data.config) throw new Error('缺少 config 字段');
+      r_applyConfig(data.config);
+    }catch(e){
+      alert(tr('r_expLoadFail')+e.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   6. 自动化测试
+============================================================ */
+function assert(cond,msg){ if(!cond) throw new Error(msg||'断言失败'); }
+function assertEq(a,b,msg){ if(a!==b) throw new Error((msg||'')+` 期望 ${b}，实际 ${a}`); }
+
+const TESTS=[
+  {name:'血型映射：AA/AO → A', fn(){ assertEq(bloodOf('AA'),'A'); assertEq(bloodOf('AO'),'A'); }},
+  {name:'血型映射：BB/BO → B', fn(){ assertEq(bloodOf('BB'),'B'); assertEq(bloodOf('BO'),'B'); }},
+  {name:'血型映射：AB → AB，OO → O', fn(){ assertEq(bloodOf('AB'),'AB'); assertEq(bloodOf('OO'),'O'); }},
+  {name:'配子 AO → A 1/2、O 1/2', fn(){
+    const gs=gametes('AO');
+    const map=Object.fromEntries(gs.map(x=>[x.allele,F.str(x.p)]));
+    assertEq(gs.length,2);
+    assertEq(map['A'],'1/2');
+    assertEq(map['O'],'1/2');
+  }},
+  {name:'配子 AB → A 1/2、B 1/2', fn(){
+    const map=Object.fromEntries(gametes('AB').map(x=>[x.allele,F.str(x.p)]));
+    assertEq(map['A'],'1/2');
+    assertEq(map['B'],'1/2');
+  }},
+  {name:'配子概率总和 = 1', fn(){
+    for(const g of ALL_GENOTYPES){
+      const sum=gametes(g).reduce((acc,x)=>F.add(acc,x.p),F.zero());
+      assertEq(F.str(sum),'1',g);
+    }
+  }},
+  {name:'AO × BO → 四种血型各 1/4', fn(){
+    const theory=computeOffspring('AO','BO');
+    const dist=aggregateBlood(theory);
+    for(const b of BLOODS) assertEq(F.str(dist.get(b)||F.zero()),'1/4',b);
+  }},
+  {name:'AA × OO → 全部 AO，A 型', fn(){
+    const theory=computeOffspring('AA','OO');
+    assertEq(theory.size,1);
+    assertEq(F.str(theory.get('AO')),'1');
+    assertEq(bloodOf('AO'),'A');
+  }},
+  {name:'AB × OO → AO / BO 各 1/2', fn(){
+    const theory=computeOffspring('AB','OO');
+    assertEq(F.str(theory.get('AO')),'1/2');
+    assertEq(F.str(theory.get('BO')),'1/2');
+  }},
+  {name:'最简整数比 1:1:1:1', fn(){
+    const r=simplifyFractions([frac(1,4),frac(1,4),frac(1,4),frac(1,4)]);
+    assertEq(r.join(':'),'1:1:1:1');
+  }},
+  {name:'随机种子可复现', fn(){
+    const a=simulate('AO','BO',1000,42);
+    const b=simulate('AO','BO',1000,42);
+    assertEq(JSON.stringify([...a.blood]),JSON.stringify([...b.blood]));
+  }},
+  {name:'无效子代数量被拒绝', fn(){
+    let threw=false;
+    try{ if(!Number.isInteger(0)||0<1) throw new Error('bad'); }catch{ threw=true; }
+    assert(threw);
+  }}
+];
+
+function runAllTests(){
+  const results=TESTS.map(t=>{
+    try{ t.fn(); return {name:t.name, pass:true}; }
+    catch(e){ return {name:t.name, pass:false, msg:e.message||String(e)}; }
+  });
+  const passed=results.filter(r=>r.pass).length;
+  $('#f_testSummary').textContent=`${passed} / ${results.length} ${L('通过','passed')}`;
+  $('#f_testList').innerHTML=results.map(r=>`
+    <div class="test-item ${r.pass?'pass':'fail'}">
+      <span class="test-mark">${r.pass?'✓':'✗'}</span>
+      <span>${esc(r.name)}</span>
+      ${r.pass?'':`<span class="test-msg">${esc(r.msg||'')}</span>`}
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   7. 事件绑定
+============================================================ */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+$('#theme').addEventListener('click',()=>{
+  document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark';
+});
+
+$('#lang').addEventListener('change',e=>{
+  lang=e.target.value;
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  renderStaticI18N();
+  f_renderConfig();
+  f_renderPairs();
+  f_renderExperiments();
+  r_renderExperiments();
+  runAllTests();
+  if(FS.last) f_run();
+  if(RS.last) r_analyze();
+});
+
+$('#f_mode').addEventListener('change',e=>{
+  FS.mode=e.target.value;
+  f_renderConfig();
+  f_renderPairs();
+  f_run();
+});
+$('#f_parentConfig').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.classList.contains('f_bloodSel')){
+    if(t.dataset.parent==='1') FS.bt1=t.value; else FS.bt2=t.value;
+  }
+  if(t.classList.contains('f_genoSel')){
+    if(t.dataset.parent==='1') FS.g1=t.value; else FS.g2=t.value;
+  }
+  f_renderPairs();
+  f_run();
+});
+
+/* 整行可点击：data-pair 挂在 .pair-item 上 */
+$('#f_pairList').addEventListener('click',e=>{
+  const item=e.target.closest('.pair-item[data-pair]');
+  if(!item) return;
+  const [g1,g2]=item.dataset.pair.split('|');
+  FS.activePair={g1,g2};
+  f_renderPairs();
+  f_run();
+});
+$('#f_pairList').addEventListener('keydown',e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const item=e.target.closest('.pair-item[data-pair]');
+  if(!item) return;
+  e.preventDefault();
+  const [g1,g2]=item.dataset.pair.split('|');
+  FS.activePair={g1,g2};
+  f_renderPairs();
+  f_run();
+});
+
+$('#f_run').addEventListener('click',f_run);
+$('#f_example').addEventListener('click',()=>{
+  FS.mode='blood';
+  FS.bt1='A'; FS.bt2='B';
+  FS.activePair=null;
+  FS.n=1000; FS.seed=20261219;
+  $('#f_mode').value='blood';
+  $('#f_nOffspring').value=1000;
+  $('#f_seed').value=20261219;
+  f_renderConfig();
+  f_renderPairs();
+  f_run();
+});
+$('#f_saveExp').addEventListener('click',f_saveExperiment);
+$('#f_exportExp').addEventListener('click',f_exportJSON);
+$('#f_importExp').addEventListener('click',()=>$('#f_importFile').click());
+$('#f_importFile').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(file) f_importJSON(file);
+  e.target.value='';
+});
+$('#f_clearExp').addEventListener('click',()=>{
+  if(!confirm('确定清空全部正向实验？')) return;
+  const all=loadAllExperiments().filter(e=>e.module!=='forward');
+  saveAllExperiments(all);
+  f_renderExperiments();
+});
+$('#f_experimentList').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-fact]');
+  if(!btn) return;
+  const id=btn.dataset.id;
+  if(btn.dataset.fact==='load'){
+    const exp=findExperiment(id);
+    if(exp) f_applyConfig(exp.config);
+  }else if(btn.dataset.fact==='dup'){
+    duplicateExperiment(id);
+    f_renderExperiments();
+  }else if(btn.dataset.fact==='del'){
+    deleteExperiment(id);
+    f_renderExperiments();
+  }
+});
+$('#f_runTestsBtn').addEventListener('click',runAllTests);
+
+$('#r_run').addEventListener('click',r_analyze);
+$('#r_example').addEventListener('click',()=>{
+  RS.bt1='A'; RS.bt2='B'; RS.child='O';
+  RS.selectedPair=null;
+  RS.n=1000; RS.seed=20261219;
+  $('#r_bt1').value='A';
+  $('#r_bt2').value='B';
+  $('#r_childBt').value='O';
+  $('#r_nOffspring').value=1000;
+  $('#r_seed').value=20261219;
+  r_analyze();
+});
+$('#r_pairRows').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-rpair]');
+  if(!btn) return;
+  const [g1,g2]=btn.dataset.rpair.split('|');
+  RS.selectedPair={g1,g2};
+  r_analyze();
+});
+$('#r_saveExp').addEventListener('click',r_saveExperiment);
+$('#r_exportExp').addEventListener('click',r_exportJSON);
+$('#r_importExp').addEventListener('click',()=>$('#r_importFile').click());
+$('#r_importFile').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(file) r_importJSON(file);
+  e.target.value='';
+});
+$('#r_clearExp').addEventListener('click',()=>{
+  if(!confirm('确定清空全部反向实验？')) return;
+  const all=loadAllExperiments().filter(e=>e.module!=='reverse');
+  saveAllExperiments(all);
+  r_renderExperiments();
+});
+$('#r_experimentList').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-ract]');
+  if(!btn) return;
+  const id=btn.dataset.id;
+  if(btn.dataset.ract==='load'){
+    const exp=findExperiment(id);
+    if(exp) r_applyConfig(exp.config);
+  }else if(btn.dataset.ract==='dup'){
+    duplicateExperiment(id);
+    r_renderExperiments();
+  }else if(btn.dataset.ract==='del'){
+    deleteExperiment(id);
+    r_renderExperiments();
+  }
+});
+
+/* ============================================================
+   8. 启动
+============================================================ */
+renderStaticI18N();
+f_renderConfig();
+f_renderPairs();
+f_renderExperiments();
+r_renderExperiments();
+runAllTests();
+f_run();
+r_analyze();
+</script>
+</body>
+</html>

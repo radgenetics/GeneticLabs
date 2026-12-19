@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Mendelian Genetics Calculator v1.1 — Lethal Factors</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--panel2:#f7f9fc;--text:#182230;--muted:#667085;--line:#e4e9f0;--accent:#4778d8;--green:#16866a;--shadow:0 8px 28px rgba(25,42,70,.07);--bad:#d64545}
+[data-theme=dark]{--bg:#0d1420;--panel:#151f2e;--panel2:#1b293b;--text:#e8eef8;--muted:#9aa9bd;--line:#2a3a50;--accent:#7da7ff;--green:#55c6a3;--shadow:0 8px 28px #0003;--bad:#e06c6c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:0 22px 40px}
+.top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#4b83e6,#9c6ee8);display:grid;place-items:center;color:white;font-size:20px}
+.actions{display:flex;gap:8px}
+.btn,.pill{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:8px 11px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.sm{padding:5px 9px;font-size:11px;border-radius:7px}
+.tabs{display:flex;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:10px 10px 0 0;padding:10px 16px;font-weight:700;font-size:13px;border-bottom:none}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab-content{display:none}.tab-content.active{display:block}
+.hero{padding:18px 0 16px}
+.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.14em}
+.hero h1{font-size:26px;margin:5px 0}
+.hero p{color:var(--muted);margin:0;max-width:820px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:15px;align-items:start}
+.stack{display:grid;gap:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden}
+.ph{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ph h2{font-size:14px;margin:0}.ph small{color:var(--muted)}
+.pb{padding:15px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.field{display:grid;gap:5px}
+.field label{font-size:11px;color:var(--muted);font-weight:700}
+.field input,.field select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text)}
+.field input[readonly]{opacity:.7}
+.parentbox{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px}
+.parentbox h3{margin:0 0 10px;font-size:12px}
+.notice{padding:10px 11px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:9px;color:var(--muted);font-size:11px;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--panel2);padding:10px;border-radius:10px}
+.stat small{color:var(--muted);display:block;font-size:10px}.stat b{font-size:18px}
+.tablewrap{overflow:auto;max-height:420px}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:360px}
+th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:var(--muted);letter-spacing:.05em;position:sticky;top:0;background:var(--panel)}
+.bar{height:8px;border-radius:10px;background:var(--panel2);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 8px;border-radius:7px;background:var(--panel2);font-size:11px;border:1px solid var(--line)}
+.punnett{width:auto;min-width:0;border-collapse:collapse}
+.punnett th,.punnett td{text-align:center;padding:8px;border:1px solid var(--line);font-size:11px;min-width:48px}
+.punnett th{background:var(--panel2);color:var(--accent);font-weight:800}
+.ratio-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ratio-card{min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px}
+.ratio-heading{font-size:11px;color:var(--muted);font-weight:750}
+.ratio-value{font-size:clamp(19px,3vw,27px);font-weight:850;letter-spacing:.025em;margin:8px 0;overflow-wrap:anywhere}
+.ratio-raw{font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.ratio-grid .ratio-card:first-child .ratio-value{color:var(--accent)}
+.ratio-grid .ratio-card:last-child .ratio-value{color:var(--green)}
+.reason{display:grid;gap:9px}
+.step{display:grid;grid-template-columns:25px 1fr;gap:9px;align-items:start}
+.num{width:23px;height:23px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0}
+.step p{margin:0;font-size:12px;word-break:break-word}
+.muted{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:18px}
+.footer{color:var(--muted);font-size:10px;margin-top:18px;text-align:center}
+.pilltag{font-size:10px;border-radius:6px;padding:4px 7px;background:var(--panel2);color:var(--muted)}
+.gen-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:12px}
+.gen-card h3{font-size:13px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.gen-card h3 small{font-weight:500;color:var(--muted);font-size:10px}
+.allele-freq{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;margin-top:8px;align-items:center}
+.allele-freq span{background:var(--panel);padding:4px 8px;border-radius:6px;border:1px solid var(--line)}
+.geno-input{margin-top:6px}
+.geno-input label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.geno-input .hint{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* Lethal UI */
+.lethal-box{margin-top:12px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px}
+.lethal-head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;user-select:none}
+.lethal-head input{width:auto;margin:0;cursor:pointer}
+.lethal-section{margin-top:10px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:9px}
+.lethal-section-head{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;user-select:none}
+.lethal-section-head input{width:auto;margin:0;cursor:pointer}
+.lethal-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.lethal-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;font-size:11px;cursor:pointer;user-select:none;transition:border-color .15s}
+.lethal-chip:hover{border-color:var(--accent)}
+.lethal-chip input{width:auto;margin:0;cursor:pointer}
+.lethal-chip.checked{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel2));color:var(--bad)}
+.lethal-shortcuts{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.lethal-shortcuts button{padding:4px 8px;font-size:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:6px;cursor:pointer;font-family:inherit}
+.lethal-shortcuts button:hover{border-color:var(--accent);color:var(--accent)}
+.lethal-hint{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5}
+.lethal-empty{font-size:11px;color:var(--muted);padding:8px;text-align:center}
+.lethal-summary{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.6}
+.lethal-summary b{color:var(--bad)}
+
+@media(max-width:800px){.grid{grid-template-columns:1fr}.app{padding:0 12px 30px}.hero{padding:19px 0 14px}.hero h1{font-size:22px}.top{height:58px}.fields{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.ratio-grid{grid-template-columns:1fr}.fields,.fields3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:15px}.actions .pill{max-width:110px}}
+</style>
+</head>
+<body data-theme="dark">
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🧬</div>
+      <div>GENETICS LAB <small style="display:block;color:var(--muted);font-size:9px;letter-spacing:.12em">MENDELIAN CALCULATOR · v1.1 · LETHAL</small></div>
+    </div>
+    <div class="actions">
+      <select id="lang" class="pill" aria-label="Language"><option value="zh">中文</option><option value="en">English</option></select>
+      <button class="btn" id="theme">☼</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="single" data-i="tabSingle">单次杂交</button>
+    <button class="tab" data-tab="multi" data-i="tabMulti">连续世代</button>
+  </div>
+
+  <!-- ==================== SINGLE CROSS ==================== -->
+  <div id="tab-single" class="tab-content active">
+    <section class="hero">
+      <div class="eyebrow">MENDELIAN INHERITANCE / SINGLE CROSS</div>
+      <h1 data-i="s_title">孟德尔遗传计算器 v1.1</h1>
+      <p data-i="s_intro">支持普通杂交、自交、回交、测交；通用配子生成支持 1–4 个独立分配位点；新增致死遗传因素模块（配子致死、合子致死）；输出配子、棋盘法、子代基因型与表现型概率、最简整数比、随机模拟与推理记录。</p>
+    </section>
+
+    <div class="grid">
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="s_config">01 · 杂交配置</h2><small data-i="s_configSub">选择杂交方式、位点数、亲本基因型与致死因素</small></div>
+            <span class="pilltag">CROSS</span>
+          </div>
+          <div class="pb">
+            <div class="fields" style="margin-bottom:12px">
+              <div class="field"><label data-i="s_crossMode">杂交方式</label>
+                <select id="s_crossMode">
+                  <option value="normal" data-i="s_normal">普通杂交</option>
+                  <option value="self" data-i="s_self">自交</option>
+                  <option value="back" data-i="s_back">回交</option>
+                  <option value="test" data-i="s_test">测交</option>
+                </select>
+              </div>
+              <div class="field"><label data-i="s_loci">基因位点数量</label>
+                <select id="s_loci">
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="s_parentConfig"></div>
+
+            <!-- 致死遗传因素 -->
+            <div class="lethal-box">
+              <label class="lethal-head">
+                <input type="checkbox" id="s_lethalEnabled">
+                <span data-i="s_lethalTitle">致死遗传因素（Genetic Lethality）</span>
+              </label>
+              <div id="s_lethalConfig" style="display:none">
+                <div class="lethal-section">
+                  <label class="lethal-section-head">
+                    <input type="checkbox" id="s_gameticEnabled">
+                    <span data-i="s_gameticTitle">配子致死（Gametic）</span>
+                  </label>
+                  <div id="s_gameticList" class="lethal-list"></div>
+                </div>
+                <div class="lethal-section">
+                  <label class="lethal-section-head">
+                    <input type="checkbox" id="s_zygoticEnabled">
+                    <span data-i="s_zygoticTitle">合子致死（Zygotic）</span>
+                  </label>
+                  <div class="lethal-shortcuts">
+                    <button type="button" data-shortcut="domHomo" data-i="s_shortDomHomo">显性纯合致死</button>
+                    <button type="button" data-shortcut="recHomo" data-i="s_shortRecHomo">隐性纯合致死</button>
+                    <button type="button" data-shortcut="hetero" data-i="s_shortHetero">杂合致死</button>
+                    <button type="button" data-shortcut="clear" data-i="s_shortClear">清空</button>
+                  </div>
+                  <div id="s_zygoticList" class="lethal-list"></div>
+                </div>
+                <div class="lethal-hint" data-i="s_lethalHint">注意：第一版仅支持完全致死（100% 致死率）。部分致死率将在后续版本中支持。配子致死与合子致死可同时启用，但作用于不同阶段。</div>
+              </div>
+            </div>
+
+            <div class="fields" style="margin-top:12px">
+              <div class="field"><label data-i="s_dominance">显性关系</label>
+                <select id="s_dominance">
+                  <option value="complete" data-i="s_completeOpt">完全显性</option>
+                  <option value="incomplete" data-i="s_incompleteOpt">不完全显性</option>
+                  <option value="codominance" data-i="s_codominanceOpt">共显性</option>
+                </select>
+              </div>
+              <div class="field"><label data-i="s_offspring">模拟子代数量</label>
+                <input id="s_nOffspring" type="number" min="1" max="200000" value="1000">
+              </div>
+            </div>
+            <div class="fields" style="margin-top:10px">
+              <div class="field"><label data-i="s_seed">随机种子</label><input id="s_seed" type="number" value="20261219"></div>
+            </div>
+
+            <div class="notice" style="margin-top:12px" data-i="s_assumption">模型假设：双亲均为二倍体；各位点按孟德尔分离定律形成配子；各位点位于不同染色体上按自由组合处理；不考虑突变、选择、环境效应与染色体异常。致死因素按完全致死（100%）处理，作用阶段分为配子阶段与合子阶段。</div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px">
+              <button class="btn primary" id="s_run">▶ <span data-i="s_runLabel">运行推演</span></button>
+              <button class="btn" id="s_example" data-i="s_example">恢复 AaBb × AaBb 示例</button>
+            </div>
+            <div id="s_error" style="color:var(--bad);font-size:12px;margin-top:8px"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="s_gametes">02 · 配子与棋盘法</h2><small data-i="s_gametesSub">通用配子生成与 Punnett Square；显示原始概率、致死状态与存活概率</small></div>
+          </div>
+          <div class="pb">
+            <div id="s_gametePanel"></div>
+            <div id="s_punnettPanel" style="margin-top:12px;overflow:auto"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="s_genotypes">03 · 子代基因型</h2><small data-i="s_genotypesSub">受精概率、致死状态与存活后概率</small></div>
+            <span class="pilltag">EXACT</span>
+          </div>
+          <div class="pb">
+            <div id="s_genotypeTableContainer"></div>
+            <h3 style="font-size:12px;margin:16px 0 7px" data-i="s_phenoSummary">表现型汇总（基于存活后代，理论 vs 模拟）</h3>
+            <div class="tablewrap">
+              <table><thead><tr>
+                <th data-i="s_phenotype">表现型类别</th><th data-i="s_prob">理论概率</th>
+                <th data-i="s_observed">模拟数量</th><th data-i="s_observedFreq">观察频率</th>
+              </tr></thead><tbody id="s_phenoRows"></tbody></table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="s_ratio">04 · 表现型最简整数比</h2><small data-i="s_ratioSub">基于存活后代，理论与模拟并排对比</small></div>
+            <span class="pilltag">RATIO</span>
+          </div>
+          <div class="pb">
+            <div class="ratio-grid">
+              <div class="ratio-card">
+                <div class="ratio-heading" data-i="s_theoryRatio">理论最简整数比</div>
+                <div id="s_theoryRatio" class="ratio-value">—</div>
+                <div id="s_theoryRatioRaw" class="ratio-raw muted">原始比例：—</div>
+              </div>
+              <div class="ratio-card">
+                <div class="ratio-heading" data-i="s_simRatio">模拟最简整数比</div>
+                <div id="s_simRatio" class="ratio-value">—</div>
+                <div id="s_simRatioRaw" class="ratio-raw muted">原始数据：—</div>
+              </div>
+            </div>
+            <div id="s_ratioLabels" class="ratio-labels muted" style="font-size:10px;line-height:1.6;margin-top:10px"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="s_simulation">05 · 随机模拟</h2><small data-i="s_simulationSub">基于存活配子与存活后代，按指定子代数实际抽样生成</small></div>
+            <span class="pilltag">MONTE CARLO</span>
+          </div>
+          <div class="pb">
+            <div class="stats" id="s_simStats"></div>
+            <div class="tablewrap" style="margin-top:12px">
+              <table><thead><tr>
+                <th data-i="s_genotype">基因型</th><th data-i="s_observed">观察数量</th><th data-i="s_observedFreq">观察频率</th>
+              </tr></thead><tbody id="s_simRows"></tbody></table>
+            </div>
+            <div id="s_lethalSummary" class="lethal-summary"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="s_reasoning">06 · 推理记录</h2><small data-i="s_reasoningSub">本次推演使用的遗传学依据与致死规则</small></div>
+          </div>
+          <div class="pb"><div class="reason" id="s_reason"></div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MULTI GENERATION ==================== -->
+  <div id="tab-multi" class="tab-content">
+    <section class="hero">
+      <div class="eyebrow">MENDELIAN INHERITANCE / MULTI-GENERATION</div>
+      <h1 data-i="m_title">连续世代杂交</h1>
+      <p data-i="m_intro">从初始亲本 P1 × P2 出发得到 F1，再逐代自交或随机交配，观察基因型分布、表现型比例、等位基因频率与杂合度的变化。</p>
+    </section>
+
+    <div class="grid">
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="m_config">01 · 初始配置</h2><small data-i="m_configSub">初始亲本与交配方式</small></div>
+            <span class="pilltag">MULTI-GEN</span>
+          </div>
+          <div class="pb">
+            <div class="fields" style="margin-bottom:12px">
+              <div class="field"><label data-i="m_loci">基因位点数量</label>
+                <select id="m_loci">
+                  <option value="1" selected>1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </div>
+              <div class="field"><label data-i="m_mating">交配方式</label>
+                <select id="m_mating">
+                  <option value="self" data-i="m_self">自交</option>
+                  <option value="random" data-i="m_random">随机交配</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="m_parentConfig"></div>
+
+            <div class="fields">
+              <div class="field"><label data-i="m_generations">世代数</label>
+                <select id="m_generations">
+                  <option value="2">F1–F2</option>
+                  <option value="3" selected>F1–F3</option>
+                  <option value="4">F1–F4</option>
+                  <option value="5">F1–F5</option>
+                </select>
+              </div>
+              <div class="field"><label data-i="m_dominance">显性关系</label>
+                <select id="m_dominance">
+                  <option value="complete" data-i="m_completeOpt">完全显性</option>
+                  <option value="incomplete" data-i="m_incompleteOpt">不完全显性</option>
+                  <option value="codominance" data-i="m_codominanceOpt">共显性</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="notice" style="margin-top:12px" data-i="m_assumption">模型假设：各位点独立分配；F1 = P1 × P2；后续各代按所选交配方式由上一代群体产生；自交会逐步降低杂合度，随机交配在无选择条件下达到 Hardy-Weinberg 平衡。连续世代暂不支持致死因素，请使用单次杂交模块。</div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px">
+              <button class="btn primary" id="m_run">▶ <span data-i="m_runLabel">运行推演</span></button>
+              <button class="btn" id="m_example" data-i="m_example">恢复 Aa × Aa 示例</button>
+            </div>
+            <div id="m_error" style="color:var(--bad);font-size:12px;margin-top:8px"></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="ph">
+            <div><h2 data-i="m_results">02 · 各代结果</h2><small data-i="m_resultsSub">基因型分布、表现型分布与等位基因频率</small></div>
+          </div>
+          <div class="pb" id="m_resultsBox">
+            <div class="empty">运行推演后显示各代结果。</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" data-i="footer">Prototype B · Mendelian Genetics Calculator v1.1 · Lethal Factors。结果仅适用于页面列出的模型假设。</div>
+</div>
+
+<script>
+/* ============================================================
+   1. 分数运算（BigInt，精确）
+============================================================ */
+function bigGcd(a, b){ a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b){ const t = a % b; a = b; b = t; } return a || 1n; }
+function frac(n, d = 1n){
+  if (d === 0n) throw new Error('分母为 0');
+  if (d < 0n){ n = -n; d = -d; }
+  if (n === 0n) return { n: 0n, d: 1n };
+  const g = bigGcd(n, d);
+  return { n: n / g, d: d / g };
+}
+const F = {
+  zero: () => frac(0n, 1n),
+  one:  () => frac(1n, 1n),
+  half: () => frac(1n, 2n),
+  add:  (a, b) => frac(a.n * b.d + b.n * a.d, a.d * b.d),
+  mul:  (a, b) => frac(a.n * b.n, a.d * b.d),
+  div:  (a, b) => { if (b.n === 0n) throw new Error('除数不能为 0'); return frac(a.n * b.d, a.d * b.n); },
+  toNum: a => Number(a.n) / Number(a.d),
+  str:  a => a.d === 1n ? String(a.n) : `${a.n}/${a.d}`,
+  pct:  a => (F.toNum(a) * 100).toFixed(2) + '%'
+};
+function bigLcm(a, b){ return a / bigGcd(a, b) * b; }
+
+/* ============================================================
+   2. 基因型解析
+============================================================ */
+function parseGenotype(input, expectedLoci){
+  const s = String(input == null ? '' : input).trim();
+  if (s.length !== expectedLoci * 2){
+    throw new Error(`基因型 ${s || '(空)'} 长度应为 ${expectedLoci * 2}，当前长度 ${s.length}`);
+  }
+  const loci = [];
+  const seen = new Set();
+  for (let i = 0; i < expectedLoci; i++){
+    const a = s[i * 2], b = s[i * 2 + 1];
+    if (!/[A-Za-z]/.test(a) || !/[A-Za-z]/.test(b)){
+      throw new Error(`位点 ${i + 1} 含有非字母字符`);
+    }
+    if (a.toLowerCase() !== b.toLowerCase()){
+      throw new Error(`位点 ${i + 1} 的两个等位基因必须是同一字母`);
+    }
+    const letter = a.toUpperCase();
+    if (seen.has(letter)) throw new Error(`位点字母 ${letter} 重复`);
+    seen.add(letter);
+    const isHomo = a === b;
+    let alleles;
+    if (isHomo) alleles = [a, a];
+    else {
+      const upper = a === a.toUpperCase() ? a : b;
+      const lower = a === a.toLowerCase() ? a : b;
+      alleles = [upper, lower];
+    }
+    loci.push({ letter, alleles, isHomo });
+  }
+  return loci;
+}
+
+/* ============================================================
+   3. 配子生成（通用，支持多基因位点）
+============================================================ */
+function buildGametes(loci){
+  let result = new Map([['', F.one()]]);
+  for (const locus of loci){
+    const next = new Map();
+    const opts = locus.isHomo
+      ? [[locus.alleles[0], F.one()]]
+      : [[locus.alleles[0], F.half()], [locus.alleles[1], F.half()]];
+    for (const [prefix, p] of result){
+      for (const [allele, p2] of opts){
+        const key = prefix + allele;
+        next.set(key, F.add(next.get(key) || F.zero(), F.mul(p, p2)));
+      }
+    }
+    result = next;
+  }
+  return result;
+}
+
+function combineGametes(g1, g2){
+  if (typeof g1 !== 'string' || typeof g2 !== 'string') throw new Error('配子必须是字符串');
+  if (g1.length !== g2.length) throw new Error(`配子长度不一致：${g1} vs ${g2}`);
+  let out = '';
+  for (let i = 0; i < g1.length; i++){
+    const a = g1[i], b = g2[i];
+    const upper = a === a.toUpperCase() ? a : b;
+    const lower = a === a.toLowerCase() ? a : b;
+    out += upper + lower;
+  }
+  return out;
+}
+
+function crossParents(p1Loci, p2Loci){
+  const gam1 = buildGametes(p1Loci);
+  const gam2 = buildGametes(p2Loci);
+  return crossGameteMaps(gam1, gam2);
+}
+
+function crossGameteMaps(gam1, gam2){
+  const result = new Map();
+  for (const [g1, p1] of gam1){
+    for (const [g2, p2] of gam2){
+      const child = combineGametes(g1, g2);
+      result.set(child, F.add(result.get(child) || F.zero(), F.mul(p1, p2)));
+    }
+  }
+  return result;
+}
+
+/* ============================================================
+   4. 致死过滤
+============================================================ */
+function filterGametes(gameteMap, lethalSet){
+  if (!lethalSet || !lethalSet.size) {
+    return { gametes: gameteMap, totalSurvival: F.one(), hasLethal: false, allDead: false };
+  }
+  const survived = new Map();
+  let total = F.zero();
+  for (const [g, p] of gameteMap){
+    if (!lethalSet.has(g)){ survived.set(g, p); total = F.add(total, p); }
+  }
+  if (total.n === 0n){
+    return { gametes: new Map(), totalSurvival: F.zero(), hasLethal: true, allDead: true };
+  }
+  const normalized = new Map();
+  for (const [g, p] of survived) normalized.set(g, F.div(p, total));
+  return { gametes: normalized, totalSurvival: total, hasLethal: true, allDead: false };
+}
+
+function filterZygotes(zygoteMap, lethalSet){
+  if (!lethalSet || !lethalSet.size) {
+    return { zygotes: zygoteMap, totalSurvival: F.one(), hasLethal: false, allDead: false };
+  }
+  const survived = new Map();
+  let total = F.zero();
+  for (const [g, p] of zygoteMap){
+    if (!lethalSet.has(g)){ survived.set(g, p); total = F.add(total, p); }
+  }
+  if (total.n === 0n){
+    return { zygotes: new Map(), totalSurvival: F.zero(), hasLethal: true, allDead: true };
+  }
+  const normalized = new Map();
+  for (const [g, p] of survived) normalized.set(g, F.div(p, total));
+  return { zygotes: normalized, totalSurvival: total, hasLethal: true, allDead: false };
+}
+
+/* ============================================================
+   5. 表现型映射
+============================================================ */
+const PHENO_LABEL = {
+  zh: { dom:'显性', rec:'隐性', homDom:'显性纯合', homRec:'隐性纯合', inter:'中间型', codom:'双重表达' },
+  en: { dom:'Dominant', rec:'Recessive', homDom:'Homozygous dominant', homRec:'Homozygous recessive', inter:'Intermediate', codom:'Codominant' }
+};
+const PHENO_RANK = { dom:0, homDom:0, inter:1, codom:1, rec:2, homRec:2 };
+
+function phenotypeKey(genotype, domMode){
+  if (typeof genotype !== 'string' || genotype.length % 2 !== 0) throw new Error(`基因型 "${genotype}" 长度必须为偶数`);
+  const parts = [];
+  for (let i = 0; i < genotype.length; i += 2){
+    const a = genotype[i], b = genotype[i + 1];
+    const aUp = a === a.toUpperCase();
+    const bUp = b === b.toUpperCase();
+    if (domMode === 'complete'){
+      parts.push(aUp || bUp ? 'dom' : 'rec');
+    } else if (domMode === 'incomplete'){
+      if (aUp && bUp) parts.push('homDom');
+      else if (!aUp && !bUp) parts.push('homRec');
+      else parts.push('inter');
+    } else {
+      if (aUp && bUp) parts.push('homDom');
+      else if (!aUp && !bUp) parts.push('homRec');
+      else parts.push('codom');
+    }
+  }
+  return parts.join('|');
+}
+
+function phenotypeLabel(key, lang){ return key.split('|').map(k => PHENO_LABEL[lang][k] || k).join(' / '); }
+
+function comparePhenotypeKeys(a, b){
+  const pa = a.split('|'), pb = b.split('|');
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++){
+    const ra = PHENO_RANK[pa[i]] ?? 99;
+    const rb = PHENO_RANK[pb[i]] ?? 99;
+    if (ra !== rb) return ra - rb;
+  }
+  return 0;
+}
+
+/* ============================================================
+   6. 最简整数比与模拟
+============================================================ */
+function simplifyFractions(fracs){
+  if (!fracs.length) return [];
+  let L = 1n;
+  for (const f of fracs) L = bigLcm(L, f.d);
+  const ints = fracs.map(f => f.n * (L / f.d));
+  let g = 0n;
+  for (const x of ints) g = bigGcd(g, x);
+  if (g === 0n) return ints.map(() => 0n);
+  return ints.map(x => x / g);
+}
+function simplifyCounts(counts){
+  const ints = counts.map(c => BigInt(Math.max(0, Math.round(c))));
+  let g = 0n;
+  for (const x of ints) g = bigGcd(g, x);
+  if (g === 0n) return ints.map(() => 0n);
+  return ints.map(x => x / g);
+}
+function makeRng(seed){
+  let x = (Number(seed) >>> 0) || 1;
+  return function(){
+    x += 0x6D2B79F5; let t = x;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function cumulative(gameteList){
+  let acc = 0; const out = [];
+  for (const [allele, p] of gameteList){ acc += F.toNum(p); out.push({ allele, acc }); }
+  if (out.length) out[out.length - 1].acc = 1;
+  return out;
+}
+function pickGamete(cum, r){
+  for (const item of cum) if (r < item.acc) return item.allele;
+  return cum[cum.length - 1].allele;
+}
+
+/* 无致死模拟 */
+function simulate(p1Loci, p2Loci, n, seed){
+  const rng = makeRng(seed);
+  const c1 = cumulative([...buildGametes(p1Loci)]);
+  const c2 = cumulative([...buildGametes(p2Loci)]);
+  const counts = new Map();
+  for (let i = 0; i < n; i++){
+    const g1 = pickGamete(c1, rng());
+    const g2 = pickGamete(c2, rng());
+    const gt = combineGametes(g1, g2);
+    counts.set(gt, (counts.get(gt) || 0) + 1);
+  }
+  return counts;
+}
+
+/* 带合子致死的拒绝采样模拟：基于存活配子，跳过致死基因型 */
+function simulateWithLethal(gam1, gam2, zygoticLethalSet, n, seed){
+  const rng = makeRng(seed);
+  const c1 = cumulative([...gam1]);
+  const c2 = cumulative([...gam2]);
+  const counts = new Map();
+  let accepted = 0, attempts = 0;
+  const maxAttempts = n * 200;
+  while (accepted < n && attempts < maxAttempts){
+    attempts++;
+    const g1 = pickGamete(c1, rng());
+    const g2 = pickGamete(c2, rng());
+    const gt = combineGametes(g1, g2);
+    if (zygoticLethalSet && zygoticLethalSet.has(gt)) continue;
+    counts.set(gt, (counts.get(gt) || 0) + 1);
+    accepted++;
+  }
+  return counts;
+}
+
+/* ============================================================
+   7. 连续世代单基因位点辅助
+============================================================ */
+function crossSingleLocus(l1, l2){
+  const gam1 = l1.isHomo ? [[l1.alleles[0], F.one()]] : [[l1.alleles[0], F.half()], [l1.alleles[1], F.half()]];
+  const gam2 = l2.isHomo ? [[l2.alleles[0], F.one()]] : [[l2.alleles[0], F.half()], [l2.alleles[1], F.half()]];
+  const result = new Map();
+  for (const [a, pa] of gam1){
+    for (const [b, pb] of gam2){
+      const key = a === b ? a + a : (a === a.toUpperCase() ? a + b : b + a);
+      result.set(key, F.add(result.get(key) || F.zero(), F.mul(pa, pb)));
+    }
+  }
+  return result;
+}
+function selfCrossLocus(dist){
+  const result = new Map();
+  for (const [geno, p] of dist){
+    const g = [geno[0], geno[1]];
+    const isHomo = g[0] === g[1];
+    const locus = { alleles: g, isHomo };
+    const selfResult = crossSingleLocus(locus, locus);
+    for (const [childGeno, cp] of selfResult){
+      result.set(childGeno, F.add(result.get(childGeno) || F.zero(), F.mul(p, cp)));
+    }
+  }
+  return result;
+}
+function randomMatingLocus(dist, letter){
+  let pUp = F.zero(), pLo = F.zero();
+  for (const [geno, p] of dist){
+    const a = geno[0], b = geno[1];
+    const aUp = a === a.toUpperCase();
+    const bUp = b === b.toUpperCase();
+    if (aUp) pUp = F.add(pUp, F.mul(p, F.half())); else pLo = F.add(pLo, F.mul(p, F.half()));
+    if (bUp) pUp = F.add(pUp, F.mul(p, F.half())); else pLo = F.add(pLo, F.mul(p, F.half()));
+  }
+  const U = letter.toUpperCase(), Lo = letter.toLowerCase();
+  const result = new Map();
+  result.set(U + U, F.mul(pUp, pUp));
+  result.set(U + Lo, F.mul(F.mul(pUp, pLo), frac(2n, 1n)));
+  result.set(Lo + Lo, F.mul(pLo, pLo));
+  return result;
+}
+function combineLocusDists(locusDists){
+  let result = new Map([['', F.one()]]);
+  for (const dist of locusDists){
+    const next = new Map();
+    for (const [prefix, p] of result){
+      for (const [locusGeno, lp] of dist){
+        const key = prefix + locusGeno;
+        next.set(key, F.add(next.get(key) || F.zero(), F.mul(p, lp)));
+      }
+    }
+    result = next;
+  }
+  return result;
+}
+function alleleFrequencies(dist, letters){
+  const freqs = {};
+  for (const letter of letters){
+    let pUp = F.zero(), pLo = F.zero();
+    const U = letter.toUpperCase(), Lo = letter.toLowerCase();
+    for (const [geno, p] of dist){
+      for (let i = 0; i < geno.length; i++){
+        const c = geno[i];
+        if (c.toUpperCase() === U){
+          if (c === U) pUp = F.add(pUp, F.mul(p, F.half()));
+          else pLo = F.add(pLo, F.mul(p, F.half()));
+        }
+      }
+    }
+    freqs[U] = pUp; freqs[Lo] = pLo;
+  }
+  return freqs;
+}
+function heterozygosity(dist, letters){
+  let sum = F.zero();
+  for (const [geno, p] of dist){
+    let het = 0;
+    for (let i = 0; i < geno.length; i += 2) if (geno[i] !== geno[i + 1]) het++;
+    sum = F.add(sum, F.mul(p, frac(BigInt(het), 1n)));
+  }
+  return F.mul(sum, frac(1n, BigInt(letters.length)));
+}
+
+/* ============================================================
+   8. I18N
+============================================================ */
+const I18N = {
+zh: {
+  tabSingle:'单次杂交', tabMulti:'连续世代',
+  footer:'Prototype B · Mendelian Genetics Calculator v1.1 · Lethal Factors。结果仅适用于页面列出的模型假设。',
+  invalidN:'子代数量必须是 1 到 200,000 之间的整数。',
+  s_title:'孟德尔遗传计算器 v1.1',
+  s_intro:'支持普通杂交、自交、回交、测交；通用配子生成支持 1–4 个独立分配位点；新增致死遗传因素模块（配子致死、合子致死）；输出配子、棋盘法、子代基因型与表现型概率、最简整数比、随机模拟与推理记录。',
+  s_config:'01 · 杂交配置', s_configSub:'选择杂交方式、位点数、亲本基因型与致死因素',
+  s_crossMode:'杂交方式',
+  s_normal:'普通杂交', s_self:'自交', s_back:'回交', s_test:'测交',
+  s_loci:'基因位点数量',
+  s_parent1:'亲本 1', s_parent2:'亲本 2',
+  s_hybrid:'杂种亲本', s_backParent:'回交亲本',
+  s_testSubject:'待测个体', s_tester:'测试亲本（自动生成）',
+  s_genotypeLabel:'基因型', s_formatHint:'输入格式：每个位点两个字母，大写在前，如 AaBb',
+  s_dominance:'显性关系', s_completeOpt:'完全显性', s_incompleteOpt:'不完全显性', s_codominanceOpt:'共显性',
+  s_offspring:'模拟子代数量', s_seed:'随机种子',
+  s_assumption:'模型假设：双亲均为二倍体；各位点按孟德尔分离定律形成配子；各位点位于不同染色体上按自由组合处理；不考虑突变、选择、环境效应与染色体异常。致死因素按完全致死（100%）处理，作用阶段分为配子阶段与合子阶段。',
+  s_runLabel:'运行推演', s_example:'恢复 AaBb × AaBb 示例',
+  s_gametes:'02 · 配子与棋盘法', s_gametesSub:'通用配子生成与 Punnett Square；显示原始概率、致死状态与存活概率',
+  s_genotypes:'03 · 子代基因型', s_genotypesSub:'受精概率、致死状态与存活后概率',
+  s_genotype:'基因型', s_phenotype:'表现型类别', s_prob:'理论概率', s_distribution:'分布',
+  s_fertilizationProb:'受精概率', s_status:'状态', s_survivalProb:'存活后概率',
+  s_statusLethal:'致死', s_statusAlive:'存活',
+  s_phenoSummary:'表现型汇总（基于存活后代，理论 vs 模拟）',
+  s_observed:'模拟数量', s_observedFreq:'观察频率',
+  s_ratio:'04 · 表现型最简整数比', s_ratioSub:'基于存活后代，理论与模拟并排对比',
+  s_theoryRatio:'理论最简整数比', s_simRatio:'模拟最简整数比',
+  s_ratioRawTheory:'原始比例', s_ratioRawSim:'原始数据',
+  s_simulation:'05 · 随机模拟', s_simulationSub:'基于存活配子与存活后代，按指定子代数实际抽样生成',
+  s_reasoning:'06 · 推理记录', s_reasoningSub:'本次推演使用的遗传学依据与致死规则',
+  s_statN:'模拟子代', s_statDiff:'最大频率偏差', s_statSeed:'随机种子',
+  s_ph_dom:'显性', s_ph_rec:'隐性', s_ph_homDom:'显性纯合', s_ph_homRec:'隐性纯合', s_ph_inter:'中间型', s_ph_codom:'双重表达',
+  s_stepMode:'杂交方式：{m}。', s_stepParents:'亲本基因型：{p1} × {p2}。',
+  s_stepRule:'按孟德尔分离定律，每个配子在每个位点获得一份等位基因；各位点位于不同染色体上，按自由组合处理。',
+  s_stepGametes:'配子列表：{g}。',
+  s_stepFert:'雌雄配子按概率随机结合；相同基因型合并概率。',
+  s_stepPh:'表现型由各基因型的显性关系映射得到。',
+  s_stepNote:'注意：结果只适用于页面列出的模型假设。',
+  s_lethalTitle:'致死遗传因素（Genetic Lethality）',
+  s_gameticTitle:'配子致死（Gametic）',
+  s_zygoticTitle:'合子致死（Zygotic）',
+  s_shortDomHomo:'显性纯合致死', s_shortRecHomo:'隐性纯合致死',
+  s_shortHetero:'杂合致死', s_shortClear:'清空',
+  s_lethalHint:'注意：第一版仅支持完全致死（100% 致死率）。部分致死率将在后续版本中支持。配子致死与合子致死可同时启用，但作用于不同阶段。',
+  s_lethalEmpty:'请先输入有效的亲本基因型',
+  s_lethalGameticLabel:'致死配子', s_lethalZygoticLabel:'致死基因型',
+  s_gameticSummary:'配子存活比例：{r}（{dead} 种配子致死）',
+  s_zygoticSummary:'合子存活比例：{r}（{dead} 种基因型致死）',
+  s_noLethal:'未启用致死因素。',
+  s_allDead:'所有配子或合子均致死，无法产生存活后代。',
+  s_stepLethalGametic:'配子致死：{list} 致死；配子存活比例 {r}。',
+  s_stepLethalZygotic:'合子致死：{list} 致死；合子存活比例 {r}。',
+  s_simNote:'随机模拟基于存活配子与存活后代进行；当合子致死启用时使用拒绝采样，跳过致死基因型。',
+  m_title:'连续世代杂交',
+  m_intro:'从初始亲本 P1 × P2 出发得到 F1，再逐代自交或随机交配，观察基因型分布、表现型比例、等位基因频率与杂合度的变化。',
+  m_config:'01 · 初始配置', m_configSub:'初始亲本与交配方式',
+  m_loci:'基因位点数量',
+  m_mating:'交配方式', m_self:'自交', m_random:'随机交配',
+  m_generations:'世代数',
+  m_dominance:'显性关系', m_completeOpt:'完全显性', m_incompleteOpt:'不完全显性', m_codominanceOpt:'共显性',
+  m_assumption:'模型假设：各位点独立分配；F1 = P1 × P2；后续各代按所选交配方式由上一代群体产生；自交会逐步降低杂合度，随机交配在无选择条件下达到 Hardy-Weinberg 平衡。连续世代暂不支持致死因素，请使用单次杂交模块。',
+  m_runLabel:'运行推演', m_example:'恢复 Aa × Aa 示例',
+  m_results:'02 · 各代结果', m_resultsSub:'基因型分布、表现型分布与等位基因频率',
+  m_genLabel:'F{t}',
+  m_genotypeDist:'基因型分布', m_phenoDist:'表现型分布',
+  m_alleleFreq:'等位基因频率', m_heterozygosity:'平均每代杂合度',
+  m_empty:'运行推演后显示各代结果。',
+  m_invalidLoci:'位点数 1–3。'
+},
+en: {
+  tabSingle:'Single Cross', tabMulti:'Multi-Generation',
+  footer:'Prototype B · Mendelian Genetics Calculator v1.1 · Lethal Factors. Results apply only under the stated assumptions.',
+  invalidN:'Offspring count must be an integer from 1 to 200,000.',
+  s_title:'Mendelian Genetics Calculator v1.1',
+  s_intro:'Supports normal cross, self-cross, backcross and test cross; generic gamete engine supports 1–4 independently assorting loci; new lethal factors module (gametic and zygotic lethality); outputs gametes, Punnett square, genotype and phenotype probabilities, simplified ratios, simulation and reasoning log.',
+  s_config:'01 · Cross Configuration', s_configSub:'Choose cross type, number of loci, parental genotypes and lethal factors',
+  s_crossMode:'Cross type',
+  s_normal:'Normal cross', s_self:'Self-cross', s_back:'Backcross', s_test:'Test cross',
+  s_loci:'Number of loci',
+  s_parent1:'Parent 1', s_parent2:'Parent 2',
+  s_hybrid:'Hybrid parent', s_backParent:'Backcross parent',
+  s_testSubject:'Tested individual', s_tester:'Tester (auto-generated)',
+  s_genotypeLabel:'Genotype', s_formatHint:'Format: two letters per locus, uppercase first, e.g. AaBb',
+  s_dominance:'Dominance relationship', s_completeOpt:'Complete dominance', s_incompleteOpt:'Incomplete dominance', s_codominanceOpt:'Codominance',
+  s_offspring:'Simulated offspring', s_seed:'Random seed',
+  s_assumption:'Assumptions: both parents are diploid; alleles segregate according to Mendel’s law; the loci are on different chromosomes and assort independently; mutation, selection, environmental effects and chromosomal abnormalities are ignored. Lethal factors are treated as complete (100%) lethality and act at the gametic or zygotic stage.',
+  s_runLabel:'Run cross', s_example:'Restore AaBb × AaBb example',
+  s_gametes:'02 · Gametes & Punnett Square', s_gametesSub:'Generic gamete engine and Punnett square; shows original probabilities, lethal status and survival probabilities',
+  s_genotypes:'03 · Offspring Genotypes', s_genotypesSub:'Fertilization probability, lethal status and survival probability',
+  s_genotype:'Genotype', s_phenotype:'Phenotype class', s_prob:'Theoretical probability', s_distribution:'Distribution',
+  s_fertilizationProb:'Fertilization prob.', s_status:'Status', s_survivalProb:'Survival prob.',
+  s_statusLethal:'Lethal', s_statusAlive:'Survived',
+  s_phenoSummary:'Phenotype summary (based on surviving offspring, theory vs simulation)',
+  s_observed:'Observed count', s_observedFreq:'Observed frequency',
+  s_ratio:'04 · Simplified Phenotype Ratios', s_ratioSub:'Based on surviving offspring, theory vs simulation side by side',
+  s_theoryRatio:'Theoretical simplified ratio', s_simRatio:'Simulated simplified ratio',
+  s_ratioRawTheory:'Original proportions', s_ratioRawSim:'Original counts',
+  s_simulation:'05 · Random Simulation', s_simulationSub:'Based on surviving gametes and surviving offspring, randomly sample the specified number of offspring',
+  s_reasoning:'06 · Reasoning Log', s_reasoningSub:'Genetic principles and lethal rules used in this cross',
+  s_statN:'Simulated', s_statDiff:'Max frequency deviation', s_statSeed:'Random seed',
+  s_ph_dom:'Dominant', s_ph_rec:'Recessive', s_ph_homDom:'Homozygous dominant', s_ph_homRec:'Homozygous recessive', s_ph_inter:'Intermediate', s_ph_codom:'Codominant',
+  s_stepMode:'Cross type: {m}.', s_stepParents:'Parental genotypes: {p1} × {p2}.',
+  s_stepRule:'By Mendel’s law of segregation each gamete receives one allele at each locus; the loci are on different chromosomes and assort independently.',
+  s_stepGametes:'Gamete lists: {g}.',
+  s_stepFert:'Male and female gametes unite randomly; identical genotypes are merged and their probabilities summed.',
+  s_stepPh:'Phenotypes are mapped from genotypes using the selected dominance relationship.',
+  s_stepNote:'Note: results apply only under the stated assumptions.',
+  s_lethalTitle:'Genetic Lethality',
+  s_gameticTitle:'Gametic Lethality',
+  s_zygoticTitle:'Zygotic Lethality',
+  s_shortDomHomo:'Dominant homo. lethal', s_shortRecHomo:'Recessive homo. lethal',
+  s_shortHetero:'Heterozygote lethal', s_shortClear:'Clear',
+  s_lethalHint:'Note: version 1 only supports complete (100%) lethality. Partial lethality will be supported in future versions. Gametic and zygotic lethality can be enabled together, but act at different stages.',
+  s_lethalEmpty:'Please enter valid parental genotypes first',
+  s_lethalGameticLabel:'Lethal gametes', s_lethalZygoticLabel:'Lethal genotypes',
+  s_gameticSummary:'Gamete survival: {r} ({dead} gamete types lethal)',
+  s_zygoticSummary:'Zygote survival: {r} ({dead} genotype types lethal)',
+  s_noLethal:'No lethal factors enabled.',
+  s_allDead:'All gametes or zygotes are lethal; no surviving offspring can be produced.',
+  s_stepLethalGametic:'Gametic lethality: {list} lethal; gamete survival {r}.',
+  s_stepLethalZygotic:'Zygotic lethality: {list} lethal; zygote survival {r}.',
+  s_simNote:'Random simulation is based on surviving gametes and surviving offspring; when zygotic lethality is enabled, rejection sampling is used to skip lethal genotypes.',
+  m_title:'Multi-Generation Cross',
+  m_intro:'Start from P1 × P2 to obtain F1, then self or randomly mate each generation to observe changes in genotype distribution, phenotype ratio, allele frequency and heterozygosity.',
+  m_config:'01 · Initial Configuration', m_configSub:'Initial parents and mating mode',
+  m_loci:'Number of loci',
+  m_mating:'Mating mode', m_self:'Self-cross', m_random:'Random mating',
+  m_generations:'Generations',
+  m_dominance:'Dominance relationship', m_completeOpt:'Complete dominance', m_incompleteOpt:'Incomplete dominance', m_codominanceOpt:'Codominance',
+  m_assumption:'Assumptions: loci assort independently; F1 = P1 × P2; each subsequent generation is produced from the previous generation by the selected mating mode; selfing gradually reduces heterozygosity, while random mating reaches Hardy-Weinberg equilibrium in the absence of selection. Multi-generation currently does not support lethal factors; please use the single cross module.',
+  m_runLabel:'Run simulation', m_example:'Restore Aa × Aa example',
+  m_results:'02 · Generations', m_resultsSub:'Genotype distribution, phenotype distribution and allele frequencies',
+  m_genLabel:'F{t}',
+  m_genotypeDist:'Genotype distribution', m_phenoDist:'Phenotype distribution',
+  m_alleleFreq:'Allele frequencies', m_heterozygosity:'Average heterozygosity per locus',
+  m_empty:'Run the simulation to display generations.',
+  m_invalidLoci:'Loci 1–3.'
+}};
+
+let lang = 'zh';
+const $ = s => document.querySelector(s);
+const tr = k => I18N[lang][k] || k;
+const L = (zh, en) => lang === 'zh' ? zh : en;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderStaticI18N(){
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.dataset.i;
+    if (typeof I18N[lang][k] === 'string') el.textContent = I18N[lang][k];
+  });
+}
+
+/* ============================================================
+   9. 单次杂交状态
+============================================================ */
+const SS = {
+  mode:'normal',
+  loci:2,
+  p1:'AaBb', p2:'AaBb',
+  dominance:'complete',
+  n:1000, seed:20261219,
+  lethal: {
+    enabled: false,
+    gameticEnabled: false,
+    zygoticEnabled: false,
+    gametic: new Set(),
+    zygotic: new Set()
+  },
+  last:null
+};
+
+function genoField(id, value, n, readonly){
+  const letters = 'ABCD'.split('').slice(0, n);
+  const ph = letters.map(l => l + l.toLowerCase()).join('');
+  const ro = readonly ? 'readonly' : '';
+  return `<div class="field geno-input">
+    <label>${tr('s_genotypeLabel')}</label>
+    <input id="${id}" maxlength="${n*2}" value="${esc(value)}" placeholder="${ph}" ${ro} autocapitalize="off" spellcheck="false">
+    <div class="hint">${tr('s_formatHint')} · ${L('示例','e.g.')} ${ph}</div>
+  </div>`;
+}
+
+function s_renderParentInputs(){
+  const box = $('#s_parentConfig');
+  const n = SS.loci;
+  let html = '';
+
+  if (SS.mode === 'normal'){
+    html += `<div class="parentbox"><h3>${tr('s_parent1')}</h3>${genoField('s_p1', SS.p1, n, false)}</div>`;
+    html += `<div class="parentbox"><h3>${tr('s_parent2')}</h3>${genoField('s_p2', SS.p2, n, false)}</div>`;
+  } else if (SS.mode === 'self'){
+    html += `<div class="parentbox"><h3>${tr('s_parent1')} ${L('（自交亲本）','(self-cross parent)')}</h3>${genoField('s_p1', SS.p1, n, false)}</div>`;
+  } else if (SS.mode === 'back'){
+    html += `<div class="parentbox"><h3>${tr('s_hybrid')}</h3>${genoField('s_p1', SS.p1, n, false)}</div>`;
+    html += `<div class="parentbox"><h3>${tr('s_backParent')}</h3>${genoField('s_p2', SS.p2, n, false)}</div>`;
+  } else if (SS.mode === 'test'){
+    html += `<div class="parentbox"><h3>${tr('s_testSubject')}</h3>${genoField('s_p1', SS.p1, n, false)}</div>`;
+    html += `<div class="parentbox"><h3>${tr('s_tester')}</h3>${genoField('s_tester', '—', n, true)}</div>`;
+  }
+  box.innerHTML = html;
+  if (SS.mode === 'test') s_updateTesterDisplay();
+  s_renderLethalLists();
+}
+
+function s_updateTesterDisplay(){
+  const input = $('#s_p1');
+  const tester = $('#s_tester');
+  if (!input || !tester) return;
+  const v = input.value.trim();
+  if (v.length !== SS.loci * 2){ tester.value = '—'; return; }
+  let out = '';
+  for (let i = 0; i < v.length; i += 2){
+    const letter = v[i].toLowerCase();
+    out += letter + letter;
+  }
+  tester.value = out;
+}
+
+/* 尝试解析亲本基因型，返回 {p1, p2, p1Str, p2Str} 或抛错 */
+function s_tryResolveParents(){
+  const n = SS.loci;
+  const p1Input = $('#s_p1');
+  const p2Input = $('#s_p2');
+  let p1Str, p2Str;
+  if (SS.mode === 'self'){
+    p1Str = p1Input ? p1Input.value.trim() : SS.p1;
+    p2Str = p1Str;
+  } else if (SS.mode === 'test'){
+    p1Str = p1Input ? p1Input.value.trim() : SS.p1;
+    p2Str = p1Str.split('').map(c => c.toLowerCase()).join('');
+  } else {
+    p1Str = p1Input ? p1Input.value.trim() : SS.p1;
+    p2Str = p2Input ? p2Input.value.trim() : SS.p2;
+  }
+  const p1 = parseGenotype(p1Str, n);
+  const p2 = parseGenotype(p2Str, n);
+  for (let i = 0; i < n; i++){
+    if (p1[i].letter !== p2[i].letter){
+      throw new Error(`位点 ${i + 1} 字母不一致：${p1[i].letter} vs ${p2[i].letter}`);
+    }
+  }
+  return {p1, p2, p1Str, p2Str};
+}
+
+function s_renderLethalLists(){
+  const gameticList = $('#s_gameticList');
+  const zygoticList = $('#s_zygoticList');
+  if (!gameticList || !zygoticList) return;
+
+  let p1, p2;
+  try {
+    const r = s_tryResolveParents();
+    p1 = r.p1; p2 = r.p2;
+  } catch (e){
+    gameticList.innerHTML = `<div class="lethal-empty">${tr('s_lethalEmpty')}</div>`;
+    zygoticList.innerHTML = `<div class="lethal-empty">${tr('s_lethalEmpty')}</div>`;
+    return;
+  }
+
+  const g1 = buildGametes(p1);
+  const g2 = buildGametes(p2);
+  const allGametes = new Set([...g1.keys(), ...g2.keys()]);
+  const sortedGametes = [...allGametes].sort();
+  gameticList.innerHTML = sortedGametes.map(g => {
+    const checked = SS.lethal.gametic.has(g) ? 'checked' : '';
+    return `<label class="lethal-chip ${checked}">
+      <input type="checkbox" data-lethal-type="gametic" data-lethal-value="${esc(g)}" ${checked}>
+      <span>${esc(g)}</span>
+    </label>`;
+  }).join('');
+
+  const allZygotes = new Set();
+  for (const [k1] of g1) for (const [k2] of g2) allZygotes.add(combineGametes(k1, k2));
+  const sortedZygotes = [...allZygotes].sort();
+  zygoticList.innerHTML = sortedZygotes.map(g => {
+    const checked = SS.lethal.zygotic.has(g) ? 'checked' : '';
+    return `<label class="lethal-chip ${checked}">
+      <input type="checkbox" data-lethal-type="zygotic" data-lethal-value="${esc(g)}" ${checked}>
+      <span>${esc(g)}</span>
+    </label>`;
+  }).join('');
+}
+
+/* 快捷方式：根据当前位点数与位点字母，勾选典型致死基因型 */
+function s_applyShortcut(shortcut){
+  let p1, p2;
+  try {
+    const r = s_tryResolveParents();
+    p1 = r.p1; p2 = r.p2;
+  } catch (e){
+    return;
+  }
+  const g1 = buildGametes(p1);
+  const g2 = buildGametes(p2);
+  const allZygotes = new Set();
+  for (const [k1] of g1) for (const [k2] of g2) allZygotes.add(combineGametes(k1, k2));
+
+  if (shortcut === 'clear'){
+    SS.lethal.zygotic.clear();
+  } else if (shortcut === 'domHomo'){
+    // 所有位点均为显性纯合
+    for (const gt of allZygotes){
+      let ok = true;
+      for (let i = 0; i < gt.length; i += 2){
+        const a = gt[i], b = gt[i + 1];
+        if (a !== a.toUpperCase() || b !== b.toUpperCase()) { ok = false; break; }
+      }
+      if (ok) SS.lethal.zygotic.add(gt);
+    }
+  } else if (shortcut === 'recHomo'){
+    // 所有位点均为隐性纯合
+    for (const gt of allZygotes){
+      let ok = true;
+      for (let i = 0; i < gt.length; i += 2){
+        const a = gt[i], b = gt[i + 1];
+        if (a !== a.toLowerCase() || b !== b.toLowerCase()) { ok = false; break; }
+      }
+      if (ok) SS.lethal.zygotic.add(gt);
+    }
+  } else if (shortcut === 'hetero'){
+    // 所有位点均为杂合
+    for (const gt of allZygotes){
+      let ok = true;
+      for (let i = 0; i < gt.length; i += 2){
+        const a = gt[i], b = gt[i + 1];
+        if (a === b) { ok = false; break; }
+      }
+      if (ok) SS.lethal.zygotic.add(gt);
+    }
+  }
+  s_renderLethalLists();
+}
+
+/* ============================================================
+   10. 单次杂交主推演
+============================================================ */
+function s_run(){
+  $('#s_error').textContent = '';
+  const n = Number($('#s_nOffspring').value);
+  if (!Number.isInteger(n) || n < 1 || n > 200000){
+    $('#s_error').textContent = tr('invalidN');
+    return;
+  }
+  let seed = Number($('#s_seed').value);
+  if (!Number.isFinite(seed)) seed = 1;
+
+  try {
+    const {p1, p2, p1Str, p2Str} = s_tryResolveParents();
+    SS.p1 = p1Str;
+    if (SS.mode !== 'self' && SS.mode !== 'test') SS.p2 = p2Str;
+    SS.dominance = $('#s_dominance').value;
+    SS.n = n; SS.seed = seed;
+
+    /* 原始配子 */
+    const rawGam1 = buildGametes(p1);
+    const rawGam2 = buildGametes(p2);
+
+    /* 配子致死过滤 */
+    const gameticActive = SS.lethal.enabled && SS.lethal.gameticEnabled && SS.lethal.gametic.size > 0;
+    const gam1Result = gameticActive
+      ? filterGametes(rawGam1, SS.lethal.gametic)
+      : { gametes: rawGam1, totalSurvival: F.one(), hasLethal: false, allDead: false };
+    const gam2Result = gameticActive
+      ? filterGametes(rawGam2, SS.lethal.gametic)
+      : { gametes: rawGam2, totalSurvival: F.one(), hasLethal: false, allDead: false };
+
+    const gam1 = gam1Result.gametes;
+    const gam2 = gam2Result.gametes;
+
+    /* 受精组合（基于存活配子） */
+    const fertilized = crossGameteMaps(gam1, gam2);
+    const sortedFertilized = [...fertilized].sort((a, b) => a[0].localeCompare(b[0]));
+
+    /* 合子致死过滤 */
+    const zygoticActive = SS.lethal.enabled && SS.lethal.zygoticEnabled && SS.lethal.zygotic.size > 0;
+    const zygoteResult = zygoticActive
+      ? filterZygotes(fertilized, SS.lethal.zygotic)
+      : { zygotes: fertilized, totalSurvival: F.one(), hasLethal: false, allDead: false };
+
+    const survivors = zygoteResult.zygotes;
+    const sortedSurvivors = [...survivors].sort((a, b) => a[0].localeCompare(b[0]));
+
+    /* 模拟：基于存活配子，跳过致死合子；某一亲本无存活配子时跳过抽样 */
+    const zygoticLethalSet = zygoticActive ? SS.lethal.zygotic : new Set();
+    const sim = (gam1.size && gam2.size)
+      ? simulateWithLethal(gam1, gam2, zygoticLethalSet, n, seed)
+      : new Map();
+
+    /* 表现型基于存活后代 */
+    const phMap = new Map();
+    for (const [gt, p] of sortedSurvivors){
+      const key = phenotypeKey(gt, SS.dominance);
+      const v = phMap.get(key) || {p: F.zero(), obs: 0};
+      v.p = F.add(v.p, p);
+      v.obs += sim.get(gt) || 0;
+      phMap.set(key, v);
+    }
+    const phEntries = [...phMap].sort((a, b) => comparePhenotypeKeys(a[0], b[0]));
+
+    let maxDiff = 0;
+    for (const [gt, p] of sortedSurvivors){
+      const rate = (sim.get(gt) || 0) / n;
+      const diff = Math.abs(rate - F.toNum(p));
+      if (diff > maxDiff) maxDiff = diff;
+    }
+
+    SS.last = {
+      p1, p2, p1Str, p2Str,
+      rawGam1, rawGam2, gam1, gam2,
+      gam1Result, gam2Result,
+      fertilized, sortedFertilized,
+      survivors, sortedSurvivors,
+      sim, phEntries, n, seed, maxDiff,
+      dominance: SS.dominance, mode: SS.mode,
+      gameticActive, zygoticActive,
+      zygoticTotal: zygoteResult.totalSurvival,
+      gameticDeadSet: gameticActive ? SS.lethal.gametic : new Set(),
+      zygoticDeadSet: zygoticActive ? SS.lethal.zygotic : new Set()
+    };
+    s_renderResults();
+  } catch (e){
+    $('#s_error').textContent = e.message || String(e);
+  }
+}
+
+/* ============================================================
+   11. 单次杂交结果渲染
+============================================================ */
+function s_renderResults(){
+  const last = SS.last;
+  if (!last) return;
+  const {rawGam1, rawGam2, gam1, gam2, gam1Result, gam2Result,
+         fertilized, sortedFertilized, survivors, sortedSurvivors,
+         sim, phEntries, n, seed, maxDiff, dominance, mode,
+         gameticActive, zygoticActive, gameticDeadSet, zygoticDeadSet} = last;
+
+  /* ---------- 配子面板 ---------- */
+  const gameteHtml = [rawGam1, rawGam2].map((gs, i) => {
+    const rawArr = [...gs].sort((a, b) => a[0].localeCompare(b[0]));
+    const survivedMap = (i === 0 ? gam1Result : gam2Result).gametes;
+    const chips = rawArr.map(([k, p]) => {
+      const isLethal = gameticActive && gameticDeadSet.has(k);
+      const survived = survivedMap.get(k);
+      const lethalMark = isLethal ? `<span style="color:var(--bad);font-weight:800;margin-left:4px">${L('致死','lethal')}</span>` : '';
+      const survivedText = gameticActive ? ` · ${L('存活','surv')} ${survived ? F.pct(survived) : '0%'}` : '';
+      return `<span class="chip"><b>${esc(k)}</b> · ${F.pct(p)}${lethalMark}${survivedText}</span>`;
+    }).join('');
+    return `<div style="margin-bottom:12px"><b style="font-size:12px">${L('亲本 ' + (i + 1), 'Parent ' + (i + 1))} ${esc(i === 0 ? last.p1Str : last.p2Str)}</b>
+      <div class="chips" style="margin-top:7px">${chips}</div></div>`;
+  }).join('');
+  $('#s_gametePanel').innerHTML = gameteHtml;
+
+  /* ---------- 棋盘法 ---------- */
+  if (last.p1.length <= 2 && gam1.size && gam2.size){
+    const g1Alleles = [...gam1.keys()].sort();
+    const g2Alleles = [...gam2.keys()].sort();
+    let punnett = '<table class="punnett"><thead><tr><th></th>' + g1Alleles.map(a => `<th>${esc(a)}</th>`).join('') + '</tr></thead><tbody>';
+    for (const b of g2Alleles){
+      punnett += `<tr><th>${esc(b)}</th>`;
+      for (const a of g1Alleles){
+        const child = combineGametes(a, b);
+        const isLethal = zygoticActive && zygoticDeadSet.has(child);
+        punnett += `<td style="${isLethal ? 'color:var(--bad);text-decoration:line-through' : ''}">${esc(child)}</td>`;
+      }
+      punnett += '</tr>';
+    }
+    punnett += '</tbody></table>';
+    $('#s_punnettPanel').innerHTML = punnett;
+  } else if (last.p1.length > 2){
+    $('#s_punnettPanel').innerHTML = `<div class="muted" style="font-size:11px">${L('位点较多时棋盘法太宽，已省略。', 'Punnett square omitted for 3+ loci.')}</div>`;
+  } else {
+    $('#s_punnettPanel').innerHTML = `<div class="muted" style="font-size:11px">${L('所有配子均致死，无法形成棋盘。', 'All gametes are lethal.')}</div>`;
+  }
+
+  /* ---------- 基因型表 ---------- */
+  const showStatus = zygoticActive;
+  const showSurvival = zygoticActive;
+  let genotypeTable = '<div class="tablewrap"><table><thead><tr>';
+  genotypeTable += `<th>${tr('s_genotype')}</th>`;
+  genotypeTable += `<th>${tr('s_fertilizationProb')}</th>`;
+  if (showStatus) genotypeTable += `<th>${tr('s_status')}</th>`;
+  if (showSurvival) genotypeTable += `<th>${tr('s_survivalProb')}</th>`;
+  genotypeTable += `<th>${tr('s_phenotype')}</th>`;
+  genotypeTable += '</tr></thead><tbody>';
+
+  for (const [gt, fertP] of sortedFertilized){
+    const isLethal = zygoticActive && zygoticDeadSet.has(gt);
+    const survP = survivors.get(gt);
+    genotypeTable += `<tr>`;
+    genotypeTable += `<td><b>${esc(gt)}</b></td>`;
+    genotypeTable += `<td>${F.pct(fertP)}</td>`;
+    if (showStatus) genotypeTable += `<td style="${isLethal ? 'color:var(--bad);font-weight:700' : 'color:var(--green)'}">${isLethal ? tr('s_statusLethal') : tr('s_statusAlive')}</td>`;
+    if (showSurvival) genotypeTable += `<td>${survP ? F.pct(survP) : '—'}</td>`;
+    genotypeTable += `<td>${isLethal ? '—' : esc(phenotypeLabel(phenotypeKey(gt, dominance), lang))}</td>`;
+    genotypeTable += `</tr>`;
+  }
+  genotypeTable += '</tbody></table></div>';
+  $('#s_genotypeTableContainer').innerHTML = genotypeTable;
+
+  /* ---------- 表现型汇总 ---------- */
+  $('#s_phenoRows').innerHTML = phEntries.map(([key, v]) =>
+    `<tr><td>${esc(phenotypeLabel(key, lang))}</td>`
+    + `<td><span style="color:var(--accent);font-weight:700">${F.str(v.p)}</span> <span class="muted">${F.pct(v.p)}</span></td>`
+    + `<td>${v.obs.toLocaleString()}</td>`
+    + `<td>${(v.obs / n * 100).toFixed(2)}%</td></tr>`
+  ).join('') || `<tr><td colspan="4" class="muted">${L('无存活后代','No surviving offspring')}</td></tr>`;
+
+  /* ---------- 最简整数比 ---------- */
+  const theoryFracs = phEntries.map(([, v]) => v.p);
+  const theoryReduced = simplifyFractions(theoryFracs);
+  const simReduced = simplifyCounts(phEntries.map(([, v]) => v.obs));
+
+  let Lden = 1n;
+  for (const f of theoryFracs) Lden = bigLcm(Lden, f.d);
+  const theoryRaw = theoryFracs.map(f => f.n * (Lden / f.d));
+
+  $('#s_theoryRatio').textContent = theoryReduced.length ? theoryReduced.map(String).join(' : ') : '—';
+  $('#s_simRatio').textContent = simReduced.length ? simReduced.map(String).join(' : ') : '—';
+  $('#s_theoryRatioRaw').textContent = tr('s_ratioRawTheory') + '：' + (theoryRaw.length ? theoryRaw.map(String).join(' : ') : '—');
+  $('#s_simRatioRaw').textContent = tr('s_ratioRawSim') + '：' + (phEntries.length ? phEntries.map(([, v]) => v.obs.toLocaleString()).join(' : ') : '—');
+  $('#s_ratioLabels').textContent = phEntries.length ? L('表现型顺序：','Phenotype order: ') + phEntries.map(([key], i) => `${i + 1}. ${phenotypeLabel(key, lang)}`).join('　') : '';
+
+  /* ---------- 模拟统计 ---------- */
+  $('#s_simStats').innerHTML =
+    `<div class="stat"><small>${tr('s_statN')}</small><b>${n.toLocaleString()}</b></div>`
+    + `<div class="stat"><small>${tr('s_statDiff')}</small><b>${(maxDiff * 100).toFixed(2)}%</b></div>`
+    + `<div class="stat"><small>${tr('s_statSeed')}</small><b>${seed}</b></div>`;
+
+  $('#s_simRows').innerHTML = sortedSurvivors.map(([gt]) => {
+    const c = sim.get(gt) || 0;
+    return `<tr><td><b>${esc(gt)}</b></td><td>${c.toLocaleString()}</td><td>${(c / n * 100).toFixed(2)}%</td></tr>`;
+  }).join('') || `<tr><td colspan="3" class="muted">${L('无存活后代','No surviving offspring')}</td></tr>`;
+
+  /* ---------- 致死摘要 ---------- */
+  const summaryLines = [];
+  if (gameticActive){
+    const deadList = [...gameticDeadSet].sort();
+    const sameSurv = F.str(gam1Result.totalSurvival) === F.str(gam2Result.totalSurvival);
+    const rText = sameSurv
+      ? F.pct(gam1Result.totalSurvival)
+      : `P1 ${F.pct(gam1Result.totalSurvival)} · P2 ${F.pct(gam2Result.totalSurvival)}`;
+    summaryLines.push(I18N[lang].s_gameticSummary
+      .replace('{r}', rText)
+      .replace('{dead}', deadList.length)
+      + ' · ' + deadList.map(g => `<b>${esc(g)}</b>`).join(' '));
+  }
+  if (zygoticActive){
+    const deadList = [...zygoticDeadSet].sort();
+    summaryLines.push(I18N[lang].s_zygoticSummary
+      .replace('{r}', F.pct(last.zygoticTotal))
+      .replace('{dead}', deadList.length)
+      + ' · ' + deadList.map(g => `<b>${esc(g)}</b>`).join(' '));
+  }
+  if (!gameticActive && !zygoticActive) summaryLines.push(tr('s_noLethal'));
+  if (gam1Result.allDead || gam2Result.allDead || (zygoticActive && last.sortedSurvivors.length === 0)){
+    summaryLines.push(`<b style="color:var(--bad)">${tr('s_allDead')}</b>`);
+  }
+  $('#s_lethalSummary').innerHTML = summaryLines.join('<br>');
+
+  /* ---------- 推理记录 ---------- */
+  const modeLabel = {normal: tr('s_normal'), self: tr('s_self'), back: tr('s_back'), test: tr('s_test')}[mode];
+  const steps = [];
+  steps.push(tr('s_stepMode').replace('{m}', modeLabel));
+  steps.push(tr('s_stepParents').replace('{p1}', last.p1Str).replace('{p2}', last.p2Str));
+  steps.push(tr('s_stepRule'));
+
+  steps.push(tr('s_stepGametes').replace('{g}',
+    [rawGam1, rawGam2].map((gs, i) => `P${i + 1}: ${[...gs].sort((a,b)=>a[0].localeCompare(b[0])).map(([k, p]) => k + ' ' + F.pct(p)).join(', ')}`).join('；')));
+
+  if (gameticActive){
+    const deadList = [...gameticDeadSet].sort();
+    const sameSurv = F.str(gam1Result.totalSurvival) === F.str(gam2Result.totalSurvival);
+    const rText = sameSurv
+      ? F.pct(gam1Result.totalSurvival)
+      : `P1 ${F.pct(gam1Result.totalSurvival)} · P2 ${F.pct(gam2Result.totalSurvival)}`;
+    steps.push(tr('s_stepLethalGametic')
+      .replace('{list}', deadList.length ? deadList.join('、') : L('无','none'))
+      .replace('{r}', rText));
+    if (gam1Result.allDead || gam2Result.allDead){
+      steps.push(L('由于致死配子覆盖全部类型，无存活配子可用。','All gametes are lethal; no surviving gametes available.'));
+    }
+  }
+  if (zygoticActive){
+    const deadList = [...zygoticDeadSet].sort();
+    steps.push(tr('s_stepLethalZygotic')
+      .replace('{list}', deadList.length ? deadList.join('、') : L('无','none'))
+      .replace('{r}', F.pct(last.zygoticTotal)));
+  }
+
+  steps.push(tr('s_stepFert'));
+  steps.push(tr('s_stepPh'));
+  steps.push(tr('s_simNote'));
+  steps.push(tr('s_stepNote'));
+
+  $('#s_reason').innerHTML = steps.map((s, i) =>
+    `<div class="step"><div class="num">${i + 1}</div><p>${esc(s)}</p></div>`
+  ).join('');
+}
+
+/* ============================================================
+   12. 连续世代（保持不变）
+============================================================ */
+const MS = {
+  loci:1,
+  p1:'Aa', p2:'Aa',
+  mating:'self',
+  generations:3,
+  dominance:'complete',
+  last:null
+};
+
+function m_renderParentInputs(){
+  const box = $('#m_parentConfig');
+  const n = MS.loci;
+  const letters = 'ABC'.split('').slice(0, n);
+  const ph = letters.map(l => l + l.toLowerCase()).join('');
+  const p1 = MS.p1.length === n * 2 ? MS.p1 : ph;
+  const p2 = MS.p2.length === n * 2 ? MS.p2 : ph;
+  box.innerHTML = `
+    <div class="parentbox"><h3>${tr('s_parent1')}</h3>${genoField('m_p1', p1, n, false)}</div>
+    <div class="parentbox"><h3>${tr('s_parent2')}</h3>${genoField('m_p2', p2, n, false)}</div>`;
+}
+
+function m_run(){
+  $('#m_error').textContent = '';
+  try {
+    const n = MS.loci;
+    const p1Input = $('#m_p1'), p2Input = $('#m_p2');
+    MS.p1 = p1Input.value.trim();
+    MS.p2 = p2Input.value.trim();
+    MS.mating = $('#m_mating').value;
+    MS.generations = Number($('#m_generations').value);
+    MS.dominance = $('#m_dominance').value;
+
+    const p1 = parseGenotype(MS.p1, n);
+    const p2 = parseGenotype(MS.p2, n);
+    for (let i = 0; i < n; i++){
+      if (p1[i].letter !== p2[i].letter) throw new Error(`位点 ${i + 1} 字母不一致：${p1[i].letter} vs ${p2[i].letter}`);
+    }
+    const letters = p1.map(l => l.letter);
+
+    let locusDists = p1.map((loc1, i) => crossSingleLocus(loc1, p2[i]));
+    const generations = [];
+    generations.push({ label: 'F1', dist: combineLocusDists(locusDists) });
+
+    for (let gen = 2; gen <= MS.generations; gen++){
+      locusDists = locusDists.map((dist, i) => {
+        if (MS.mating === 'self') return selfCrossLocus(dist);
+        return randomMatingLocus(dist, letters[i]);
+      });
+      generations.push({ label: 'F' + gen, dist: combineLocusDists(locusDists) });
+    }
+
+    MS.last = {letters, generations, dominance: MS.dominance, mating: MS.mating, generationsCount: MS.generations};
+    m_renderResults();
+  } catch (e){
+    $('#m_error').textContent = e.message || String(e);
+  }
+}
+
+function m_renderResults(){
+  const last = MS.last;
+  if (!last) return;
+  const {letters, generations, dominance} = last;
+
+  const html = generations.map((g, gi) => {
+    const sorted = [...g.dist].sort((a, b) => a[0].localeCompare(b[0]));
+    const phMap = new Map();
+    for (const [gt, p] of sorted){
+      const key = phenotypeKey(gt, dominance);
+      phMap.set(key, F.add(phMap.get(key) || F.zero(), p));
+    }
+    const phEntries = [...phMap].sort((a, b) => comparePhenotypeKeys(a[0], b[0]));
+
+    const freqs = alleleFrequencies(g.dist, letters);
+    const het = heterozygosity(g.dist, letters);
+
+    const genoRows = sorted.map(([gt, p]) =>
+      `<tr><td><b>${esc(gt)}</b></td><td>${F.str(p)}</td><td>${F.pct(p)}</td></tr>`
+    ).join('');
+    const phRows = phEntries.map(([key, p]) =>
+      `<tr><td>${esc(phenotypeLabel(key, lang))}</td><td>${F.str(p)}</td><td>${F.pct(p)}</td></tr>`
+    ).join('');
+    const freqChips = Object.entries(freqs).map(([allele, f]) =>
+      `<span>${allele} = ${F.toNum(f).toFixed(3)}</span>`
+    ).join('');
+
+    return `<div class="gen-card">
+      <h3>${g.label} <small>${L('基因型', 'Genotypes')}: ${sorted.length} · ${L('表现型', 'Phenotypes')}: ${phEntries.length}</small></h3>
+      <div class="fields">
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">${tr('m_genotypeDist')}</div>
+          <div class="tablewrap" style="max-height:220px">
+            <table><thead><tr><th>${tr('s_genotype')}</th><th>${tr('s_prob')}</th><th>%</th></tr></thead><tbody>${genoRows}</tbody></table>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px">${tr('m_phenoDist')}</div>
+          <div class="tablewrap" style="max-height:220px">
+            <table><thead><tr><th>${tr('s_phenotype')}</th><th>${tr('s_prob')}</th><th>%</th></tr></thead><tbody>${phRows}</tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="allele-freq">
+        <div style="font-size:11px;color:var(--muted);font-weight:700">${tr('m_alleleFreq')}</div>
+        ${freqChips}
+        <div style="font-size:11px;color:var(--muted);font-weight:700;margin-left:auto">${tr('m_heterozygosity')} = ${F.toNum(het).toFixed(3)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  $('#m_resultsBox').innerHTML = html;
+}
+
+/* ============================================================
+   13. 事件绑定
+============================================================ */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+$('#theme').addEventListener('click', () => {
+  document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+$('#lang').addEventListener('change', e => {
+  lang = e.target.value;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  renderStaticI18N();
+  s_renderParentInputs();
+  m_renderParentInputs();
+  if (SS.last) s_renderResults();
+  if (MS.last) m_renderResults();
+});
+
+/* 单次杂交 */
+$('#s_crossMode').addEventListener('change', e => {
+  SS.mode = e.target.value;
+  s_renderParentInputs();
+});
+$('#s_loci').addEventListener('change', e => {
+  SS.loci = Number(e.target.value);
+  const n = SS.loci;
+  const letters = 'ABCD'.split('').slice(0, n);
+  SS.p1 = letters.map(l => l + l.toLowerCase()).join('');
+  SS.p2 = SS.p1;
+  SS.lethal.gametic.clear();
+  SS.lethal.zygotic.clear();
+  s_renderParentInputs();
+});
+$('#s_parentConfig').addEventListener('input', e => {
+  if (SS.mode === 'test' && e.target.id === 's_p1') s_updateTesterDisplay();
+  s_renderLethalLists();
+});
+$('#s_parentConfig').addEventListener('change', e => {
+  s_renderLethalLists();
+});
+
+/* 致死开关 */
+$('#s_lethalEnabled').addEventListener('change', e => {
+  SS.lethal.enabled = e.target.checked;
+  $('#s_lethalConfig').style.display = e.target.checked ? '' : 'none';
+  if (!e.target.checked){
+    SS.lethal.gameticEnabled = false;
+    SS.lethal.zygoticEnabled = false;
+    SS.lethal.gametic.clear();
+    SS.lethal.zygotic.clear();
+    $('#s_gameticEnabled').checked = false;
+    $('#s_zygoticEnabled').checked = false;
+    s_renderLethalLists();
+  }
+});
+$('#s_gameticEnabled').addEventListener('change', e => {
+  SS.lethal.gameticEnabled = e.target.checked;
+});
+$('#s_zygoticEnabled').addEventListener('change', e => {
+  SS.lethal.zygoticEnabled = e.target.checked;
+});
+
+/* 致死选项勾选 */
+document.querySelectorAll('.lethal-shortcuts button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    s_applyShortcut(btn.dataset.shortcut);
+  });
+});
+$('#s_lethalConfig').addEventListener('change', e => {
+  if (e.target.dataset.lethalType === 'gametic'){
+    const v = e.target.dataset.lethalValue;
+    if (e.target.checked) SS.lethal.gametic.add(v);
+    else SS.lethal.gametic.delete(v);
+    s_renderLethalLists();
+  } else if (e.target.dataset.lethalType === 'zygotic'){
+    const v = e.target.dataset.lethalValue;
+    if (e.target.checked) SS.lethal.zygotic.add(v);
+    else SS.lethal.zygotic.delete(v);
+    s_renderLethalLists();
+  }
+});
+
+$('#s_run').addEventListener('click', s_run);
+$('#s_example').addEventListener('click', () => {
+  $('#s_crossMode').value = 'normal';
+  $('#s_loci').value = '2';
+  $('#s_dominance').value = 'complete';
+  $('#s_nOffspring').value = 1000;
+  $('#s_seed').value = 20261219;
+  SS.mode = 'normal';
+  SS.loci = 2;
+  SS.p1 = 'AaBb'; SS.p2 = 'AaBb';
+  SS.lethal.enabled = false;
+  SS.lethal.gameticEnabled = false;
+  SS.lethal.zygoticEnabled = false;
+  SS.lethal.gametic.clear();
+  SS.lethal.zygotic.clear();
+  $('#s_lethalEnabled').checked = false;
+  $('#s_gameticEnabled').checked = false;
+  $('#s_zygoticEnabled').checked = false;
+  $('#s_lethalConfig').style.display = 'none';
+  s_renderParentInputs();
+  s_run();
+});
+
+/* 连续世代 */
+$('#m_loci').addEventListener('change', e => {
+  MS.loci = Number(e.target.value);
+  const n = MS.loci;
+  const letters = 'ABC'.split('').slice(0, n);
+  MS.p1 = letters.map(l => l + l.toLowerCase()).join('');
+  MS.p2 = MS.p1;
+  m_renderParentInputs();
+});
+$('#m_run').addEventListener('click', m_run);
+$('#m_example').addEventListener('click', () => {
+  $('#m_loci').value = '1';
+  $('#m_mating').value = 'self';
+  $('#m_generations').value = '3';
+  $('#m_dominance').value = 'complete';
+  MS.loci = 1;
+  MS.p1 = 'Aa'; MS.p2 = 'Aa';
+  m_renderParentInputs();
+  m_run();
+});
+
+/* ============================================================
+   14. 启动
+============================================================ */
+renderStaticI18N();
+s_renderParentInputs();
+m_renderParentInputs();
+s_run();
+</script>
+</body>
+</html>
