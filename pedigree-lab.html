@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -15,7 +15,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .top{height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
 .logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#7da7ff,#a48bff);display:grid;place-items:center;color:white;font-size:20px}
-.actions{display:flex;gap:8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn,.pill{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:8px 11px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:white}
 .btn.sm{padding:5px 9px;font-size:11px;border-radius:7px}
@@ -37,7 +37,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .fields3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .field{display:grid;gap:5px}
 .field label{font-size:11px;color:var(--muted);font-weight:700}
-.field input,.field select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);font-size:13px}
+.field input,.field select,.field textarea{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);font-size:13px}
 .notice{padding:10px 11px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:9px;color:var(--muted);font-size:11px;line-height:1.6}
 .pilltag{font-size:10px;border-radius:6px;padding:4px 7px;background:var(--panel2);color:var(--muted)}
 .footer{color:var(--muted);font-size:10px;margin-top:18px;text-align:center}
@@ -47,6 +47,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .locus-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-weight:700;font-size:13px}
 .locus-counter{font-size:11px;color:var(--muted);margin-bottom:10px}
 .locus-counter b{color:var(--accent)}
+
 
 .member-row{display:grid;grid-template-columns:1.3fr .6fr 1.4fr .9fr 2.4fr auto;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:8px;align-items:end}
 .member-field{display:grid;gap:4px;min-width:0}
@@ -59,15 +60,23 @@ button,input,select{font:inherit}button{cursor:pointer}
 .geno-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border:1px solid var(--line);border-radius:5px;font-size:10px;background:var(--panel)}
 .geno-chip select{font-size:10px;padding:2px 4px;border:none;background:transparent;width:auto}
 .geno-chip.unset{border-color:var(--bad);border-style:dashed}
+.geno-chip[data-status="candidate"]{border-color:var(--warn);border-style:dotted;background:color-mix(in srgb,var(--warn) 10%,var(--panel))}
+.geno-chip[data-status="inferred"]{border-color:var(--accent);border-style:solid;box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .delete-btn-row{align-self:end}
 
-.pedigree-canvas{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:auto;padding:12px;min-height:200px}
-.pedigree-canvas svg{display:block;margin:0 auto}
+
+.pedigree-toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+.pedigree-toolbar .zoom-label{font-size:11px;color:var(--muted);min-width:42px;text-align:center}
+.pedigree-toolbar label{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.pedigree-canvas{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:auto;padding:12px;min-height:260px;max-height:80vh}
+.pedigree-canvas svg{display:block;margin:0 auto;touch-action:none}
+.pedigree-canvas .pd-node{touch-action:none}
 .result-block{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:12px;margin-bottom:10px}
 .result-block h3{margin:0 0 8px;font-size:13px}
 .result-table{width:100%;border-collapse:collapse;font-size:12px}
 .result-table th,.result-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .result-table th{font-size:10px;color:var(--muted);font-weight:700}
+
 
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .legend-block{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);flex:0 0 auto;min-width:150px}
@@ -77,11 +86,51 @@ button,input,select{font:inherit}button{cursor:pointer}
 .legend-block-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:4px}
 .legend-block-items{display:flex;flex-wrap:wrap;gap:8px;font-size:10px}
 .legend-block-item{display:flex;align-items:center;gap:4px;white-space:nowrap}
-.legend-shape{width:14px;height:14px;display:inline-block;border:1.5px solid var(--text);flex-shrink:0}
+.legend-shape{width:14px;height:14px;display:inline-block;border:1.5px solid var(--text);flex-shrink:0;overflow:hidden;position:relative}
 .legend-shape.round{border-radius:50%}
 .legend-shape.diamond{transform:rotate(45deg);width:11px;height:11px;margin:2px 2px 0 2px}
+.legend-shape.half::after{content:'';position:absolute;top:0;right:0;width:50%;height:100%;background:var(--muted);opacity:.75}
+.legend-shape.dashed{border-style:dashed;opacity:.7}
 
-@media(max-width:900px){.app{padding:0 12px 30px}.hero{padding:19px 0 14px}.hero h1{font-size:22px}.top{height:58px}}
+
+.test-pass{color:var(--green);font-weight:700}
+.test-fail{color:var(--bad);font-weight:700}
+
+
+.infer-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700}
+.infer-badge.known{background:color-mix(in srgb,var(--muted) 15%,var(--panel));color:var(--muted)}
+.infer-badge.inferred{background:color-mix(in srgb,var(--accent) 15%,var(--panel));color:var(--accent)}
+.infer-badge.candidate{background:color-mix(in srgb,var(--warn) 15%,var(--panel));color:var(--warn)}
+.infer-badge.conflict{background:color-mix(in srgb,var(--bad) 15%,var(--panel));color:var(--bad)}
+.infer-badge.skipped{background:var(--panel2);color:var(--muted)}
+
+
+/* 成员详情面板 */
+.member-panel{position:fixed;z-index:1000;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;transition:transform .25s ease;visibility:hidden}
+.member-panel.open{visibility:visible}
+@media(min-width:901px){
+  .member-panel{top:0;right:0;bottom:0;width:380px;transform:translateX(100%);border-radius:0;border-right:none;border-top:none;border-bottom:none}
+  .member-panel.open{transform:translateX(0)}
+}
+@media(max-width:900px){
+  .member-panel{left:0;right:0;bottom:0;max-height:70vh;transform:translateY(100%);border-radius:16px 16px 0 0;border-bottom:none;border-left:none;border-right:none}
+  .member-panel.open{transform:translateY(0)}
+}
+.mp-header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mp-header h3{margin:0;font-size:15px}
+.mp-header small{color:var(--muted);font-size:11px}
+.mp-tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.mp-tab-btn{flex:1;padding:10px 12px;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
+.mp-tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.mp-body{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.mp-tab-content{display:none;flex-direction:column;gap:10px}
+.mp-tab-content.active{display:flex}
+.mp-body .field{gap:4px}
+.mp-body .field input,.mp-body .field select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);font-size:13px;width:100%}
+.mp-body code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel2);padding:2px 6px;border-radius:4px;font-size:12px}
+
+
+@media(max-width:900px){.app{padding:0 12px 30px}.hero{padding:19px 0 14px}.hero h1{font-size:22px}.top{height:auto;padding:10px 0;flex-wrap:wrap}}
 @media(max-width:700px){
   .fields,.fields3{grid-template-columns:1fr}
   .member-row{grid-template-columns:1fr 1fr;gap:6px}
@@ -95,26 +144,31 @@ button,input,select{font:inherit}button{cursor:pointer}
   <header class="top">
     <div class="brand">
       <div class="logo">🧬</div>
-      <div>GENETICS LAB <small style="display:block;color:var(--muted);font-size:9px;letter-spacing:.12em">家系遗传实验室 · v1.0</small></div>
+      <div>GENETICS LAB <small style="display:block;color:var(--muted);font-size:9px;letter-spacing:.12em">家系遗传实验室 · v1.6</small></div>
     </div>
     <div class="actions">
+      <button class="btn" id="validationBadge" style="display:none">⚠</button>
       <select id="lang" class="pill"><option value="zh">中文</option><option value="en">English</option></select>
       <button class="btn" id="theme">☼</button>
     </div>
   </header>
 
+
   <section class="hero">
     <div class="eyebrow">MULTI-LOCUS FAMILY INHERITANCE SYSTEM</div>
     <h1 data-i="title">家系遗传实验室</h1>
-    <p data-i="intro">自定义遗传位点 → 建立家系 → 输入亲本遗传信息 → 计算子代遗传结果 → 自动更新系谱图。支持多位点独立计算、性别相关遗传、家系图自动布局与状态同步。</p>
+    <p data-i="intro">自定义遗传位点 → 建立家系 → 输入亲本遗传信息 → 计算子代遗传结果 → 推断未知基因型 → 自动更新系谱图。</p>
   </section>
+
 
   <div class="tabs">
     <button class="tab active" data-tab="genes" data-i="tabGenes">位点设计</button>
     <button class="tab" data-tab="family" data-i="tabFamily">家系构建</button>
     <button class="tab" data-tab="calc" data-i="tabCalc">遗传计算</button>
+    <button class="tab" data-tab="infer" data-i="tabInfer">家系推断</button>
     <button class="tab" data-tab="pedigree" data-i="tabPedigree">家系图</button>
   </div>
+
 
   <div id="tab-genes" class="tab-content active">
     <div class="panel">
@@ -130,6 +184,7 @@ button,input,select{font:inherit}button{cursor:pointer}
     <div class="notice" data-i="lociNote">说明：每个位点包含两个等位基因（正常 / 致病）。染色体类型决定遗传方式：常染色体按孟德尔分离；X 连锁遵循 X 染色体传递；Y 连锁只沿父系传递。多位点默认独立分配。系统支持 1–4 个位点。</div>
   </div>
 
+
   <div id="tab-family" class="tab-content">
     <div class="panel">
       <div class="ph">
@@ -140,7 +195,17 @@ button,input,select{font:inherit}button{cursor:pointer}
         <div id="memberList"></div>
       </div>
     </div>
+    <div class="panel" id="validationPanel" style="display:none">
+      <div class="ph">
+        <div><h2 data-i="validationTitle">数据校验</h2><small data-i="validationSub">检查家系数据的一致性与合法性</small></div>
+        <button class="btn sm" id="runValidation" data-i="btnRunValidation">重新校验</button>
+      </div>
+      <div class="pb">
+        <div id="validationResults"></div>
+      </div>
+    </div>
   </div>
+
 
   <div id="tab-calc" class="tab-content">
     <div class="panel">
@@ -159,6 +224,7 @@ button,input,select{font:inherit}button{cursor:pointer}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn primary" id="runCalc" data-i="btnRunCalc">▶ 计算子代</button>
           <button class="btn" id="createChild" data-i="btnCreateChild" style="display:none">+ 按最常见结果创建子代</button>
+          <button class="btn" id="randomChild" data-i="btnRandomChild" style="display:none">🎲 随机生成子代</button>
         </div>
       </div>
     </div>
@@ -171,18 +237,59 @@ button,input,select{font:inherit}button{cursor:pointer}
         <div class="empty" data-i="calcEmpty">选择亲本后点击“计算子代”。</div>
       </div>
     </div>
+    <div class="panel" id="testPanel">
+      <div class="ph">
+        <div><h2 data-i="testTitle">计算测试</h2><small data-i="testSub">用已知遗传比例验证计算引擎</small></div>
+        <button class="btn" id="runTests" data-i="btnRunTests">▶ 运行测试</button>
+      </div>
+      <div class="pb" id="testResults">
+        <div class="empty" data-i="testEmpty">点击“运行测试”验证遗传计算准确性。</div>
+      </div>
+    </div>
   </div>
+
+
+  <div id="tab-infer" class="tab-content">
+    <div class="panel">
+      <div class="ph">
+        <div><h2 data-i="inferTitle">家系推断</h2><small data-i="inferSub">根据家系遗传约束反推未知基因型（逻辑推断，不含概率）</small></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="inferLocusFilter" class="pill" style="font-size:12px"></select>
+          <button class="btn primary" id="runInfer" data-i="btnRunInfer">▶ 执行推断</button>
+          <button class="btn sm" id="clearInfer" data-i="btnClearInfer">清除推断</button>
+        </div>
+      </div>
+      <div class="pb">
+        <div class="notice" data-i="inferNote">推断基于家系遗传约束（父母—子女关系）。对每个位点独立推断：已知基因型固定，未知成员在所有合法取值中穷举，保留满足全部约束的方案。唯一解标记为「推断唯一」，多解标记为「多候选」，无解标记为「冲突」。推断结果不覆盖用户手工输入的基因型。</div>
+        <div id="inferSummary" style="margin-top:12px"></div>
+        <div id="inferResults"></div>
+      </div>
+    </div>
+  </div>
+
 
   <div id="tab-pedigree" class="tab-content">
     <div class="panel">
       <div class="ph">
-        <div><h2 data-i="pedigreeTitle">家系图</h2><small data-i="pedigreeSub">自动按世代排版；点击图例可切换显示位点</small></div>
+        <div><h2 data-i="pedigreeTitle">家系图</h2><small data-i="pedigreeSub">自动按世代排版；拖动微调；点击成员查看详情</small></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <select id="pedigreeLocusFilter" class="pill" style="font-size:12px"></select>
           <button class="btn sm" id="exportSVG" data-i="btnExport">导出 SVG</button>
+          <button class="btn sm" id="exportJSON" data-i="btnExportJSON">导出 JSON</button>
         </div>
       </div>
       <div class="pb">
+        <div class="pedigree-toolbar">
+          <button class="btn sm" id="zoomOut" title="缩小">−</button>
+          <span class="zoom-label" id="zoomLabel">100%</span>
+          <button class="btn sm" id="zoomIn" title="放大">+</button>
+          <button class="btn sm" id="zoomReset" title="重置缩放">重置</button>
+          <button class="btn sm" id="restoreLayout" data-i="btnRestoreLayout">恢复自动布局</button>
+          <label style="margin-left:auto">
+            <input type="checkbox" id="detailToggle">
+            <span data-i="detailToggle">详细显示</span>
+          </label>
+        </div>
         <div id="pedigreeBox" class="pedigree-canvas">
           <div class="empty" data-i="pedigreeEmpty">添加家族成员后自动生成家系图。</div>
         </div>
@@ -191,8 +298,31 @@ button,input,select{font:inherit}button{cursor:pointer}
     </div>
   </div>
 
-  <div class="footer" data-i="footer">Prototype B · 家系遗传实验室 v1.0。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。</div>
+
+  <div class="footer" data-i="footer">Prototype B · 家系遗传实验室 v1.5。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。</div>
 </div>
+
+
+<aside id="memberPanel" class="member-panel" aria-hidden="true">
+  <div class="mp-header">
+    <div>
+      <h3 id="mpTitle"></h3>
+      <small id="mpSubtitle"></small>
+    </div>
+    <button class="btn sm" id="mpClose">✕</button>
+  </div>
+  <div class="mp-tabs">
+    <button class="mp-tab-btn active" data-mp-tab="basic" data-i="mpTabBasic">基本资料</button>
+    <button class="mp-tab-btn" data-mp-tab="geno" data-i="mpTabGeno">遗传信息</button>
+    <button class="mp-tab-btn" data-mp-tab="infer" data-i="mpTabInfer">推断详情</button>
+  </div>
+  <div class="mp-body">
+    <div id="mp-basic" class="mp-tab-content active"></div>
+    <div id="mp-geno" class="mp-tab-content"></div>
+    <div id="mp-infer" class="mp-tab-content"></div>
+  </div>
+</aside>
+
 
 <script>
 /* ============================================================
@@ -201,16 +331,21 @@ button,input,select{font:inherit}button{cursor:pointer}
 const I18N = {
 zh: {
   title:'家系遗传实验室',
-  intro:'自定义遗传位点 → 建立家系 → 输入亲本遗传信息 → 计算子代遗传结果 → 自动更新系谱图。支持多位点独立计算、性别相关遗传、家系图自动布局与状态同步。',
-  tabGenes:'位点设计', tabFamily:'家系构建', tabCalc:'遗传计算', tabPedigree:'家系图',
+  intro:'自定义遗传位点 → 建立家系 → 输入亲本遗传信息 → 计算子代遗传结果 → 推断未知基因型 → 自动更新系谱图。',
+  tabGenes:'位点设计', tabFamily:'家系构建', tabCalc:'遗传计算', tabInfer:'家系推断', tabPedigree:'家系图',
   lociTitle:'遗传位点', lociSub:'每个位点定义染色体类型、显性关系与等位基因；最多 4 个位点',
   btnAddLocus:'+ 添加位点',
-  lociNote:'说明：每个位点包含两个等位基因（正常 / 致病）。染色体类型决定遗传方式：常染色体按孟德尔分离；X 连锁遵循 X 染色体传递；Y 连锁只沿父系传递。多位点默认独立分配。系统支持 1–4 个位点。',
+  lociNote:'说明：每个位点默认包含两个等位基因，也可配置多个等位基因和基因型—表型规则。染色体类型决定遗传方式：常染色体按孟德尔分离；X 连锁遵循 X 染色体传递；Y 连锁只沿父系传递。多位点默认独立分配。系统支持 1–4 个位点。',
   locusCounter:'当前位点数量：{n} / {max}',
   locusMaxReached:'已达到最大位点数（4）。',
   locusName:'位点名称', locusSymbol:'基因符号',
   locusChrom:'染色体类型', locusDom:'显性关系',
   locusNormal:'正常等位基因', locusAffected:'致病等位基因',
+  locusAlleles:'多等位基因列表（逗号分隔）', locusPhenotypeRules:'基因型=表型规则（分号分隔）',
+  locusAllelesHelp:'留空时继续使用原有双等位模型。填写后下方正常/致病字段不参与多等位计算；请为每种组合填写表型规则，例如 IA/IB=AB。',
+  invalidAlleles:'至少输入两个不同的等位基因名称。',
+  invalidPhenotypeRules:'表型规则格式无效。请使用“等位基因/等位基因=表型”，并用分号分隔。',
+  invalidGenotypeSelection:'所选基因型无法解析，请重新选择。',
   chromAuto:'常染色体', chromX:'X 连锁', chromY:'Y 连锁',
   domRec:'隐性', domDom:'显性',
   btnDelete:'删除',
@@ -223,41 +358,82 @@ zh: {
   memberDelete:'删',
   calcTitle:'亲本选择', calcSub:'选择两个成员作为亲本，计算他们子代的多位点分布',
   calcMom:'母本（女性或未知）', calcDad:'父本（男性或未知）',
-  btnRunCalc:'▶ 计算子代', btnCreateChild:'+ 按最常见结果创建子代',
+  btnRunCalc:'▶ 计算子代', btnCreateChild:'+ 按最常见结果创建子代', btnRandomChild:'🎲 随机生成子代',
   calcResultsTitle:'子代预测结果', calcResultsSub:'按性别分类，多位点独立组合',
   calcEmpty:'选择亲本后点击“计算子代”。',
   sexProb:'性别比例', genotypeDist:'各位点基因型分布', combinedPheno:'联合表现型分布',
   noData:'数据不足',
-  pedigreeTitle:'家系图', pedigreeSub:'自动按世代排版；点击图例可切换显示位点',
+  testTitle:'计算测试', testSub:'用已知遗传比例验证计算引擎',
+  btnRunTests:'▶ 运行测试',
+  testEmpty:'点击“运行测试”验证遗传计算准确性。',
+  testPass:'通过', testFail:'失败',
+  inferTitle:'家系推断', inferSub:'根据家系遗传约束反推未知基因型（逻辑推断，不含概率）',
+  btnRunInfer:'▶ 执行推断', btnClearInfer:'清除推断',
+  inferNote:'推断基于家系遗传约束（父母—子女关系）。对每个位点独立推断：已知基因型固定，未知成员在所有合法取值中穷举，保留满足全部约束的方案。唯一解标记为「推断唯一」，多解标记为「多候选」，无解标记为「冲突」。推断结果不覆盖用户手工输入的基因型。',
+  inferNoLoci:'请先添加位点。', inferNoMembers:'请先添加成员。',
+  inferNotRun:'点击“执行推断”开始。',
+  inferConflict:'存在矛盾，无解。请检查已知基因型或亲子关系。',
+  inferSolutions:'方案数',
+  inferTruncated:'已截断',
+  inferNoUnknown:'所有成员在该位点已有基因型，无需推断。',
+  inferConsistent:'所有已知基因型一致，未发现矛盾。',
+  inferUnknownSex:'X/Y 连锁推断需要所有成员性别明确。请先在「家系构建」中设置性别。',
+  inferNoCandidates:'{name} 没有符合条件的候选基因型。',
+  inferSummary:'共 {n} 个成员，{k} 个已知，{u} 个推断唯一，{c} 个多候选。',
+  inferMember:'成员',
+  inferValues:'可能值',
+  inferStatusKnown:'已知', inferStatusInferred:'推断唯一',
+  inferStatusCandidate:'多候选', inferStatusUnknown:'未知',
+  inferStatusConflict:'冲突', inferStatusSkipped:'跳过',
+  pedigreeTitle:'家系图', pedigreeSub:'自动按世代排版；拖动微调；点击成员查看详情',
   btnExport:'导出 SVG',
   pedigreeEmpty:'添加家族成员后自动生成家系图。',
+  btnRestoreLayout:'恢复自动布局',
+  detailToggle:'详细显示',
   legNormal:'正常 / 不携带', legCarrier:'携带者', legAffected:'患病 / 表现性状', legUnknown:'状态未知',
   legFemale:'女性', legMale:'男性', legUnknownSex:'性别未知',
   legSexTitle:'性别',
   legLocusTitle:'位点状态：{name}',
+  legStateTitle:'推断状态',
+  legStateInferred:'推断唯一（蓝框）', legStateCandidate:'多候选（橙虚线）',
   legendNoFilter:'不显示位点状态',
-  footer:'Prototype B · 家系遗传实验室 v1.0。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。',
+  footer:'Prototype B · 家系遗传实验室 v1.6。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。',
   phenoNormal:'正常', phenoCarrier:'携带者', phenoAffected:'患病', phenoUnknown:'未知',
   noLoci:'请先添加位点。', noMembers:'请先添加成员。',
   noGenotype:'未设置', chooseMom:'— 选择母本 —', chooseDad:'— 选择父本 —',
   invalidParents:'请选择有效的母本和父本。',
-  childCreated:'已创建子代成员（按最高概率基因型）。',
+  childCreated:'已创建子代成员。',
   sexMismatch:'性别不符',
   genoUnset:'未设置',
-  defaultUsed:'使用默认正常基因型'
+  defaultUsed:'使用默认正常基因型',
+  validationTitle:'数据校验', validationSub:'检查家系数据的一致性与合法性',
+  btnRunValidation:'重新校验',
+  validationErrors:'错误', validationWarnings:'警告',
+  btnExportJSON:'导出 JSON',
+  mpTabBasic:'基本资料', mpTabGeno:'遗传信息', mpTabInfer:'推断详情',
+  mpFather:'父亲', mpMother:'母亲', mpSpouse:'配偶',
+  mpNoLoci:'请先添加位点。',
+  mpInferEmpty:'该成员没有推断结果。请在「家系推断」执行推断。',
+  mpInferFrom:'推断依据', mpInferSource:'来源', mpInferEvidence:'家系遗传约束',
+  mpGenoStatus:'状态'
 },
 en: {
   title:'Pedigree Genetics Lab',
-  intro:'Define loci → build a family → set parental genotypes → calculate offspring → auto-update pedigree. Supports multi-locus independent inheritance, sex-specific patterns, automatic pedigree layout and phenotype sync.',
-  tabGenes:'Loci', tabFamily:'Family', tabCalc:'Calculation', tabPedigree:'Pedigree',
+  intro:'Define loci → build a family → set parental genotypes → calculate offspring → infer unknown genotypes → auto-update pedigree.',
+  tabGenes:'Loci', tabFamily:'Family', tabCalc:'Calculation', tabInfer:'Inference', tabPedigree:'Pedigree',
   lociTitle:'Genetic Loci', lociSub:'Each locus defines chromosome type, dominance and alleles; up to 4 loci',
   btnAddLocus:'+ Add locus',
-  lociNote:'Note: each locus has two alleles (normal / affected). Chromosome type determines inheritance: autosomal follows Mendelian segregation; X-linked follows X transmission; Y-linked passes along the paternal line. Loci are treated as independently assorting by default. The system supports 1–4 loci.',
+  lociNote:'Note: each locus defaults to two alleles, with optional custom multi-allele sets and genotype-to-phenotype rules. Chromosome type determines inheritance: autosomal follows Mendelian segregation; X-linked follows X transmission; Y-linked passes along the paternal line. Loci are treated as independently assorting by default. The system supports 1–4 loci.',
   locusCounter:'Current loci: {n} / {max}',
   locusMaxReached:'Maximum 4 loci reached.',
   locusName:'Locus name', locusSymbol:'Gene symbol',
   locusChrom:'Chromosome type', locusDom:'Dominance',
   locusNormal:'Normal allele', locusAffected:'Affected allele',
+  locusAlleles:'Multiple alleles (comma-separated)', locusPhenotypeRules:'Genotype=phenotype rules (semicolon-separated)',
+  locusAllelesHelp:'Leave blank to keep the legacy two-allele model. When set, the normal/affected fields below are not used; define every phenotype combination, e.g. IA/IB=AB.',
+  invalidAlleles:'Enter at least two distinct allele names.',
+  invalidPhenotypeRules:'Invalid phenotype rule. Use “allele/allele=phenotype” and separate rules with semicolons.',
+  invalidGenotypeSelection:'The selected genotype could not be decoded. Please select it again.',
   chromAuto:'Autosomal', chromX:'X-linked', chromY:'Y-linked',
   domRec:'Recessive', domDom:'Dominant',
   btnDelete:'Delete',
@@ -270,29 +446,66 @@ en: {
   memberDelete:'Del',
   calcTitle:'Parent Selection', calcSub:'Choose two members as parents and compute multi-locus offspring distribution',
   calcMom:'Mother (female or unknown)', calcDad:'Father (male or unknown)',
-  btnRunCalc:'▶ Calculate offspring', btnCreateChild:'+ Create child from most likely genotype',
+  btnRunCalc:'▶ Calculate offspring', btnCreateChild:'+ Create child from most likely genotype', btnRandomChild:'🎲 Random child',
   calcResultsTitle:'Offspring Prediction', calcResultsSub:'By sex, multi-locus independent combination',
   calcEmpty:'Select parents and click "Calculate offspring".',
   sexProb:'Sex ratio', genotypeDist:'Genotype distribution per locus', combinedPheno:'Combined phenotype distribution',
   noData:'Insufficient data',
-  pedigreeTitle:'Pedigree', pedigreeSub:'Auto layout by generation; click legend to switch locus',
+  testTitle:'Calculation Tests', testSub:'Verify calculation engine with known genetic ratios',
+  btnRunTests:'▶ Run tests',
+  testEmpty:'Click "Run tests" to verify calculation accuracy.',
+  testPass:'Pass', testFail:'Fail',
+  inferTitle:'Family Inference', inferSub:'Infer unknown genotypes from family genetic constraints (logical inference, no probabilities)',
+  btnRunInfer:'▶ Run inference', btnClearInfer:'Clear inference',
+  inferNote:'Inference uses family genetic constraints (parent-child relations). For each locus independently: known genotypes are fixed, unknown members are enumerated over all legal values, solutions satisfying all constraints are kept. Unique solutions are marked "inferred", multiple solutions "candidate", no solution "conflict". Inferred results never overwrite manually entered genotypes.',
+  inferNoLoci:'Add a locus first.', inferNoMembers:'Add a member first.',
+  inferNotRun:'Click "Run inference" to start.',
+  inferConflict:'Family data is inconsistent: no assignment satisfies all constraints.',
+  inferSolutions:'Valid solution count',
+  inferTruncated:'Truncated',
+  inferNoUnknown:'All members already have genotypes at this locus. No inference needed.',
+  inferConsistent:'All known genotypes are consistent.',
+  inferUnknownSex:'X/Y-linked inference requires all members to have a defined sex. Please set sex in the Family tab first.',
+  inferNoCandidates:'{name} has no candidates.',
+  inferSummary:'Total {n} members: {k} known, {u} inferred, {c} candidates.',
+  inferMember:'Member',
+  inferValues:'Possible values',
+  inferStatusKnown:'Known', inferStatusInferred:'Inferred',
+  inferStatusCandidate:'Candidate', inferStatusUnknown:'Unknown',
+  inferStatusConflict:'Conflict', inferStatusSkipped:'Skipped',
+  pedigreeTitle:'Pedigree', pedigreeSub:'Auto layout by generation; drag to adjust; click member for details',
   btnExport:'Export SVG',
   pedigreeEmpty:'Add family members to generate the pedigree chart.',
+  btnRestoreLayout:'Restore auto layout',
+  detailToggle:'Detailed view',
   legNormal:'Normal / non-carrier', legCarrier:'Carrier', legAffected:'Affected / trait', legUnknown:'Unknown',
   legFemale:'Female', legMale:'Male', legUnknownSex:'Unknown sex',
   legSexTitle:'Sex',
   legLocusTitle:'Locus status: {name}',
+  legStateTitle:'Inference status',
+  legStateInferred:'Inferred (blue)', legStateCandidate:'Candidate (orange dashed)',
   legendNoFilter:'No locus filter',
-  footer:'Prototype B · Pedigree Genetics Lab v1.0. For education and genetic analysis only; not medical advice.',
+  footer:'Prototype B · Pedigree Genetics Lab v1.6. For education and genetic analysis only; not medical advice.',
   phenoNormal:'Normal', phenoCarrier:'Carrier', phenoAffected:'Affected', phenoUnknown:'Unknown',
   noLoci:'Add a locus first.', noMembers:'Add a member first.',
   noGenotype:'Not set', chooseMom:'— Choose mother —', chooseDad:'— Choose father —',
   invalidParents:'Please select valid mother and father.',
-  childCreated:'Child created (with the most likely genotype).',
+  childCreated:'Child created.',
   sexMismatch:'sex mismatch',
   genoUnset:'Not set',
-  defaultUsed:'using default normal genotype'
+  defaultUsed:'using default normal genotype',
+  validationTitle:'Validation', validationSub:'Check family data consistency and validity',
+  btnRunValidation:'Re-validate',
+  validationErrors:'Errors', validationWarnings:'Warnings',
+  btnExportJSON:'Export JSON',
+  mpTabBasic:'Basic', mpTabGeno:'Genetics', mpTabInfer:'Inference',
+  mpFather:'Father', mpMother:'Mother', mpSpouse:'Spouse',
+  mpNoLoci:'Add a locus first.',
+  mpInferEmpty:'No inference results. Run inference in the Inference tab.',
+  mpInferFrom:'Evidence', mpInferSource:'Source', mpInferEvidence:'Family genetic constraints',
+  mpGenoStatus:'Status'
 }};
+
 
 let lang = 'zh';
 const $ = s => document.querySelector(s);
@@ -300,17 +513,16 @@ const tr = k => I18N[lang][k] || k;
 const L = (zh, en) => lang === 'zh' ? zh : en;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+
 function renderStaticI18N(){
   document.querySelectorAll('[data-i]').forEach(el => {
     const k = el.dataset.i;
     if (typeof I18N[lang][k] === 'string') el.textContent = I18N[lang][k];
   });
 }
-
 function phenoText(pheno){
   return tr('pheno' + pheno.charAt(0).toUpperCase() + pheno.slice(1));
 }
-
 function getColors(){
   const s = getComputedStyle(document.body);
   return {
@@ -321,9 +533,11 @@ function getColors(){
     panel: s.getPropertyValue('--panel').trim() || '#ffffff',
     muted: s.getPropertyValue('--muted').trim() || '#667085',
     text: s.getPropertyValue('--text').trim() || '#182230',
-    line: s.getPropertyValue('--line').trim() || '#e4e9f0'
+    line: s.getPropertyValue('--line').trim() || '#e4e9f0',
+    warn: s.getPropertyValue('--warn').trim() || '#b7791f'
   };
 }
+
 
 const LOCUS_PALETTE = [
   { affected: '#d64545', carrier: '#f08080' },
@@ -336,17 +550,99 @@ function getLocusColor(locus){
   return LOCUS_PALETTE[idx >= 0 ? idx % LOCUS_PALETTE.length : 0];
 }
 
+
 /* ============================================================
    2. 数据结构
 ============================================================ */
 const MAX_LOCI = 4;
 const state = {
+  schemaVersion: '1.6',
+  experimentId: 'exp-' + Date.now(),
+  createdAt: Date.now(),
   loci: [],
   members: [],
   nextLocusId: 1,
   nextMemberId: 1,
-  lastCalc: null
+  lastCalc: null,
+  lastInfer: null,
+  selectedMemberId: null,
+  detailMode: false,
+  zoom: 1
 };
+
+
+/* 模块级：每次渲染后的位置缓存，供拖动使用 */
+let lastRenderedPositions = new Map();
+
+
+function getGenotypeState(member, locusId){
+  const value = member.genotypes[locusId] || '';
+  const meta = (member.genotypeMeta && member.genotypeMeta[locusId]) || {};
+  if (!value){
+    return { value:'', status: meta.status || 'unknown', source: meta.source || null, candidates: meta.candidates || null, evidence: meta.evidence || null };
+  }
+  return {
+    value,
+    status:   meta.status   || 'known',
+    source:   meta.source   || 'user',
+    candidates: meta.candidates || null,
+    evidence:   meta.evidence   || null
+  };
+}
+function setGenotypeState(member, locusId, patch){
+  const { value, ...rest } = patch || {};
+  if (value !== undefined){
+    if (value) member.genotypes[locusId] = value;
+    else delete member.genotypes[locusId];
+  }
+  if (!member.genotypeMeta) member.genotypeMeta = {};
+  if (member.genotypes[locusId]){
+    member.genotypeMeta[locusId] = { status:'known', source:'user', ...(member.genotypeMeta[locusId] || {}), ...rest };
+  } else {
+    delete member.genotypeMeta[locusId];
+  }
+}
+function clearGenotype(member, locusId){
+  delete member.genotypes[locusId];
+  if (member.genotypeMeta) delete member.genotypeMeta[locusId];
+}
+
+
+function derivePhenotypeFromGenotype(member, locus){
+  const g = member.genotypes[locus.id];
+  if (Array.isArray(locus.alleles) && locus.alleles.length){
+    if (locus.chromType === 'y' && member.sex === 'F') return 'normal';
+    const alleles = decodeGenotype(locus, g);
+    if (!alleles || !locus.phenotypeRules) return 'unknown';
+    if (!alleles.length) return locus.chromType === 'y' ? 'normal' : 'unknown';
+    return locus.phenotypeRules[genotypeRuleKey(locus, alleles)] || 'unknown';
+  }
+  if (locus.chromType === 'y'){
+    if (member.sex === 'F') return 'normal';
+    if (g === undefined || g === '') return 'unknown';
+    return g === locus.alleleAffected ? 'affected' : 'normal';
+  }
+  if (g === undefined || g === '') return 'unknown';
+  if (member.sex === 'M' && locus.chromType === 'x'){
+    return g === locus.alleleAffected ? 'affected' : 'normal';
+  }
+  const chars = [...g];
+  if (chars.length !== 2) return 'unknown';
+  const hasAffected = chars.includes(locus.alleleAffected);
+  const allAffected = chars.every(c => c === locus.alleleAffected);
+  if (locus.dominance === 'dominant'){
+    return hasAffected ? 'affected' : 'normal';
+  } else {
+    if (allAffected) return 'affected';
+    if (hasAffected) return 'carrier';
+    return 'normal';
+  }
+}
+function getPhenotype(member, locus){
+  const derived = derivePhenotypeFromGenotype(member, locus);
+  return { value: derived, source: derived === 'unknown' ? null : 'derived' };
+}
+
 
 function addLocus(props = {}){
   if (state.loci.length >= MAX_LOCI) return null;
@@ -359,16 +655,23 @@ function addLocus(props = {}){
     chromType: props.chromType || 'autosomal',
     dominance: props.dominance || 'recessive',
     alleleNormal: props.alleleNormal || symbol,
-    alleleAffected: props.alleleAffected || symbol.toLowerCase()
+    alleleAffected: props.alleleAffected || symbol.toLowerCase(),
+    schemaVersion: 1
   };
+  if (Array.isArray(props.alleles)) locus.alleles = [...props.alleles];
+  if (props.phenotypeRules && typeof props.phenotypeRules === 'object') locus.phenotypeRules = { ...props.phenotypeRules };
   state.loci.push(locus);
   return locus;
 }
 function findLocus(id){ return state.loci.find(l => l.id === id); }
 function removeLocus(id){
   state.loci = state.loci.filter(l => l.id !== id);
-  for (const m of state.members) delete m.genotypes[id];
+  for (const m of state.members){
+    delete m.genotypes[id];
+    if (m.genotypeMeta) delete m.genotypeMeta[id];
+  }
 }
+
 
 function addMember(props = {}){
   const id = 'm' + state.nextMemberId++;
@@ -379,8 +682,15 @@ function addMember(props = {}){
     parents: props.parents || [],
     spouse: props.spouse || null,
     children: props.children || [],
-    genotypes: props.genotypes || {}
+    genotypes: props.genotypes || {},
+    genotypeMeta: props.genotypeMeta || {},
+    manualPos: props.manualPos || null
   };
+  for (const locusId of Object.keys(member.genotypes)){
+    if (member.genotypes[locusId] && !member.genotypeMeta[locusId]){
+      member.genotypeMeta[locusId] = { status:'known', source:'user' };
+    }
+  }
   state.members.push(member);
   return member;
 }
@@ -402,7 +712,6 @@ function removeMember(id){
   }
   state.members = state.members.filter(x => x.id !== id);
 }
-
 function setParents(memberId, parentIds){
   const m = findMember(memberId);
   if (!m) return;
@@ -423,7 +732,6 @@ function setParents(memberId, parentIds){
   });
   while (m.parents.length && !m.parents[m.parents.length - 1]) m.parents.pop();
 }
-
 function setSpouse(aId, bId){
   const a = findMember(aId), b = findMember(bId);
   if (!a || !b || a.id === b.id) return;
@@ -444,39 +752,10 @@ function clearSpouse(id){
   m.spouse = null;
 }
 
+
 /* ============================================================
    3. 遗传计算核心
 ============================================================ */
-function getPhenotype(member, locus){
-  const g = member.genotypes[locus.id];
-
-  if (locus.chromType === 'y'){
-    if (member.sex === 'F') return 'normal';
-    if (g === undefined || g === '') return 'normal';
-    return g === locus.alleleAffected ? 'affected' : 'normal';
-  }
-
-  if (g === undefined || g === '') return 'unknown';
-
-  if (member.sex === 'M' && locus.chromType === 'x'){
-    return g === locus.alleleAffected ? 'affected' : 'normal';
-  }
-
-  const chars = [...g];
-  if (chars.length !== 2) return 'unknown';
-
-  const hasAffected = chars.includes(locus.alleleAffected);
-  const allAffected = chars.every(c => c === locus.alleleAffected);
-
-  if (locus.dominance === 'dominant'){
-    return hasAffected ? 'affected' : 'normal';
-  } else {
-    if (allAffected) return 'affected';
-    if (hasAffected) return 'carrier';
-    return 'normal';
-  }
-}
-
 function sortAlleles(a, b){
   const aUp = a === a.toUpperCase();
   const bUp = b === b.toUpperCase();
@@ -484,20 +763,136 @@ function sortAlleles(a, b){
   if (!aUp && bUp) return [b, a];
   return a <= b ? [a, b] : [b, a];
 }
-
+function getLocusAlleles(locus){
+  const configured = Array.isArray(locus.alleles) ? locus.alleles : [locus.alleleNormal, locus.alleleAffected];
+  return [...new Set(configured.filter(allele => typeof allele === 'string' && allele.length > 0))];
+}
+function decodeGenotype(locus, genotype){
+  if (Array.isArray(genotype)){
+    return genotype.every(allele => typeof allele === 'string') ? [...genotype] : null;
+  }
+  if (typeof genotype !== 'string') return null;
+  if (!genotype) return [];
+  if (getLocusAlleles(locus).some(allele => allele.length !== 1)) return null;
+  return [...genotype];
+}
+function sortGenotypeAlleles(locus, alleles){
+  if (Array.isArray(locus.alleles) && locus.alleles.length){
+    const order = new Map(locus.alleles.map((allele, index) => [allele, index]));
+    return [...alleles].sort((a, b) => {
+      const aIndex = order.has(a) ? order.get(a) : Infinity;
+      const bIndex = order.has(b) ? order.get(b) : Infinity;
+      return aIndex - bIndex || a.localeCompare(b);
+    });
+  }
+  if (alleles.length === 2) return sortAlleles(alleles[0], alleles[1]);
+  return [...alleles].sort();
+}
+function encodeGenotype(locus, alleles){
+  if (!Array.isArray(alleles)) return null;
+  const available = new Set(getLocusAlleles(locus));
+  if (alleles.some(allele => typeof allele !== 'string' || !available.has(allele))) return null;
+  const sorted = sortGenotypeAlleles(locus, alleles);
+  if (Array.isArray(locus.alleles) && locus.alleles.length) return sorted;
+  if (sorted.some(allele => allele.length !== 1)) return null;
+  return sorted.join('');
+}
+function generateDiploidGenotypes(locus){
+  const alleles = getLocusAlleles(locus);
+  const genotypes = [];
+  for (let first = 0; first < alleles.length; first++){
+    for (let second = first; second < alleles.length; second++){
+      const genotype = encodeGenotype(locus, [alleles[first], alleles[second]]);
+      if (genotype !== null) genotypes.push(genotype);
+    }
+  }
+  return genotypes;
+}
+function usesAlleleArray(locus){
+  return Array.isArray(locus.alleles) && locus.alleles.length > 0;
+}
+function genotypeRuleKey(locus, alleles){
+  return JSON.stringify(sortGenotypeAlleles(locus, alleles));
+}
+function genotypeStorageKey(locus, genotype){
+  if (!Array.isArray(genotype)) return typeof genotype === 'string' ? genotype : '';
+  return '@' + encodeURIComponent(JSON.stringify(sortGenotypeAlleles(locus, genotype)));
+}
+function genotypeFromStorageKey(locus, key){
+  if (typeof key !== 'string') return null;
+  if (!key.startsWith('@')) return key;
+  try {
+    const alleles = JSON.parse(decodeURIComponent(key.slice(1)));
+    return encodeGenotype(locus, alleles);
+  } catch (error) {
+    return null;
+  }
+}
+function formatGenotype(locus, genotype){
+  if (Array.isArray(locus.alleles) && locus.alleles.length){
+    const alleles = decodeGenotype(locus, genotype);
+    return alleles ? alleles.join('/') || '∅' : String(genotype || '∅');
+  }
+  return genotype || '∅';
+}
+function parsePhenotypeRules(locus, text){
+  const rules = {};
+  const alleles = new Set(getLocusAlleles(locus));
+  for (const entry of text.split(';').map(part => part.trim()).filter(Boolean)){
+    const separator = entry.indexOf('=');
+    if (separator <= 0 || separator === entry.length - 1) return null;
+    const genotypeAlleles = entry.slice(0, separator).split('/').map(allele => allele.trim());
+    const phenotype = entry.slice(separator + 1).trim();
+    if ((genotypeAlleles.length < 1 || genotypeAlleles.length > 2) || genotypeAlleles.some(allele => !alleles.has(allele))) return null;
+    const key = genotypeRuleKey(locus, genotypeAlleles);
+    if (Object.prototype.hasOwnProperty.call(rules, key)) return null;
+    rules[key] = phenotype;
+  }
+  return rules;
+}
+function formatPhenotypeRules(locus){
+  if (!locus.phenotypeRules) return '';
+  return Object.entries(locus.phenotypeRules).map(([key, phenotype]) => {
+    const alleles = JSON.parse(key);
+    return `${alleles.join('/')}=${phenotype}`;
+  }).join('; ');
+}
 function buildGametes(member, locus){
   let g = member.genotypes[locus.id] || '';
-
-  if (locus.chromType === 'y'){
-    if (member.sex === 'F'){
-      return [{ chr: 'X', allele: null, p: 1 }];
+  if (usesAlleleArray(locus)){
+    const alleles = getLocusAlleles(locus);
+    let genotype = g ? decodeGenotype(locus, g) : [];
+    if (!genotype) return null;
+    if (locus.chromType === 'y'){
+      if (member.sex === 'F') return [{ chr:'X', allele:null, p:1 }];
+      return [{ chr:'X', allele:null, p:0.5 }, { chr:'Y', allele:genotype[0] || null, p:0.5 }];
     }
+    if (!genotype.length){
+      const defaultAllele = alleles[0];
+      genotype = locus.chromType === 'autosomal' || (locus.chromType === 'x' && member.sex !== 'M')
+        ? [defaultAllele, defaultAllele]
+        : [defaultAllele];
+    }
+    if (locus.chromType === 'x' && member.sex === 'M'){
+      if (genotype.length !== 1) return null;
+      return [{ chr:'X', allele:genotype[0], p:0.5 }, { chr:'Y', allele:null, p:0.5 }];
+    }
+    if (genotype.length !== 2) return null;
+    const counts = new Map();
+    for (const allele of genotype) counts.set(allele, (counts.get(allele) || 0) + 1);
+    return [...counts].map(([allele, count]) => ({
+      chr: locus.chromType === 'x' ? 'X' : undefined,
+      allele,
+      p: count / 2
+    }));
+  }
+  if (locus.chromType === 'y'){
+    if (member.sex === 'F') return [{ chr: 'X', allele: null, p: 1 }];
     return [
       { chr: 'X', allele: null, p: 0.5 },
       { chr: 'Y', allele: g, p: 0.5 }
     ];
   }
-
   if (!g){
     if (locus.chromType === 'x' && member.sex === 'M'){
       g = locus.alleleNormal;
@@ -505,92 +900,83 @@ function buildGametes(member, locus){
       g = locus.alleleNormal + locus.alleleNormal;
     }
   }
-
   if (locus.chromType === 'x'){
     if (member.sex === 'F' || member.sex === 'U'){
       if (g.length !== 2) return null;
       const a1 = g[0], a2 = g[1];
       if (a1 === a2) return [{ chr: 'X', allele: a1, p: 1 }];
-      return [
-        { chr: 'X', allele: a1, p: 0.5 },
-        { chr: 'X', allele: a2, p: 0.5 }
-      ];
+      return [{ chr: 'X', allele: a1, p: 0.5 }, { chr: 'X', allele: a2, p: 0.5 }];
     } else {
       if (!g) return null;
-      return [
-        { chr: 'X', allele: g, p: 0.5 },
-        { chr: 'Y', allele: null, p: 0.5 }
-      ];
+      return [{ chr: 'X', allele: g, p: 0.5 }, { chr: 'Y', allele: null, p: 0.5 }];
     }
   }
-
   if (g.length !== 2) return null;
   const a1 = g[0], a2 = g[1];
   if (a1 === a2) return [{ allele: a1, p: 1 }];
-  return [
-    { allele: a1, p: 0.5 },
-    { allele: a2, p: 0.5 }
-  ];
+  return [{ allele: a1, p: 0.5 }, { allele: a2, p: 0.5 }];
 }
-
 function computeLocusDistForSex(mom, dad, locus, sex, dadChr){
   const momGametes = buildGametes(mom, locus);
   if (!momGametes) return null;
-
   let dadGametes;
   if (locus.chromType === 'x' || locus.chromType === 'y'){
-    const g = dad.genotypes[locus.id] || '';
-    if (dadChr === 'Y'){
-      dadGametes = [{ chr: 'Y', allele: locus.chromType === 'y' ? g : null, p: 1 }];
+    if (usesAlleleArray(locus)){
+      const dadGenotypeValue = dad.genotypes[locus.id];
+      const dadGenotype = dadGenotypeValue === undefined
+        ? [getLocusAlleles(locus)[0]]
+        : (decodeGenotype(locus, dadGenotypeValue) || []);
+      if (dadChr === 'Y'){
+        dadGametes = [{ chr:'Y', allele:locus.chromType === 'y' ? dadGenotype[0] || null : null, p:1 }];
+      } else {
+        dadGametes = [{ chr:'X', allele:locus.chromType === 'x' ? (dadGenotype[0] || getLocusAlleles(locus)[0]) : null, p:1 }];
+      }
     } else {
-      dadGametes = [{ chr: 'X', allele: locus.chromType === 'x' ? (g || locus.alleleNormal) : null, p: 1 }];
+      const g = dad.genotypes[locus.id] || '';
+      if (dadChr === 'Y'){
+        dadGametes = [{ chr: 'Y', allele: locus.chromType === 'y' ? g : null, p: 1 }];
+      } else {
+        dadGametes = [{ chr: 'X', allele: locus.chromType === 'x' ? (g || locus.alleleNormal) : null, p: 1 }];
+      }
     }
   } else {
     dadGametes = buildGametes(dad, locus);
     if (!dadGametes) return null;
   }
-
   const dist = new Map();
   for (const mg of momGametes){
     for (const dg of dadGametes){
       let geno;
       if (locus.chromType === 'y'){
-        geno = sex === 'M' ? (dg.allele || '') : '';
+        geno = sex === 'M'
+          ? (usesAlleleArray(locus) ? (dg.allele ? encodeGenotype(locus, [dg.allele]) : '') : (dg.allele || ''))
+          : '';
       } else if (locus.chromType === 'x'){
-        if (sex === 'M'){
-          geno = mg.allele;
-        } else {
-          if (mg.allele === dg.allele){
-            geno = mg.allele + mg.allele;
-          } else {
-            const [a, b] = sortAlleles(mg.allele, dg.allele);
-            geno = a + b;
-          }
+        if (sex === 'M'){ geno = usesAlleleArray(locus) ? encodeGenotype(locus, [mg.allele]) : mg.allele; }
+        else {
+          geno = usesAlleleArray(locus)
+            ? encodeGenotype(locus, [mg.allele, dg.allele])
+            : (mg.allele === dg.allele ? mg.allele + mg.allele : sortAlleles(mg.allele, dg.allele).join(''));
         }
       } else {
-        if (mg.allele === dg.allele){
-          geno = mg.allele + mg.allele;
-        } else {
-          const [a, b] = sortAlleles(mg.allele, dg.allele);
-          geno = a + b;
-        }
+        geno = usesAlleleArray(locus)
+          ? encodeGenotype(locus, [mg.allele, dg.allele])
+          : (mg.allele === dg.allele ? mg.allele + mg.allele : sortAlleles(mg.allele, dg.allele).join(''));
       }
-      dist.set(geno, (dist.get(geno) || 0) + mg.p * dg.p);
+      const key = genotypeStorageKey(locus, geno);
+      dist.set(key, (dist.get(key) || 0) + mg.p * dg.p);
     }
   }
   return dist;
 }
-
 function predictOffspring(mom, dad){
   const loci = state.loci;
   if (!loci.length) return null;
-
   const result = new Map();
   const sexes = [
     { sex: 'F', dadChr: 'X', p: 0.5 },
     { sex: 'M', dadChr: 'Y', p: 0.5 }
   ];
-
   for (const sg of sexes){
     const locusDists = [];
     let valid = true;
@@ -600,7 +986,6 @@ function predictOffspring(mom, dad){
       locusDists.push(dist);
     }
     if (!valid) continue;
-
     let combos = new Map([['', sg.p]]);
     for (const dist of locusDists){
       const next = new Map();
@@ -612,7 +997,6 @@ function predictOffspring(mom, dad){
       }
       combos = next;
     }
-
     for (const [combo, p] of combos){
       const fullKey = sg.sex + '|' + combo;
       result.set(fullKey, (result.get(fullKey) || 0) + p);
@@ -620,23 +1004,499 @@ function predictOffspring(mom, dad){
   }
   return result;
 }
+function sampleResultKey(result){
+  if (!result || !result.size) return null;
+  const entries = [...result.entries()];
+  const total = entries.reduce((s, [, p]) => s + p, 0);
+  if (total <= 0) return null;
+  let r = Math.random() * total;
+  for (const [key, p] of entries){
+    r -= p;
+    if (r <= 0) return key;
+  }
+  return entries[entries.length - 1][0];
+}
+function compareDist(name, dist, expected){
+  if (!dist) return { name, pass:false, detail:'no distribution' };
+  const keys = new Set([...dist.keys(), ...Object.keys(expected)]);
+  const diffs = [];
+  for (const k of keys){
+    const got = dist.get(k) || 0;
+    const exp = expected[k] || 0;
+    if (Math.abs(got - exp) > 1e-9){
+      diffs.push(`${k || '(空)'}: 期望 ${exp}, 实际 ${got}`);
+    }
+  }
+  return { name, pass: diffs.length === 0, detail: diffs.length ? diffs.join('; ') : 'OK' };
+}
+function runCalculationTests(){
+  const results = [];
+  {
+    const locus = { alleleNormal:'A', alleleAffected:'a' };
+    const decoded = decodeGenotype(locus, 'Aa');
+    const encoded = encodeGenotype(locus, decoded);
+    const pass = JSON.stringify(decoded) === JSON.stringify(['A', 'a']) && encoded === 'Aa';
+    results.push({ name:'旧格式 Aa 可解码并原样编码', pass, detail:pass ? 'OK' : `decode=${JSON.stringify(decoded)}, encode=${JSON.stringify(encoded)}` });
+  }
+  {
+    const locus = { alleles:['IA', 'IB', 'i'] };
+    const genotypes = generateDiploidGenotypes(locus);
+    const expected = [['IA','IA'],['IA','IB'],['IA','i'],['IB','IB'],['IB','i'],['i','i']];
+    const pass = JSON.stringify(genotypes) === JSON.stringify(expected)
+      && JSON.stringify(decodeGenotype(locus, ['IA','i'])) === JSON.stringify(['IA','i'])
+      && decodeGenotype(locus, 'IAi') === null;
+    results.push({ name:'多字符等位基因生成无歧义的二倍体基因型', pass, detail:pass ? 'OK' : `genotypes=${JSON.stringify(genotypes)}` });
+  }
+  {
+    const locus = {
+      id:'tABO', symbol:'ABO', chromType:'autosomal',
+      alleleNormal:'IA', alleleAffected:'i',
+      alleles:['IA','IB','i'],
+      phenotypeRules:{
+        [genotypeRuleKey({ alleles:['IA','IB','i'] }, ['IA','IA'] )]:'A',
+        [genotypeRuleKey({ alleles:['IA','IB','i'] }, ['IA','IB'] )]:'AB',
+        [genotypeRuleKey({ alleles:['IA','IB','i'] }, ['IA','i'] )]:'A',
+        [genotypeRuleKey({ alleles:['IA','IB','i'] }, ['IB','IB'] )]:'B',
+        [genotypeRuleKey({ alleles:['IA','IB','i'] }, ['IB','i'] )]:'B',
+        [genotypeRuleKey({ alleles:['IA','IB','i'] }, ['i','i'] )]:'O'
+      }
+    };
+    const mom = { sex:'F', genotypes:{ tABO:['IA','i'] } };
+    const dad = { sex:'M', genotypes:{ tABO:['IB','i'] } };
+    const dist = computeLocusDistForSex(mom, dad, locus, 'F', 'X');
+    const expected = {};
+    for (const genotype of [['IA','IB'],['IA','i'],['IB','i'],['i','i']]){
+      expected[genotypeStorageKey(locus, genotype)] = 0.25;
+    }
+    const genotypePass = compareDist('ABO 多等位正向分布', dist, expected).pass;
+    const phenotypes = new Map();
+    for (const [key, probability] of dist){
+      const genotype = genotypeFromStorageKey(locus, key);
+      const phenotype = getPhenotype({ sex:'F', genotypes:{ tABO:genotype } }, locus).value;
+      phenotypes.set(phenotype, (phenotypes.get(phenotype) || 0) + probability);
+    }
+    const phenotypePass = ['A','B','AB','O'].every(phenotype => Math.abs((phenotypes.get(phenotype) || 0) - 0.25) < 1e-9);
+    const pass = genotypePass && phenotypePass;
+    results.push({ name:'ABO IAi × IBi → A/B/AB/O 各 25%', pass, detail:pass ? 'OK' : JSON.stringify(Object.fromEntries(phenotypes)) });
+  }
+  {
+    const locus = { id:'tXMulti', symbol:'X', chromType:'x', alleleNormal:'x1', alleleAffected:'x2', alleles:['x1','x2'] };
+    const mom = { sex:'F', genotypes:{ tXMulti:['x1','x2'] } };
+    const dad = { sex:'M', genotypes:{ tXMulti:['x1'] } };
+    const daughters = computeLocusDistForSex(mom, dad, locus, 'F', 'X');
+    const sons = computeLocusDistForSex(mom, dad, locus, 'M', 'Y');
+    const pass = compareDist('多等位 X 连锁女儿配子传递', daughters, {
+      [genotypeStorageKey(locus,['x1','x1'])]:0.5,
+      [genotypeStorageKey(locus,['x1','x2'])]:0.5
+    }).pass && compareDist('多等位 X 连锁儿子配子传递', sons, {
+      [genotypeStorageKey(locus,['x1'])]:0.5,
+      [genotypeStorageKey(locus,['x2'])]:0.5
+    }).pass;
+    results.push({ name:'多等位 X 连锁区分女儿与儿子的遗传', pass, detail:pass ? 'OK' : '子代性别对应的基因型分布错误' });
+  }
+  {
+    const locus = { id:'tInferAlleles', symbol:'A', chromType:'autosomal', alleleNormal:'IA', alleleAffected:'i', alleles:['IA','IB','i'] };
+    const previousLoci = state.loci, previousMembers = state.members;
+    let pass = false;
+    try {
+      state.loci = [locus];
+      state.members = [
+        { id:'tf', sex:'M', parents:[], genotypes:{ tInferAlleles:['IA','IA'] }, genotypeMeta:{} },
+        { id:'tm', sex:'F', parents:[], genotypes:{ tInferAlleles:['i','i'] }, genotypeMeta:{} },
+        { id:'tc', sex:'U', parents:['tf','tm'], genotypes:{}, genotypeMeta:{} }
+      ];
+      const inference = inferLocus(locus.id);
+      const candidates = inference && inference.memberCandidates.get('tc');
+      pass = !!candidates && candidates.length === 1
+        && JSON.stringify(candidates[0]) === JSON.stringify(['IA','i']);
+    } finally {
+      state.loci = previousLoci;
+      state.members = previousMembers;
+    }
+    results.push({ name:'多等位家系推断可唯一确定子代基因型', pass, detail:pass ? 'OK' : '未得到唯一 IA/i 候选' });
+  }
+  {
+    const locus = { id:'t1', symbol:'A', chromType:'autosomal', dominance:'recessive', alleleNormal:'A', alleleAffected:'a' };
+    const mom = { sex:'F', genotypes:{ t1:'Aa' } };
+    const dad = { sex:'M', genotypes:{ t1:'Aa' } };
+    const dist = computeLocusDistForSex(mom, dad, locus, 'F', 'X');
+    results.push(compareDist('Aa × Aa（常隐）→ AA 25% / Aa 50% / aa 25%', dist, { 'AA':0.25, 'Aa':0.5, 'aa':0.25 }));
+  }
+  {
+    const locus = { id:'t2', symbol:'A', chromType:'autosomal', dominance:'recessive', alleleNormal:'A', alleleAffected:'a' };
+    const mom = { sex:'F', genotypes:{ t2:'AA' } };
+    const dad = { sex:'M', genotypes:{ t2:'aa' } };
+    const dist = computeLocusDistForSex(mom, dad, locus, 'F', 'X');
+    results.push(compareDist('AA × aa → Aa 100%', dist, { 'Aa':1 }));
+  }
+  {
+    const locus = { id:'t3', symbol:'B', chromType:'x', dominance:'recessive', alleleNormal:'B', alleleAffected:'b' };
+    const mom = { sex:'F', genotypes:{ t3:'BB' } };
+    const dad = { sex:'M', genotypes:{ t3:'b' } };
+    results.push(compareDist('X 连锁: b(男) × BB(女) → 女儿全部 Bb', computeLocusDistForSex(mom, dad, locus, 'F', 'X'), { 'Bb':1 }));
+    results.push(compareDist('X 连锁: b(男) × BB(女) → 儿子全部 B', computeLocusDistForSex(mom, dad, locus, 'M', 'Y'), { 'B':1 }));
+  }
+  {
+    const locus = { id:'t4', symbol:'B', chromType:'x', dominance:'recessive', alleleNormal:'B', alleleAffected:'b' };
+    const mom = { sex:'F', genotypes:{ t4:'Bb' } };
+    const dad = { sex:'M', genotypes:{ t4:'B' } };
+    results.push(compareDist('X 连锁: B(男) × Bb(女) → 女儿 BB/Bb 各 50%', computeLocusDistForSex(mom, dad, locus, 'F', 'X'), { 'BB':0.5, 'Bb':0.5 }));
+    results.push(compareDist('X 连锁: B(男) × Bb(女) → 儿子 B/b 各 50%', computeLocusDistForSex(mom, dad, locus, 'M', 'Y'), { 'B':0.5, 'b':0.5 }));
+  }
+  {
+    const locus = { id:'t5', symbol:'D', chromType:'y', dominance:'recessive', alleleNormal:'D', alleleAffected:'d' };
+    const mom = { sex:'F', genotypes:{ t5:'' } };
+    const dad = { sex:'M', genotypes:{ t5:'d' } };
+    results.push(compareDist('Y 连锁: d(男) × 正常(女) → 女儿全部不携带', computeLocusDistForSex(mom, dad, locus, 'F', 'X'), { '':1 }));
+    results.push(compareDist('Y 连锁: d(男) × 正常(女) → 儿子全部 d', computeLocusDistForSex(mom, dad, locus, 'M', 'Y'), { 'd':1 }));
+  }
+  {
+    const locus = { id:'t6', symbol:'A', chromType:'autosomal', dominance:'dominant', alleleNormal:'A', alleleAffected:'a' };
+    const mom = { sex:'F', genotypes:{ t6:'Aa' } };
+    const dad = { sex:'M', genotypes:{ t6:'aa' } };
+    results.push(compareDist('Aa × aa（常显）→ Aa 50% / aa 50%', computeLocusDistForSex(mom, dad, locus, 'F', 'X'), { 'Aa':0.5, 'aa':0.5 }));
+  }
+  return results;
+}
+function renderTestResults(){
+  const box = $('#testResults');
+  if (!box) return;
+  const results = runCalculationTests();
+  const passCount = results.filter(r => r.pass).length;
+  const failCount = results.length - passCount;
+  let html = `<div class="result-block">
+    <h3>${L('测试结果','Test results')}：<span class="test-pass">${passCount} ${tr('testPass')}</span> / <span class="test-fail">${failCount} ${tr('testFail')}</span></h3>
+    <table class="result-table">
+      <thead><tr><th>${L('测试用例','Test case')}</th><th>${L('结果','Result')}</th><th>${L('详情','Detail')}</th></tr></thead>
+      <tbody>
+        ${results.map(r => `
+          <tr>
+            <td>${esc(r.name)}</td>
+            <td class="${r.pass ? 'test-pass' : 'test-fail'}">${r.pass ? tr('testPass') : tr('testFail')}</td>
+            <td style="font-size:11px;color:var(--muted)">${esc(r.detail)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  </div>`;
+  box.innerHTML = html;
+}
+
+
+/* ============================================================
+   3b. 家系推断引擎
+============================================================ */
+function getPossibleGenotypes(locus, sex){
+  if (usesAlleleArray(locus)){
+    if (locus.chromType === 'y'){
+      if (sex === 'F') return [''];
+      return ['', ...getLocusAlleles(locus).map(allele => [allele])];
+    }
+    if (locus.chromType === 'x' && sex === 'M'){
+      return getLocusAlleles(locus).map(allele => [allele]);
+    }
+    return generateDiploidGenotypes(locus);
+  }
+  const n = locus.alleleNormal, a = locus.alleleAffected;
+  if (locus.chromType === 'y'){
+    if (sex === 'F') return [''];
+    return ['', a];
+  }
+  if (locus.chromType === 'x' && sex === 'M') return [n, a];
+  const [x, y] = sortAlleles(n, a);
+  return [n+n, x+y, a+a];
+}
+function getCandidateGenotypes(member, locus){
+  const g = member.genotypes[locus.id];
+  if (g) return [g];
+  return getPossibleGenotypes(locus, member.sex);
+}
+function enumerateGametes(geno, sex, locus){
+  const fakeMember = { sex, genotypes: { [locus.id]: geno } };
+  const gametes = buildGametes(fakeMember, locus);
+  if (!gametes) return [];
+  const seen = new Set();
+  const result = [];
+  for (const g of gametes){
+    const key = `${g.chr || ''}|${g.allele === null || g.allele === undefined ? 'null' : g.allele}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ chr: g.chr, allele: g.allele });
+  }
+  return result;
+}
+function computePossibleChildGenos(fatherGeno, motherGeno, fatherSex, motherSex, locus){
+  const female = new Set();
+  const male = new Set();
+  const fatherGametes = enumerateGametes(fatherGeno, fatherSex, locus);
+  const motherGametes = enumerateGametes(motherGeno, motherSex, locus);
+  for (const fg of fatherGametes){
+    for (const mg of motherGametes){
+      if (locus.chromType === 'autosomal'){
+        const fa = fg.allele, ma = mg.allele;
+        if (fa === null || fa === undefined || ma === null || ma === undefined) continue;
+        const child = usesAlleleArray(locus)
+          ? encodeGenotype(locus, [fa, ma])
+          : (fa === ma ? fa + fa : sortAlleles(fa, ma).join(''));
+        const childKey = genotypeStorageKey(locus, child);
+        female.add(childKey); male.add(childKey);
+      } else if (locus.chromType === 'x'){
+        if (fg.chr === 'X' && mg.chr === 'X'){
+          const fa = fg.allele, ma = mg.allele;
+          if (fa && ma){
+            const child = usesAlleleArray(locus)
+              ? encodeGenotype(locus, [fa, ma])
+              : (fa === ma ? fa + fa : sortAlleles(fa, ma).join(''));
+            female.add(genotypeStorageKey(locus, child));
+          }
+        }
+        if (fg.chr === 'Y' && mg.chr === 'X'){
+          const ma = mg.allele;
+          if (ma) male.add(genotypeStorageKey(locus, usesAlleleArray(locus) ? [ma] : ma));
+        }
+      } else if (locus.chromType === 'y'){
+        if (fg.chr === 'Y' && mg.chr === 'X'){
+          const fa = fg.allele;
+          if (fa !== null && fa !== undefined) male.add(genotypeStorageKey(locus, usesAlleleArray(locus) ? [fa] : fa));
+        }
+        if (fg.chr === 'X' && mg.chr === 'X'){
+          female.add('');
+        }
+      }
+    }
+  }
+  return { female, male };
+}
+function canParentsProduceChild(fatherGeno, motherGeno, fatherSex, motherSex, locus, childGeno, childSex){
+  const result = computePossibleChildGenos(fatherGeno, motherGeno, fatherSex, motherSex, locus);
+  const childKey = genotypeStorageKey(locus, childGeno);
+  if (childSex === 'F') return result.female.has(childKey);
+  if (childSex === 'M') return result.male.has(childKey);
+  if (childSex === 'U') return result.female.has(childKey) || result.male.has(childKey);
+  return false;
+}
+function checkConstraints(assignment, locus){
+  for (const m of state.members){
+    if (m.parents.length < 2) continue;
+    const fatherId = m.parents[0], motherId = m.parents[1];
+    if (!fatherId || !motherId) continue;
+    const father = findMember(fatherId);
+    const mother = findMember(motherId);
+    if (!father || !mother) continue;
+    const fatherGeno = assignment[fatherId] !== undefined ? assignment[fatherId] : father.genotypes[locus.id];
+    const motherGeno = assignment[motherId] !== undefined ? assignment[motherId] : mother.genotypes[locus.id];
+    const childGeno = assignment[m.id] !== undefined ? assignment[m.id] : m.genotypes[locus.id];
+    if (fatherGeno === undefined || motherGeno === undefined || childGeno === undefined) continue;
+    if (!canParentsProduceChild(fatherGeno, motherGeno, father.sex, mother.sex, locus, childGeno, m.sex)){
+      return false;
+    }
+  }
+  return true;
+}
+function clearInference(locusId){
+  for (const m of state.members){
+    if (!m.genotypeMeta) continue;
+    const meta = m.genotypeMeta[locusId];
+    if (meta && meta.source === 'inference'){
+      delete m.genotypes[locusId];
+      delete m.genotypeMeta[locusId];
+    }
+  }
+}
+function inferLocus(locusId){
+  const locus = findLocus(locusId);
+  if (!locus) return null;
+  if (!state.members.length) return { error: 'no-members', message: tr('inferNoMembers') };
+  if (locus.chromType === 'x' || locus.chromType === 'y'){
+    const unknownSex = state.members.filter(m => m.sex === 'U');
+    if (unknownSex.length > 0) return { error: 'unknown-sex', message: tr('inferUnknownSex') };
+  }
+  clearInference(locusId);
+  const unknownMembers = [];
+  for (const m of state.members) if (!m.genotypes[locusId]) unknownMembers.push(m);
+  if (unknownMembers.length === 0){
+    const allKnown = {};
+    for (const m of state.members) allKnown[m.id] = m.genotypes[locusId] || '';
+    const consistent = checkConstraints(allKnown, locus);
+    return { locusId, solutions: consistent ? [allKnown] : [], memberCandidates: new Map(), conflict: !consistent, truncated: false, error: null, noUnknown: true };
+  }
+  const candidates = new Map();
+  for (const m of unknownMembers){
+    const cands = getCandidateGenotypes(m, locus);
+    if (cands.length === 0) return { error: 'no-candidates', message: tr('inferNoCandidates').replace('{name}', m.name) };
+    candidates.set(m.id, cands);
+  }
+  const solutions = [];
+  const MAX_SOLUTIONS = 5000;
+  let truncated = false;
+  function backtrack(index, assignment){
+    if (solutions.length >= MAX_SOLUTIONS){ truncated = true; return; }
+    if (index === unknownMembers.length){
+      if (checkConstraints(assignment, locus)) solutions.push({ ...assignment });
+      return;
+    }
+    const m = unknownMembers[index];
+    const cands = candidates.get(m.id);
+    for (const g of cands){
+      assignment[m.id] = g;
+      backtrack(index + 1, assignment);
+      delete assignment[m.id];
+      if (solutions.length >= MAX_SOLUTIONS){ truncated = true; return; }
+    }
+  }
+  backtrack(0, {});
+  const memberCandidates = new Map();
+  for (const m of unknownMembers){
+    const possible = new Set();
+    for (const sol of solutions){
+      if (sol[m.id] !== undefined) possible.add(sol[m.id]);
+    }
+    memberCandidates.set(m.id, [...possible]);
+  }
+  return { locusId, solutions, memberCandidates, conflict: solutions.length === 0, truncated, error: null };
+}
+function applyInference(locus, result){
+  if (!result || result.error || result.conflict) return;
+  for (const [memberId, cands] of result.memberCandidates){
+    const m = findMember(memberId);
+    if (!m) continue;
+    if (cands.length === 1){
+      if (!m.genotypes[locus.id]){
+        m.genotypes[locus.id] = cands[0];
+        if (!m.genotypeMeta) m.genotypeMeta = {};
+        m.genotypeMeta[locus.id] = { status: 'inferred', source: 'inference', candidates: [cands[0]] };
+      }
+    } else if (cands.length > 1){
+      if (!m.genotypes[locus.id]){
+        if (!m.genotypeMeta) m.genotypeMeta = {};
+        m.genotypeMeta[locus.id] = { status: 'candidate', source: 'inference', candidates: cands };
+      }
+    }
+  }
+}
+
+
+/* ============================================================
+   3c. 校验与序列化
+============================================================ */
+function isValidGenotype(locus, sex, v){
+  if (usesAlleleArray(locus)){
+    const alleles = decodeGenotype(locus, v);
+    if (!alleles || alleles.some(allele => !getLocusAlleles(locus).includes(allele))) return false;
+    if (locus.chromType === 'y') return sex === 'F' ? alleles.length === 0 : alleles.length <= 1;
+    if (locus.chromType === 'x' && sex === 'M') return alleles.length === 1;
+    return alleles.length === 2;
+  }
+  const n = locus.alleleNormal, a = locus.alleleAffected;
+  if (locus.chromType === 'y'){
+    if (sex === 'F') return v === '';
+    return v === '' || v === n || v === a;
+  }
+  if (locus.chromType === 'x' && sex === 'M') return v.length === 1 && (v === n || v === a);
+  const [x, y] = sortAlleles(n, a);
+  return v.length === 2 && (v === n + n || v === a + a || v === x + y);
+}
+function validateExperiment(){
+  const errors = [], warnings = [];
+  for (const m of state.members){
+    for (const locusId of Object.keys(m.genotypes)){
+      const locus = findLocus(locusId);
+      if (!locus){
+        warnings.push({ code:'orphan-genotype', msg:`成员 ${m.name} 存在已删除位点的基因型`, member:m.id, locus:locusId });
+        continue;
+      }
+      const v = m.genotypes[locusId];
+      if (v && !isValidGenotype(locus, m.sex, v)){
+        errors.push({ code:'invalid-genotype', msg:`成员 ${m.name} 位点 ${locus.symbol} 基因型 ${formatGenotype(locus, v)} 非法`, member:m.id, locus:locusId });
+      }
+    }
+  }
+  for (const m of state.members){
+    m.parents.forEach((pid, slot) => {
+      if (!pid) return;
+      const p = findMember(pid);
+      if (!p){ warnings.push({ code:'orphan-parent', msg:`${m.name} 父母已不存在`, member:m.id }); return; }
+      if (pid === m.id) errors.push({ code:'self-parent', msg:`${m.name} 是自身的父母`, member:m.id });
+      if (slot === 0 && p.sex === 'F') errors.push({ code:'father-is-female', msg:`${m.name} 的父亲槽位是女性 ${p.name}`, member:m.id });
+      if (slot === 1 && p.sex === 'M') errors.push({ code:'mother-is-male', msg:`${m.name} 的母亲槽位是男性 ${p.name}`, member:m.id });
+    });
+  }
+  for (const m of state.members){
+    if (!m.spouse) continue;
+    const s = findMember(m.spouse);
+    if (!s) warnings.push({ code:'orphan-spouse', msg:`${m.name} 的配偶已删除`, member:m.id });
+    else if (s.spouse !== m.id) errors.push({ code:'asymmetric-spouse', msg:`${m.name} 与 ${s.name} 配偶关系不对称`, member:m.id });
+  }
+  for (const m of state.members){
+    for (const cid of m.children){
+      const c = findMember(cid);
+      if (c && !c.parents.includes(m.id)){
+        errors.push({ code:'children-parents-mismatch', msg:`${m.name} 的 children 含 ${c.name}，但对方 parents 不含自己`, member:m.id, child:cid });
+      }
+    }
+  }
+  for (const l of state.loci){
+    if (usesAlleleArray(l)){
+      const alleles = getLocusAlleles(l);
+      if (alleles.length < 2) errors.push({ code:'incomplete-locus', msg:`位点 ${l.name} 至少需要两个等位基因`, locus:l.id });
+      if (alleles.length !== l.alleles.length) errors.push({ code:'duplicate-alleles', msg:`位点 ${l.name} 存在重复等位基因`, locus:l.id });
+      const rules = l.phenotypeRules || {};
+      const legalGenotypes = l.chromType === 'autosomal'
+        ? generateDiploidGenotypes(l)
+        : [...getPossibleGenotypes(l, 'M'), ...getPossibleGenotypes(l, 'F')].filter(genotype => genotype !== '');
+      for (const genotype of legalGenotypes){
+        const allelesForGenotype = decodeGenotype(l, genotype);
+        if (!allelesForGenotype || !allelesForGenotype.length) continue;
+        if (!Object.prototype.hasOwnProperty.call(rules, genotypeRuleKey(l, allelesForGenotype))){
+          errors.push({ code:'missing-phenotype-rule', msg:`位点 ${l.name} 缺少基因型 ${formatGenotype(l, genotype)} 的表型规则`, locus:l.id });
+        }
+      }
+    } else {
+      if (!l.alleleNormal || !l.alleleAffected) errors.push({ code:'incomplete-locus', msg:`位点 ${l.name} 等位基因不完整`, locus:l.id });
+      if (l.alleleNormal === l.alleleAffected) errors.push({ code:'duplicate-alleles', msg:`位点 ${l.name} 正常/致病等位基因相同`, locus:l.id });
+    }
+  }
+  const visited = new Set(), visiting = new Set();
+  function dfs(id){
+    if (visiting.has(id)){ errors.push({ code:'cycle', msg:'存在家族世代循环', member:id }); return; }
+    if (visited.has(id)) return;
+    visiting.add(id);
+    const m = findMember(id);
+    if (m) for (const pid of m.parents) if (pid) dfs(pid);
+    visiting.delete(id);
+    visited.add(id);
+  }
+  for (const m of state.members) dfs(m.id);
+  return { errors, warnings };
+}
+function serializeExperiment(){
+  return {
+    schemaVersion: state.schemaVersion,
+    experimentId: state.experimentId,
+    createdAt: state.createdAt,
+    loci: state.loci.map(l => ({ ...l })),
+    members: state.members.map(m => ({
+      id:m.id, name:m.name, sex:m.sex,
+      parents:[...m.parents], spouse:m.spouse,
+      children:[...m.children],
+      genotypes:{ ...m.genotypes },
+      genotypeMeta:{ ...(m.genotypeMeta || {}) },
+      manualPos: m.manualPos ? { ...m.manualPos } : null
+    }))
+  };
+}
+
 
 /* ============================================================
    4. UI 渲染
 ============================================================ */
 function renderLoci(){
   const counter = $('#locusCounter');
-  if (counter){
-    counter.innerHTML = tr('locusCounter').replace('{n}', state.loci.length).replace('{max}', MAX_LOCI);
-  }
+  if (counter) counter.innerHTML = tr('locusCounter').replace('{n}', state.loci.length).replace('{max}', MAX_LOCI);
   const addBtn = $('#addLocus');
   if (addBtn) addBtn.disabled = state.loci.length >= MAX_LOCI;
-
   const list = $('#locusList');
-  if (!state.loci.length){
-    list.innerHTML = `<div class="empty">${tr('noLoci')}</div>`;
-    return;
-  }
+  if (!state.loci.length){ list.innerHTML = `<div class="empty">${tr('noLoci')}</div>`; return; }
   list.innerHTML = state.loci.map(l => {
     const color = getLocusColor(l);
     return `
@@ -674,16 +1534,38 @@ function renderLoci(){
         <div class="field"><label>${tr('locusAffected')}</label>
           <input type="text" data-field="alleleAffected" value="${esc(l.alleleAffected)}" maxlength="1">
         </div>
+        <div class="field" style="grid-column:1/-1"><label>${tr('locusAlleles')}</label>
+          <input type="text" data-field="allelesText" value="${esc((l.alleles || []).join(', '))}" placeholder="IA, IB, i">
+          <small class="muted">${tr('locusAllelesHelp')}</small>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label>${tr('locusPhenotypeRules')}</label>
+          <textarea data-field="phenotypeRulesText" rows="3" placeholder="IA/IA=A; IA/IB=AB; IA/i=A; IB/IB=B; IB/i=B; i/i=O">${esc(formatPhenotypeRules(l))}</textarea>
+        </div>
       </div>
     </div>
     `;
   }).join('');
 }
 
+
 function getGenotypeOptions(locus, sex){
+  if (usesAlleleArray(locus)){
+    const unsetOpt = { value:'', label:tr('genoUnset') };
+    if (locus.chromType === 'y' && sex === 'F'){
+      return [{ value:'', label:L('不携带','Not carried') }];
+    }
+    let genotypes;
+    if (locus.chromType === 'y') genotypes = getLocusAlleles(locus).map(allele => [allele]);
+    else if (locus.chromType === 'x' && sex === 'M') genotypes = getLocusAlleles(locus).map(allele => [allele]);
+    else genotypes = generateDiploidGenotypes(locus);
+    return [unsetOpt, ...genotypes.map(genotype => {
+      const phenotype = getPhenotype({ sex, genotypes:{ [locus.id]:genotype } }, locus).value;
+      const phenotypeLabel = phenotype !== 'unknown' ? ` (${phenotype})` : '';
+      return { value:genotypeStorageKey(locus, genotype), label:formatGenotype(locus, genotype) + phenotypeLabel };
+    })];
+  }
   const normal = locus.alleleNormal, affected = locus.alleleAffected;
   const unsetOpt = { value: '', label: tr('genoUnset') };
-
   if (locus.chromType === 'y'){
     if (sex === 'F') return [{ value: '', label: L('不携带','Not carried') }];
     return [
@@ -719,13 +1601,10 @@ function getGenotypeOptions(locus, sex){
   }
 }
 
+
 function renderMembers(){
   const list = $('#memberList');
-  if (!state.members.length){
-    list.innerHTML = `<div class="empty">${tr('noMembers')}</div>`;
-    return;
-  }
-
+  if (!state.members.length){ list.innerHTML = `<div class="empty">${tr('noMembers')}</div>`; renderValidation(); return; }
   list.innerHTML = state.members.map(m => {
     const spouseCandidates = state.members.filter(x => {
       if (x.id === m.id) return false;
@@ -734,7 +1613,6 @@ function renderMembers(){
       if (x.spouse && x.spouse !== m.id) return false;
       return true;
     });
-
     let spouseOptionsHtml = spouseCandidates.map(x =>
       `<option value="${x.id}" ${m.spouse === x.id ? 'selected' : ''}>${esc(x.name)}</option>`
     ).join('');
@@ -742,26 +1620,29 @@ function renderMembers(){
       const cur = findMember(m.spouse);
       if (cur) spouseOptionsHtml = `<option value="${cur.id}" selected>${esc(cur.name)} (${tr('sexMismatch')})</option>` + spouseOptionsHtml;
     }
-
     const genotypeChips = state.loci.map(locus => {
-      const current = m.genotypes[locus.id] || '';
-      const options = getGenotypeOptions(locus, m.sex);
+      const stateInfo = getGenotypeState(m, locus.id);
+      const current = genotypeStorageKey(locus, stateInfo.value);
+      let options = getGenotypeOptions(locus, m.sex);
       const color = getLocusColor(locus);
-      const isUnset = (current === '' && locus.chromType !== 'y');
+      const isUnset = (current === '' && locus.chromType !== 'y' && stateInfo.status === 'unknown');
       const unsetClass = isUnset ? ' unset' : '';
-      return `<span class="geno-chip${unsetClass}" title="${esc(locus.name)}"><b style="color:${color.affected}">${esc(locus.symbol)}</b>
+      const statusBadge = stateInfo.status !== 'known' ? ` [${stateInfo.status}]` : '';
+      const sourceBadge = stateInfo.source && stateInfo.source !== 'user' ? ` ← ${stateInfo.source}` : '';
+      if (stateInfo.status === 'candidate' && stateInfo.candidates && stateInfo.candidates.length){
+        const candDisp = '? ' + L('推断','infer') + ': ' + stateInfo.candidates.map(c => formatGenotype(locus, c)).join(' / ');
+        options = [{ value: '', label: candDisp }, ...options.filter(o => o.value !== '')];
+      }
+      return `<span class="geno-chip${unsetClass}" data-status="${stateInfo.status}" title="${esc(locus.name)}${statusBadge}${sourceBadge}"><b style="color:${color.affected}">${esc(locus.symbol)}</b>
         <select data-geno-locus="${locus.id}">
-          ${options.map(o => `<option value="${o.value}" ${o.value === current ? 'selected' : ''}>${o.label}</option>`).join('')}
+          ${options.map(o => `<option value="${esc(o.value)}" ${o.value === current ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
         </select>
       </span>`;
     }).join('');
-
     const fatherCandidates = state.members.filter(x => x.id !== m.id && (x.sex === 'M' || x.sex === 'U'));
     const motherCandidates = state.members.filter(x => x.id !== m.id && (x.sex === 'F' || x.sex === 'U'));
-
     const fatherCurrent = m.parents[0] || '';
     const motherCurrent = m.parents[1] || '';
-
     let fatherOptionsHtml = fatherCandidates.map(x =>
       `<option value="${x.id}" ${fatherCurrent === x.id ? 'selected' : ''}>${esc(x.name)}</option>`
     ).join('');
@@ -769,7 +1650,6 @@ function renderMembers(){
       const cur = findMember(fatherCurrent);
       if (cur) fatherOptionsHtml = `<option value="${cur.id}" selected>${esc(cur.name)} (${tr('sexMismatch')})</option>` + fatherOptionsHtml;
     }
-
     let motherOptionsHtml = motherCandidates.map(x =>
       `<option value="${x.id}" ${motherCurrent === x.id ? 'selected' : ''}>${esc(x.name)}</option>`
     ).join('');
@@ -777,7 +1657,6 @@ function renderMembers(){
       const cur = findMember(motherCurrent);
       if (cur) motherOptionsHtml = `<option value="${cur.id}" selected>${esc(cur.name)} (${tr('sexMismatch')})</option>` + motherOptionsHtml;
     }
-
     return `<div class="member-row" data-member="${m.id}">
       <div class="member-field">
         <span class="field-tag">${tr('fieldName')}</span>
@@ -814,113 +1693,182 @@ function renderMembers(){
       <button class="btn sm danger delete-btn-row" data-del-member="${m.id}">${tr('memberDelete')}</button>
     </div>`;
   }).join('');
+  renderValidation();
 }
+
 
 function renderCalcSelectors(){
   const momSel = $('#calcMom'), dadSel = $('#calcDad');
   const momValue = momSel.value, dadValue = dadSel.value;
   const females = state.members.filter(m => m.sex !== 'M');
   const males = state.members.filter(m => m.sex !== 'F');
-  momSel.innerHTML = `<option value="">${tr('chooseMom')}</option>` + females.map(m =>
-    `<option value="${m.id}">${esc(m.name)}</option>`
-  ).join('');
-  dadSel.innerHTML = `<option value="">${tr('chooseDad')}</option>` + males.map(m =>
-    `<option value="${m.id}">${esc(m.name)}</option>`
-  ).join('');
+  momSel.innerHTML = `<option value="">${tr('chooseMom')}</option>` + females.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  dadSel.innerHTML = `<option value="">${tr('chooseDad')}</option>` + males.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
   if (momValue && females.some(m => m.id === momValue)) momSel.value = momValue;
   if (dadValue && males.some(m => m.id === dadValue)) dadSel.value = dadValue;
 }
 
+
 function renderCalcResults(){
   const box = $('#calcResults');
-  if (!state.lastCalc){
-    box.innerHTML = `<div class="empty">${tr('calcEmpty')}</div>`;
-    return;
-  }
-
+  if (!state.lastCalc){ box.innerHTML = `<div class="empty">${tr('calcEmpty')}</div>`; return; }
   const { mom, dad, result } = state.lastCalc;
-  if (!result || !result.size){
-    box.innerHTML = `<div class="empty">${tr('noData')}</div>`;
-    return;
-  }
-
+  if (!result || !result.size){ box.innerHTML = `<div class="empty">${tr('noData')}</div>`; return; }
   const sexDist = new Map();
   const locusDist = new Map();
   const combinedPhenoDist = new Map();
-
   for (const locus of state.loci) locusDist.set(locus.id, new Map());
-
   for (const [key, p] of result){
     const parts = key.split('|');
     const sex = parts[0];
     sexDist.set(sex, (sexDist.get(sex) || 0) + p);
-
     state.loci.forEach((locus, idx) => {
-      const geno = parts[idx + 1];
-      if (geno === undefined) return;
+      const genoKey = parts[idx + 1];
+      if (genoKey === undefined) return;
       const dist = locusDist.get(locus.id);
-      dist.set(geno, (dist.get(geno) || 0) + p);
+      dist.set(genoKey, (dist.get(genoKey) || 0) + p);
     });
-
     const phenoKey = state.loci.map((locus, idx) => {
-      const geno = parts[idx + 1];
+      const geno = genotypeFromStorageKey(locus, parts[idx + 1]);
       const fakeMember = { sex, genotypes: { [locus.id]: geno } };
-      const pheno = getPhenotype(fakeMember, locus);
-      return `${locus.symbol}:${pheno}`;
-    }).join('|');
-    combinedPhenoDist.set(phenoKey, (combinedPhenoDist.get(phenoKey) || 0) + p);
+      const pheno = getPhenotype(fakeMember, locus).value;
+      return [locus.symbol, pheno];
+    });
+    const phenoKeyJson = JSON.stringify(phenoKey);
+    combinedPhenoDist.set(phenoKeyJson, (combinedPhenoDist.get(phenoKeyJson) || 0) + p);
   }
-
   let html = '';
-  html += `<div class="result-block">
-    <h3>${tr('sexProb')}</h3>
-    <table class="result-table">
-      <thead><tr><th>${L('性别','Sex')}</th><th>${L('概率','Probability')}</th></tr></thead>
-      <tbody>
-        ${['F', 'M'].map(s => {
-          const p = sexDist.get(s) || 0;
-          return `<tr><td>${s === 'F' ? tr('sexF') : tr('sexM')}</td><td>${(p * 100).toFixed(2)}%</td></tr>`;
-        }).join('')}
-      </tbody>
-    </table>
-  </div>`;
-
-  html += `<div class="result-block">
-    <h3>${tr('genotypeDist')}</h3>
-    <table class="result-table">
-      <thead><tr><th>${L('位点','Locus')}</th><th>${L('基因型','Genotype')}</th><th>${L('概率','Probability')}</th></tr></thead>
-      <tbody>
-        ${state.loci.map(locus => {
-          const dist = locusDist.get(locus.id);
-          return [...dist].sort((a, b) => b[1] - a[1]).map(([geno, p]) =>
-            `<tr><td>${esc(locus.name)}</td><td>${esc(geno || '—')}</td><td>${(p * 100).toFixed(2)}%</td></tr>`
-          ).join('');
-        }).join('')}
-      </tbody>
-    </table>
-  </div>`;
-
-  html += `<div class="result-block">
-    <h3>${tr('combinedPheno')}</h3>
-    <table class="result-table">
-      <thead><tr><th>${L('表现型组合','Phenotype combination')}</th><th>${L('概率','Probability')}</th></tr></thead>
-      <tbody>
-        ${[...combinedPhenoDist].sort((a, b) => b[1] - a[1]).map(([key, p]) => {
-          const displayKey = key.split('|').map(part => {
-            const colon = part.indexOf(':');
-            const sym = part.slice(0, colon);
-            const pheno = part.slice(colon + 1);
-            return `${sym}:${phenoText(pheno)}`;
-          }).join(' · ');
-          return `<tr><td>${esc(displayKey)}</td><td>${(p * 100).toFixed(2)}%</td></tr>`;
-        }).join('')}
-      </tbody>
-    </table>
-  </div>`;
-
+  html += `<div class="result-block"><h3>${tr('sexProb')}</h3>
+    <table class="result-table"><thead><tr><th>${L('性别','Sex')}</th><th>${L('概率','Probability')}</th></tr></thead><tbody>
+    ${['F', 'M'].map(s => {
+      const p = sexDist.get(s) || 0;
+      return `<tr><td>${s === 'F' ? tr('sexF') : tr('sexM')}</td><td>${(p * 100).toFixed(2)}%</td></tr>`;
+    }).join('')}
+    </tbody></table></div>`;
+  html += `<div class="result-block"><h3>${tr('genotypeDist')}</h3>
+    <table class="result-table"><thead><tr><th>${L('位点','Locus')}</th><th>${L('基因型','Genotype')}</th><th>${L('概率','Probability')}</th></tr></thead><tbody>
+    ${state.loci.map(locus => {
+      const dist = locusDist.get(locus.id);
+      return [...dist].sort((a, b) => b[1] - a[1]).map(([geno, p]) =>
+        `<tr><td>${esc(locus.name)}</td><td>${esc(formatGenotype(locus, genotypeFromStorageKey(locus, geno)))}</td><td>${(p * 100).toFixed(2)}%</td></tr>`
+      ).join('');
+    }).join('')}
+    </tbody></table></div>`;
+  html += `<div class="result-block"><h3>${tr('combinedPheno')}</h3>
+    <table class="result-table"><thead><tr><th>${L('表现型组合','Phenotype combination')}</th><th>${L('概率','Probability')}</th></tr></thead><tbody>
+    ${[...combinedPhenoDist].sort((a, b) => b[1] - a[1]).map(([key, p]) => {
+      const displayKey = JSON.parse(key).map(([sym, pheno], idx) =>
+        `${sym}:${usesAlleleArray(state.loci[idx]) ? pheno : phenoText(pheno)}`
+      ).join(' · ');
+      return `<tr><td>${esc(displayKey)}</td><td>${(p * 100).toFixed(2)}%</td></tr>`;
+    }).join('')}
+    </tbody></table></div>`;
   box.innerHTML = html;
 }
 
+
+function renderInferSelectors(){
+  const sel = $('#inferLocusFilter');
+  if (!sel) return;
+  const currentVal = sel.value;
+  sel.innerHTML = state.loci.map(l => `<option value="${l.id}">${esc(l.name)} (${esc(l.symbol)})</option>`).join('');
+  if (state.loci.length){
+    sel.value = state.loci.some(l => l.id === currentVal) ? currentVal : state.loci[0].id;
+  }
+}
+function renderInferResults(){
+  const summary = $('#inferSummary');
+  const box = $('#inferResults');
+  if (!summary || !box) return;
+  if (!state.loci.length){ summary.innerHTML = `<div class="empty">${tr('inferNoLoci')}</div>`; box.innerHTML = ''; return; }
+  if (!state.members.length){ summary.innerHTML = `<div class="empty">${tr('inferNoMembers')}</div>`; box.innerHTML = ''; return; }
+  const locusId = $('#inferLocusFilter').value;
+  if (!locusId){ summary.innerHTML = `<div class="empty">${tr('inferNotRun')}</div>`; box.innerHTML = ''; return; }
+  const locus = findLocus(locusId);
+  if (!locus){ summary.innerHTML = `<div class="empty">${tr('inferNoLoci')}</div>`; box.innerHTML = ''; return; }
+  if (!state.lastInfer || state.lastInfer.locusId !== locusId){
+    summary.innerHTML = `<div class="empty">${tr('inferNotRun')}</div>`;
+    box.innerHTML = '';
+    return;
+  }
+  const r = state.lastInfer;
+  if (r.error){
+    summary.innerHTML = `<div class="result-block"><h3 style="color:var(--bad)">${esc(locus.name)}</h3><div style="color:var(--bad);font-size:12px">${esc(r.message)}</div></div>`;
+    box.innerHTML = '';
+    return;
+  }
+  if (r.noUnknown){
+    summary.innerHTML = `<div class="result-block"><h3>${esc(locus.name)} (${esc(locus.symbol)})</h3><div style="font-size:12px;color:${r.conflict ? 'var(--bad)' : 'var(--green)'}">${r.conflict ? tr('inferConflict') : tr('inferConsistent')}</div></div>`;
+    box.innerHTML = '';
+    return;
+  }
+  if (r.conflict){
+    summary.innerHTML = `<div class="result-block"><h3 style="color:var(--bad)">${esc(locus.name)} (${esc(locus.symbol)})</h3><div style="color:var(--bad);font-size:12px">${tr('inferConflict')}</div></div>`;
+    box.innerHTML = '';
+    return;
+  }
+  let knownCount = 0, uniqueCount = 0, candidateCount = 0;
+  for (const m of state.members){
+    if (m.genotypes[locusId]) knownCount++;
+    else if (r.memberCandidates.has(m.id)){
+      const cands = r.memberCandidates.get(m.id);
+      if (cands.length === 1) uniqueCount++;
+      else if (cands.length > 1) candidateCount++;
+    }
+  }
+  summary.innerHTML = `<div class="result-block">
+    <h3>${esc(locus.name)} (${esc(locus.symbol)})</h3>
+    <div style="font-size:12px;color:var(--muted)">${tr('inferSolutions')}: <b>${r.solutions.length}</b>${r.truncated ? ' · ' + tr('inferTruncated') : ''}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px">${tr('inferSummary').replace('{n}', state.members.length).replace('{k}', knownCount).replace('{u}', uniqueCount).replace('{c}', candidateCount)}</div>
+  </div>`;
+  let html = `<div class="result-block"><table class="result-table"><thead><tr>
+    <th>${tr('inferMember')}</th><th>${tr('fieldSex')}</th><th>${L('状态','Status')}</th><th>${tr('inferValues')}</th>
+  </tr></thead><tbody>`;
+  for (const m of state.members){
+    const g = m.genotypes[locusId];
+    const meta = (m.genotypeMeta && m.genotypeMeta[locusId]) || {};
+    let badgeClass, badgeLabel, valuesHtml;
+    if (g){
+      const status = meta.status || 'known';
+      badgeClass = status === 'inferred' ? 'inferred' : 'known';
+      badgeLabel = status === 'inferred' ? tr('inferStatusInferred') : tr('inferStatusKnown');
+      valuesHtml = `<code>${esc(formatGenotype(locus, g))}</code>`;
+    } else if (r.memberCandidates.has(m.id)){
+      const cands = r.memberCandidates.get(m.id);
+      if (cands.length === 1){ badgeClass = 'inferred'; badgeLabel = tr('inferStatusInferred'); valuesHtml = `<code>${esc(formatGenotype(locus, cands[0]))}</code>`; }
+      else { badgeClass = 'candidate'; badgeLabel = tr('inferStatusCandidate'); valuesHtml = cands.map(c => `<code>${esc(formatGenotype(locus, c))}</code>`).join(' / '); }
+    } else { badgeClass = 'skipped'; badgeLabel = tr('inferStatusUnknown'); valuesHtml = '—'; }
+    html += `<tr><td>${esc(m.name)}</td><td>${m.sex === 'M' ? tr('sexM') : m.sex === 'F' ? tr('sexF') : tr('sexU')}</td><td><span class="infer-badge ${badgeClass}">${esc(badgeLabel)}</span></td><td>${valuesHtml}</td></tr>`;
+  }
+  html += `</tbody></table></div>`;
+  box.innerHTML = html;
+}
+function runInferenceNow(){
+  if (!state.loci.length){ alert(tr('inferNoLoci')); return; }
+  if (!state.members.length){ alert(tr('inferNoMembers')); return; }
+  const locusId = $('#inferLocusFilter').value;
+  if (!locusId){ alert(tr('inferNoLoci')); return; }
+  const locus = findLocus(locusId);
+  if (!locus) return;
+  const result = inferLocus(locusId);
+  state.lastInfer = result;
+  applyInference(locus, result);
+  renderInferResults();
+  renderMembers();
+  renderPedigree();
+  if (state.selectedMemberId) renderMemberPanel(state.selectedMemberId);
+}
+function invalidateInference(){
+  if (state.lastInfer){
+    state.lastInfer = null;
+    renderInferResults();
+  }
+}
+
+
+/* ============================================================
+   4b. 家系图渲染与交互（阶段五）
+============================================================ */
 let pedigreeFilterInitialized = false;
 function renderPedigreeSelector(){
   const sel = $('#pedigreeLocusFilter');
@@ -928,7 +1876,6 @@ function renderPedigreeSelector(){
   let html = `<option value="">${tr('legendNoFilter')}</option>`;
   html += state.loci.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
   sel.innerHTML = html;
-
   if (!pedigreeFilterInitialized){
     if (state.loci.length) sel.value = state.loci[0].id;
     pedigreeFilterInitialized = true;
@@ -937,30 +1884,53 @@ function renderPedigreeSelector(){
   sel.value = state.loci.some(l => l.id === currentVal) ? currentVal : '';
 }
 
+
+/* 自动布局（只对没有 manualPos 的成员生效） */
 function computeLayout(){
   const members = state.members;
   const byId = new Map(members.map(m => [m.id, m]));
   if (!members.length) return { positions: new Map(), byId };
 
-  const levelCache = new Map();
-  function getLevel(m, visited = new Set()){
-    if (levelCache.has(m.id)) return levelCache.get(m.id);
-    if (visited.has(m.id)) return 0;
-    visited.add(m.id);
-    if (!m.parents.length){
-      levelCache.set(m.id, 0);
-      return 0;
-    }
-    let max = 0;
-    for (const pid of m.parents){
-      const p = byId.get(pid);
-      if (p) max = Math.max(max, getLevel(p, visited));
-    }
-    levelCache.set(m.id, max + 1);
-    return max + 1;
-  }
-  for (const m of members) getLevel(m);
 
+  const spouseGroups = new Map(members.map(m => [m.id, m.id]));
+  function findSpouseGroup(id){
+    const parent = spouseGroups.get(id);
+    if (parent !== id) spouseGroups.set(id, findSpouseGroup(parent));
+    return spouseGroups.get(id);
+  }
+  function joinSpouseGroups(aId, bId){
+    if (!spouseGroups.has(aId) || !spouseGroups.has(bId)) return;
+    const aGroup = findSpouseGroup(aId), bGroup = findSpouseGroup(bId);
+    if (aGroup !== bGroup) spouseGroups.set(bGroup, aGroup);
+  }
+  for (const m of members) if (m.spouse) joinSpouseGroups(m.id, m.spouse);
+
+  const groupParents = new Map();
+  for (const m of members){
+    const groupId = findSpouseGroup(m.id);
+    if (!groupParents.has(groupId)) groupParents.set(groupId, new Set());
+    for (const pid of m.parents){
+      if (!byId.has(pid)) continue;
+      const parentGroup = findSpouseGroup(pid);
+      if (parentGroup !== groupId) groupParents.get(groupId).add(parentGroup);
+    }
+  }
+
+  const groupLevelCache = new Map();
+  function getGroupLevel(groupId, visiting = new Set()){
+    if (groupLevelCache.has(groupId)) return groupLevelCache.get(groupId);
+    if (visiting.has(groupId)) return 0;
+    visiting.add(groupId);
+    let level = 0;
+    for (const parentGroup of groupParents.get(groupId) || []){
+      level = Math.max(level, getGroupLevel(parentGroup, visiting) + 1);
+    }
+    visiting.delete(groupId);
+    groupLevelCache.set(groupId, level);
+    return level;
+  }
+  const levelCache = new Map();
+  for (const m of members) levelCache.set(m.id, getGroupLevel(findSpouseGroup(m.id)));
   const byLevel = new Map();
   for (const m of members){
     const l = levelCache.get(m.id);
@@ -968,23 +1938,22 @@ function computeLayout(){
     byLevel.get(l).push(m);
   }
 
-  const positions = new Map();
-  const SPOUSE_GAP = 70;
-  const CHILD_GAP = 90;
-  const LEVEL_GAP = 130;
+
+  const rawPositions = new Map();
+  const SPOUSE_GAP = 70, CHILD_GAP = 90, LEVEL_GAP = 130;
+
 
   for (const level of [...byLevel.keys()].sort((a, b) => a - b)){
     const list = byLevel.get(level);
     const scored = list.map(m => {
       let parentX = -Infinity;
       if (m.parents.length){
-        const pps = m.parents.map(pid => positions.get(pid)).filter(Boolean);
+        const pps = m.parents.map(pid => rawPositions.get(pid)).filter(Boolean);
         if (pps.length) parentX = pps.reduce((s, p) => s + p.x, 0) / pps.length;
       }
       return { m, parentX };
     });
     scored.sort((a, b) => a.parentX - b.parentX);
-
     let cursor = 0;
     const placed = new Set();
     for (const { m } of scored){
@@ -995,154 +1964,259 @@ function computeLayout(){
         if (s && levelCache.get(s.id) === level && !placed.has(s.id)) spouse = s;
       }
       if (spouse){
-        positions.set(m.id, { x: cursor, y: level * LEVEL_GAP, level });
-        positions.set(spouse.id, { x: cursor + SPOUSE_GAP, y: level * LEVEL_GAP, level });
-        placed.add(m.id);
-        placed.add(spouse.id);
+        rawPositions.set(m.id, { x: cursor, y: level * LEVEL_GAP, level });
+        rawPositions.set(spouse.id, { x: cursor + SPOUSE_GAP, y: level * LEVEL_GAP, level });
+        placed.add(m.id); placed.add(spouse.id);
         cursor += SPOUSE_GAP + CHILD_GAP;
       } else {
-        positions.set(m.id, { x: cursor, y: level * LEVEL_GAP, level });
+        rawPositions.set(m.id, { x: cursor, y: level * LEVEL_GAP, level });
         placed.add(m.id);
         cursor += CHILD_GAP;
       }
     }
   }
+
+
+  /* 归一化自动位置 */
+  let minX = Infinity, minY = Infinity;
+  for (const [, p] of rawPositions){
+    if (p.x < minX) minX = p.x;
+    if (p.y < minY) minY = p.y;
+  }
+  const PADDING = 60, NODE_HALF = 18;
+  const offsetX = -minX + PADDING + NODE_HALF;
+  const offsetY = -minY + PADDING + NODE_HALF;
+
+
+  /* 合并：手动位置覆盖自动位置 */
+  const positions = new Map();
+  for (const [id, p] of rawPositions){
+    const m = byId.get(id);
+    if (m && m.manualPos){
+      positions.set(id, { x: m.manualPos.x, y: m.manualPos.y, level: p.level });
+    } else {
+      positions.set(id, { x: p.x + offsetX, y: p.y + offsetY, level: p.level });
+    }
+  }
   return { positions, byId };
 }
+
+
+/* 编号：按世代与位置生成 I-1 / II-3 等 */
+function computeMemberNumbers(positions){
+  const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  const byLevel = new Map();
+  for (const m of state.members){
+    const p = positions.get(m.id);
+    if (!p) continue;
+    const lvl = p.level || 0;
+    if (!byLevel.has(lvl)) byLevel.set(lvl, []);
+    byLevel.get(lvl).push({ m, x: p.x });
+  }
+  const result = new Map();
+  const lvls = [...byLevel.keys()].sort((a, b) => a - b);
+  for (const lvl of lvls){
+    const list = byLevel.get(lvl).sort((a, b) => a.x - b.x);
+    const romanNum = roman[lvl] || String(lvl + 1);
+    list.forEach((item, i) => result.set(item.m.id, `${romanNum}-${i + 1}`));
+  }
+  return result;
+}
+
+
+/* 家系符号：返回 SVG 片段 */
+function drawPedigreeSymbol(m, x, y, phenotype, genoStatus, locusColor){
+  const colors = getColors();
+  const NODE_SIZE = 36, half = 18;
+  let fill = colors.panel2;
+  let stroke = colors.text;
+  let strokeWidth = 1.5;
+  let strokeDash = '';
+  let overlay = null;
+
+
+  if (locusColor){
+    if (phenotype === 'affected') fill = locusColor.affected;
+    else if (phenotype === 'carrier') overlay = locusColor.carrier;
+    else if (phenotype === 'unknown') strokeDash = '3 3';
+  }
+
+
+  if (genoStatus === 'inferred'){
+    stroke = colors.accent; strokeWidth = 2.5; strokeDash = '';
+  } else if (genoStatus === 'candidate'){
+    stroke = colors.warn; strokeWidth = 2.5; strokeDash = '4 2';
+  }
+
+
+  const fillAttrs = `fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"${strokeDash ? ` stroke-dasharray="${strokeDash}"` : ''}`;
+
+
+  let shape = '';
+  if (m.sex === 'M'){
+    shape = `<rect x="${x - half}" y="${y - half}" width="${NODE_SIZE}" height="${NODE_SIZE}" ${fillAttrs}/>`;
+  } else if (m.sex === 'F'){
+    shape = `<circle cx="${x}" cy="${y}" r="${half}" ${fillAttrs}/>`;
+  } else {
+    const pts = `${x},${y - half} ${x + half},${y} ${x},${y + half} ${x - half},${y}`;
+    shape = `<polygon points="${pts}" ${fillAttrs}/>`;
+  }
+
+
+  if (overlay){
+    const overlayFill = `fill="${overlay}" fill-opacity="0.85" pointer-events="none"`;
+    if (m.sex === 'M'){
+      shape += `<rect x="${x}" y="${y - half}" width="${half}" height="${NODE_SIZE}" ${overlayFill}/>`;
+    } else if (m.sex === 'F'){
+      shape += `<path d="M ${x} ${y - half} A ${half} ${half} 0 0 1 ${x} ${y + half} Z" ${overlayFill}/>`;
+    } else {
+      shape += `<polygon points="${x},${y - half} ${x + half},${y} ${x},${y + half}" ${overlayFill}/>`;
+    }
+  }
+  return shape;
+}
+
 
 function renderPedigreeSVG(){
   const members = state.members;
   if (!members.length) return null;
-
   const colors = getColors();
   const { positions, byId } = computeLayout();
-  const NODE_SIZE = 36;
-  const NODE_HALF = NODE_SIZE / 2;
+  const NODE_SIZE = 36, NODE_HALF = 18;
   const filterLocusId = $('#pedigreeLocusFilter').value || null;
   const filterLocus = filterLocusId ? findLocus(filterLocusId) : null;
   const locusColor = filterLocus ? getLocusColor(filterLocus) : null;
 
+
+  /* 缓存位置（拖动使用） */
+  lastRenderedPositions = new Map();
+  for (const [id, p] of positions) lastRenderedPositions.set(id, { x: p.x, y: p.y });
+
+
+  const memberNumbers = computeMemberNumbers(positions);
+
+
+  /* 计算 viewBox */
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (const [, pos] of positions){
-    minX = Math.min(minX, pos.x); maxX = Math.max(maxX, pos.x);
-    minY = Math.min(minY, pos.y); maxY = Math.max(maxY, pos.y);
+  for (const [, p] of positions){
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
   }
-
   const padding = 60;
-  const labelSpace = 50;
-  const width = maxX - minX + 2 * padding + NODE_SIZE + 40;
-  const height = maxY - minY + 2 * padding + NODE_SIZE + labelSpace;
+  const vbX = minX - NODE_HALF - padding;
+  const vbY = minY - NODE_HALF - padding;
+  const vbW = (maxX - minX) + NODE_SIZE + 2 * padding;
+  const vbH = (maxY - minY) + NODE_SIZE + 2 * padding + 50;
 
-  for (const [, pos] of positions){
-    pos.x = pos.x - minX + padding + NODE_HALF;
-    pos.y = pos.y - minY + padding + NODE_HALF;
-  }
 
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto">`;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}" preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto;display:block">`;
   svg += `<style>
     .pd-line{stroke:${colors.line};stroke-width:1.5;fill:none}
-    .pd-shape{stroke:${colors.text};stroke-width:1.5}
     .pd-label{font-size:10px;fill:${colors.text};text-anchor:middle;font-family:system-ui,sans-serif;font-weight:700}
+    .pd-id{font-size:9px;fill:${colors.muted};text-anchor:middle;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
     .pd-geno{font-size:9px;fill:${colors.muted};text-anchor:middle;font-family:system-ui,sans-serif}
   </style>`;
 
-  for (const m of members){
-    if (!m.children.length) continue;
-    const mpos = positions.get(m.id);
-    if (!mpos) continue;
 
-    if (m.spouse){
-      const s = byId.get(m.spouse);
-      if (!s || m.id > s.id) continue;
-      const spos = positions.get(s.id);
-      if (!spos) continue;
-      const sharedChildren = m.children.filter(cid => s.children.includes(cid));
-      if (!sharedChildren.length) continue;
-
-      const left = mpos.x < spos.x ? mpos : spos;
-      const right = mpos.x < spos.x ? spos : mpos;
+  /* 连接线按子女记录的父母关系分组，不依赖父母是否设置为配偶 */
+  const parentChildGroups = new Map();
+  for (const child of members){
+    const parentIds = [...new Set(child.parents.filter(pid => positions.has(pid)))].sort();
+    if (!parentIds.length) continue;
+    const key = JSON.stringify(parentIds);
+    if (!parentChildGroups.has(key)) parentChildGroups.set(key, { parentIds, children: [] });
+    parentChildGroups.get(key).children.push(child.id);
+  }
+  for (const { parentIds, children } of parentChildGroups.values()){
+    const parentPositions = parentIds.map(pid => positions.get(pid));
+    const childPositions = children.map(cid => positions.get(cid)).filter(Boolean);
+    if (!childPositions.length) continue;
+    const childY = Math.min(...childPositions.map(p => p.y));
+    const nodeLineY = childY - 40;
+    const childXs = childPositions.map(p => p.x);
+    if (parentPositions.length > 1){
+      const left = parentPositions.reduce((a, b) => a.x <= b.x ? a : b);
+      const right = parentPositions.reduce((a, b) => a.x > b.x ? a : b);
       svg += `<line class="pd-line" x1="${left.x + NODE_HALF}" y1="${left.y}" x2="${right.x - NODE_HALF}" y2="${right.y}"/>`;
-
-      const midX = (mpos.x + spos.x) / 2;
-      const parentY = Math.max(mpos.y, spos.y);
-      const childPositions = sharedChildren.map(cid => positions.get(cid)).filter(Boolean);
-      if (!childPositions.length) continue;
-
-      const childY = Math.min(...childPositions.map(p => p.y));
-      const nodeLineY = childY - 40;
-
-      svg += `<line class="pd-line" x1="${midX}" y1="${parentY + NODE_HALF}" x2="${midX}" y2="${nodeLineY}"/>`;
-      const childXs = childPositions.map(p => p.x);
-      svg += `<line class="pd-line" x1="${Math.min(...childXs)}" y1="${nodeLineY}" x2="${Math.max(...childXs)}" y2="${nodeLineY}"/>`;
-      for (const cpos of childPositions){
-        svg += `<line class="pd-line" x1="${cpos.x}" y1="${nodeLineY}" x2="${cpos.x}" y2="${cpos.y - NODE_HALF}"/>`;
-      }
-    } else {
-      const childPositions = m.children.map(cid => positions.get(cid)).filter(Boolean);
-      if (!childPositions.length) continue;
-      const childY = Math.min(...childPositions.map(p => p.y));
-      const nodeLineY = childY - 40;
-      svg += `<line class="pd-line" x1="${mpos.x}" y1="${mpos.y + NODE_HALF}" x2="${mpos.x}" y2="${nodeLineY}"/>`;
-      const childXs = childPositions.map(p => p.x);
-      svg += `<line class="pd-line" x1="${Math.min(...childXs)}" y1="${nodeLineY}" x2="${Math.max(...childXs)}" y2="${nodeLineY}"/>`;
-      for (const cpos of childPositions){
-        svg += `<line class="pd-line" x1="${cpos.x}" y1="${nodeLineY}" x2="${cpos.x}" y2="${cpos.y - NODE_HALF}"/>`;
-      }
+    }
+    const parentX = parentPositions.reduce((sum, p) => sum + p.x, 0) / parentPositions.length;
+    const parentY = Math.max(...parentPositions.map(p => p.y));
+    svg += `<line class="pd-line" x1="${parentX}" y1="${parentY + NODE_HALF}" x2="${parentX}" y2="${nodeLineY}"/>`;
+    svg += `<line class="pd-line" x1="${Math.min(...childXs)}" y1="${nodeLineY}" x2="${Math.max(...childXs)}" y2="${nodeLineY}"/>`;
+    for (const cpos of childPositions){
+      svg += `<line class="pd-line" x1="${cpos.x}" y1="${nodeLineY}" x2="${cpos.x}" y2="${cpos.y - NODE_HALF}"/>`;
     }
   }
 
+
+  /* 节点 */
   for (const m of members){
     const pos = positions.get(m.id);
     if (!pos) continue;
     const x = pos.x, y = pos.y;
 
-    let fill = colors.panel2;
-    let fillOpacity = 1;
-    let phenoLabelText = '';
 
-    if (filterLocus && locusColor){
-      const pheno = getPhenotype(m, filterLocus);
-      if (pheno === 'affected'){ fill = locusColor.affected; fillOpacity = 1; }
-      else if (pheno === 'carrier'){ fill = locusColor.carrier; fillOpacity = 0.75; }
-      else if (pheno === 'normal'){ fill = colors.panel2; fillOpacity = 1; }
-      else { fill = colors.muted; fillOpacity = 0.35; }
-      phenoLabelText = phenoText(pheno);
-    }
-
-    const fillAttr = `fill="${fill}" fill-opacity="${fillOpacity}"`;
-    if (m.sex === 'M'){
-      svg += `<rect class="pd-shape" x="${x - NODE_HALF}" y="${y - NODE_HALF}" width="${NODE_SIZE}" height="${NODE_SIZE}" ${fillAttr}/>`;
-    } else if (m.sex === 'F'){
-      svg += `<circle class="pd-shape" cx="${x}" cy="${y}" r="${NODE_HALF}" ${fillAttr}/>`;
-    } else {
-      const pts = `${x},${y - NODE_HALF} ${x + NODE_HALF},${y} ${x},${y + NODE_HALF} ${x - NODE_HALF},${y}`;
-      svg += `<polygon class="pd-shape" points="${pts}" ${fillAttr}/>`;
-    }
-
-    svg += `<text class="pd-label" x="${x}" y="${y + NODE_HALF + 14}">${esc(m.name)}</text>`;
-
-    let subtitle = '';
+    let phenotype = 'normal';
+    let genoStatus = 'unknown';
+    let genotypeText = '';
     if (filterLocus){
-      const g = m.genotypes[filterLocus.id] || '—';
-      subtitle = `${g} · ${phenoLabelText}`;
-    } else if (state.loci.length){
-      subtitle = state.loci.map(l => `${l.symbol}:${m.genotypes[l.id] || '?'}`).join(' ');
+      const phenoInfo = getPhenotype(m, filterLocus);
+      phenotype = phenoInfo.value;
+      const stateInfo = getGenotypeState(m, filterLocus.id);
+      genoStatus = stateInfo.status;
+      if (stateInfo.status === 'candidate' && stateInfo.candidates){
+        genotypeText = '? ' + stateInfo.candidates.map(c => formatGenotype(filterLocus, c)).join('/');
+      } else if (stateInfo.value){
+        genotypeText = formatGenotype(filterLocus, stateInfo.value);
+      } else {
+        genotypeText = '?';
+      }
+    } else {
+      /* 无位点过滤时不做表型着色 */
+      const genericInfo = state.loci.length ? getGenotypeState(m, state.loci[0].id) : null;
+      genoStatus = genericInfo ? genericInfo.status : 'unknown';
     }
-    if (subtitle){
-      svg += `<text class="pd-geno" x="${x}" y="${y + NODE_HALF + 28}">${esc(subtitle)}</text>`;
-    }
-  }
 
+
+    const symbol = drawPedigreeSymbol(m, x, y, phenotype, genoStatus, locusColor);
+    const number = memberNumbers.get(m.id) || '';
+    const isSelected = state.selectedMemberId === m.id;
+
+
+    let highlight = '';
+    if (isSelected){
+      highlight = `<rect x="${x - NODE_HALF - 5}" y="${y - NODE_HALF - 5}" width="${NODE_SIZE + 10}" height="${NODE_SIZE + 10}" fill="none" stroke="${colors.accent}" stroke-width="2" stroke-dasharray="4 2" pointer-events="none"/>`;
+    }
+
+
+    svg += `<g class="pd-node" data-member-id="${m.id}" style="cursor:pointer">`;
+    svg += symbol;
+    svg += highlight;
+    if (number) svg += `<text class="pd-id" x="${x}" y="${y - NODE_HALF - 8}">${esc(number)}</text>`;
+    svg += `<text class="pd-label" x="${x}" y="${y + NODE_HALF + 14}">${esc(m.name)}</text>`;
+    if (filterLocus && genotypeText){
+      svg += `<text class="pd-geno" x="${x}" y="${y + NODE_HALF + 28}">${esc(genotypeText)}</text>`;
+    }
+    if (state.detailMode){
+      const detailText = filterLocus
+        ? `表型: ${usesAlleleArray(filterLocus) ? phenotype : phenoText(phenotype)}`
+        : (state.loci.length ? `A:${m.genotypes[state.loci[0].id] ? formatGenotype(state.loci[0], m.genotypes[state.loci[0].id]) : '?'}` : '');
+      if (detailText){
+        svg += `<text class="pd-geno" x="${x}" y="${y + NODE_HALF + 42}">${esc(detailText)}</text>`;
+      }
+    }
+    svg += `</g>`;
+  }
   svg += '</svg>';
   return svg;
 }
+
 
 function renderPedigreeLegend(){
   const legend = $('#pedigreeLegend');
   if (!legend) return;
   const colors = getColors();
   const filterLocusId = $('#pedigreeLocusFilter').value || '';
-
   let html = '';
   state.loci.forEach(locus => {
     const color = getLocusColor(locus);
@@ -1152,13 +2226,12 @@ function renderPedigreeLegend(){
       <div class="legend-block-title">${esc(locus.name)} (${esc(locus.symbol)})</div>
       <div class="legend-block-items">
         <div class="legend-block-item"><span class="legend-shape" style="background:${color.affected}"></span><span>${tr('phenoAffected')}</span></div>
-        ${showCarrier ? `<div class="legend-block-item"><span class="legend-shape" style="background:${color.carrier};opacity:0.75"></span><span>${tr('phenoCarrier')}</span></div>` : ''}
+        ${showCarrier ? `<div class="legend-block-item"><span class="legend-shape half" style="background:${color.carrier};border-color:${colors.text}"></span><span>${tr('phenoCarrier')}</span></div>` : ''}
         <div class="legend-block-item"><span class="legend-shape" style="background:${colors.panel2}"></span><span>${tr('phenoNormal')}</span></div>
-        <div class="legend-block-item"><span class="legend-shape" style="background:${colors.muted};opacity:0.35"></span><span>${tr('phenoUnknown')}</span></div>
+        <div class="legend-block-item"><span class="legend-shape dashed"></span><span>${tr('phenoUnknown')}</span></div>
       </div>
     </div>`;
   });
-
   html += `<div class="legend-block">
     <div class="legend-block-title">${tr('legSexTitle')}</div>
     <div class="legend-block-items">
@@ -1167,38 +2240,403 @@ function renderPedigreeLegend(){
       <div class="legend-block-item"><span class="legend-shape diamond"></span><span>${tr('legUnknownSex')}</span></div>
     </div>
   </div>`;
-
+  html += `<div class="legend-block">
+    <div class="legend-block-title">${tr('legStateTitle')}</div>
+    <div class="legend-block-items">
+      <div class="legend-block-item"><span class="legend-shape" style="border-color:${colors.accent};border-width:2.5px"></span><span>${tr('legStateInferred')}</span></div>
+      <div class="legend-block-item"><span class="legend-shape" style="border-color:${colors.warn};border-width:2.5px;border-style:dashed"></span><span>${tr('legStateCandidate')}</span></div>
+    </div>
+  </div>`;
   legend.innerHTML = html;
 }
+
 
 function renderPedigree(){
   const box = $('#pedigreeBox');
   const svg = renderPedigreeSVG();
   if (!svg){
     box.innerHTML = `<div class="empty">${tr('pedigreeEmpty')}</div>`;
-  } else {
-    box.innerHTML = svg;
+    return;
   }
-  renderPedigreeLegend();
+  box.innerHTML = svg;
+  applyZoom();
 }
 
+
+function applyZoom(){
+  const svg = $('#pedigreeBox').querySelector('svg');
+  if (!svg) return;
+  const vb = svg.getAttribute('viewBox');
+  if (!vb) return;
+  const [vx, vy, vw, vh] = vb.split(' ').map(Number);
+  svg.setAttribute('width', vw * state.zoom);
+  svg.setAttribute('height', vh * state.zoom);
+  const label = $('#zoomLabel');
+  if (label) label.textContent = Math.round(state.zoom * 100) + '%';
+}
+
+
+/* ============================================================
+   4c. 拖动 + 点击选中 + 详情面板
+============================================================ */
+let dragState = null;
+
+
+function attachPedigreeInteraction(){
+  const box = $('#pedigreeBox');
+  if (!box) return;
+
+
+  box.addEventListener('pointerdown', e => {
+    const node = e.target.closest('.pd-node');
+    if (!node){
+      /* 空白点击 → 取消选中 */
+      if (state.selectedMemberId){
+        closeMemberPanel();
+        state.selectedMemberId = null;
+        renderPedigree();
+      }
+      return;
+    }
+    const memberId = node.dataset.memberId;
+    if (!memberId) return;
+    const svg = box.querySelector('svg');
+    if (!svg) return;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    const svgPt = pt.matrixTransform(ctm.inverse());
+    const pos = lastRenderedPositions.get(memberId);
+    if (!pos) return;
+
+
+    dragState = {
+      memberId,
+      node,
+      svg,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startSvgX: svgPt.x,
+      startSvgY: svgPt.y,
+      origPos: { x: pos.x, y: pos.y },
+      dx: 0, dy: 0,
+      moved: false
+    };
+    try { node.setPointerCapture(e.pointerId); } catch(_) {}
+  });
+
+
+  box.addEventListener('pointermove', e => {
+    if (!dragState) return;
+    const dxClient = e.clientX - dragState.startClientX;
+    const dyClient = e.clientY - dragState.startClientY;
+    if (!dragState.moved && Math.hypot(dxClient, dyClient) < 4) return;
+    dragState.moved = true;
+
+
+    const pt = dragState.svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const ctm = dragState.svg.getScreenCTM();
+    if (!ctm) return;
+    const svgPt = pt.matrixTransform(ctm.inverse());
+
+
+    dragState.dx = svgPt.x - dragState.startSvgX;
+    dragState.dy = svgPt.y - dragState.startSvgY;
+    dragState.node.setAttribute('transform', `translate(${dragState.dx}, ${dragState.dy})`);
+  });
+
+
+  function finishDrag(e){
+    if (!dragState) return;
+    const s = dragState;
+    dragState = null;
+    try { s.node.releasePointerCapture(e.pointerId); } catch(_) {}
+
+
+    if (s.moved){
+      const member = findMember(s.memberId);
+      if (member){
+        member.manualPos = {
+          x: s.origPos.x + s.dx,
+          y: s.origPos.y + s.dy
+        };
+      }
+      renderPedigree();
+    } else {
+      /* 点击 → 选中 + 打开面板 */
+      state.selectedMemberId = s.memberId;
+      renderPedigree();
+      openMemberPanel(s.memberId);
+    }
+  }
+  box.addEventListener('pointerup', finishDrag);
+  box.addEventListener('pointercancel', e => {
+    if (!dragState) return;
+    const s = dragState;
+    dragState = null;
+    try { s.node.releasePointerCapture(e.pointerId); } catch(_) {}
+  });
+}
+
+
+/* -------- 成员详情面板 -------- */
+function openMemberPanel(memberId){
+  const m = findMember(memberId);
+  if (!m) return;
+  renderMemberPanel(memberId);
+  const panel = $('#memberPanel');
+  panel.classList.add('open');
+  panel.setAttribute('aria-hidden', 'false');
+}
+
+
+function closeMemberPanel(){
+  const panel = $('#memberPanel');
+  panel.classList.remove('open');
+  panel.setAttribute('aria-hidden', 'true');
+}
+
+
+function renderMemberPanel(memberId){
+  const m = findMember(memberId);
+  if (!m){ closeMemberPanel(); return; }
+  const numbers = computeMemberNumbers(lastRenderedPositions);
+  $('#mpTitle').textContent = m.name || L('未命名', 'Unnamed');
+  const sexLabel = m.sex === 'M' ? tr('sexM') : m.sex === 'F' ? tr('sexF') : tr('sexU');
+  const num = numbers.get(m.id) || '';
+  $('#mpSubtitle').textContent = num ? `${num} · ${sexLabel}` : sexLabel;
+
+
+  renderPanelBasic(m);
+  renderPanelGeno(m);
+  renderPanelInfer(m);
+}
+
+
+function renderPanelBasic(m){
+  const box = $('#mp-basic');
+  const fatherCandidates = state.members.filter(x => x.id !== m.id && (x.sex === 'M' || x.sex === 'U'));
+  const motherCandidates = state.members.filter(x => x.id !== m.id && (x.sex === 'F' || x.sex === 'U'));
+  const spouseCandidates = state.members.filter(x => {
+    if (x.id === m.id) return false;
+    if (m.sex === 'M' && x.sex === 'M') return false;
+    if (m.sex === 'F' && x.sex === 'F') return false;
+    if (x.spouse && x.spouse !== m.id) return false;
+    return true;
+  });
+
+
+  box.innerHTML = `
+    <div class="field"><label>${tr('fieldName')}</label>
+      <input type="text" id="mp-name" value="${esc(m.name)}">
+    </div>
+    <div class="field"><label>${tr('fieldSex')}</label>
+      <select id="mp-sex">
+        <option value="M" ${m.sex === 'M' ? 'selected' : ''}>${tr('sexM')}</option>
+        <option value="F" ${m.sex === 'F' ? 'selected' : ''}>${tr('sexF')}</option>
+        <option value="U" ${m.sex === 'U' ? 'selected' : ''}>${tr('sexU')}</option>
+      </select>
+    </div>
+    <div class="field"><label>${tr('mpFather')}</label>
+      <select id="mp-father"><option value="">—</option>
+        ${fatherCandidates.map(x => `<option value="${x.id}" ${m.parents[0] === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>${tr('mpMother')}</label>
+      <select id="mp-mother"><option value="">—</option>
+        ${motherCandidates.map(x => `<option value="${x.id}" ${m.parents[1] === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><label>${tr('mpSpouse')}</label>
+      <select id="mp-spouse"><option value="">—</option>
+        ${spouseCandidates.map(x => `<option value="${x.id}" ${m.spouse === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
+      </select>
+    </div>
+  `;
+
+
+  $('#mp-name').addEventListener('input', e => {
+    m.name = e.target.value;
+    $('#mpTitle').textContent = m.name || L('未命名', 'Unnamed');
+    renderMembers();
+    renderPedigree();
+  });
+  $('#mp-sex').addEventListener('change', e => {
+    const oldSex = m.sex;
+    m.sex = e.target.value;
+    if (oldSex !== m.sex){
+      for (const locus of state.loci){
+        const g = m.genotypes[locus.id];
+        if (!g) continue;
+        if (locus.chromType === 'x'){
+          const isMale = m.sex === 'M';
+          const isFemale = m.sex === 'F' || m.sex === 'U';
+          if (isMale && g.length === 2) clearGenotype(m, locus.id);
+          if (isFemale && g.length === 1) clearGenotype(m, locus.id);
+        }
+        if (locus.chromType === 'y' && m.sex === 'F') clearGenotype(m, locus.id);
+      }
+    }
+    if (m.spouse){
+      const sp = findMember(m.spouse);
+      if (sp && ((m.sex === 'M' && sp.sex === 'M') || (m.sex === 'F' && sp.sex === 'F'))) clearSpouse(m.id);
+    }
+    renderMembers();
+    renderPedigree();
+    renderMemberPanel(m.id);
+    invalidateInference();
+  });
+  $('#mp-father').addEventListener('change', e => {
+    setParents(m.id, [e.target.value, m.parents[1] || '']);
+    renderMembers();
+    renderPedigree();
+    renderMemberPanel(m.id);
+    invalidateInference();
+  });
+  $('#mp-mother').addEventListener('change', e => {
+    setParents(m.id, [m.parents[0] || '', e.target.value]);
+    renderMembers();
+    renderPedigree();
+    renderMemberPanel(m.id);
+    invalidateInference();
+  });
+  $('#mp-spouse').addEventListener('change', e => {
+    const sid = e.target.value;
+    if (!sid) clearSpouse(m.id);
+    else setSpouse(m.id, sid);
+    renderMembers();
+    renderPedigree();
+    renderMemberPanel(m.id);
+    invalidateInference();
+  });
+}
+
+
+function renderPanelGeno(m){
+  const box = $('#mp-geno');
+  if (!state.loci.length){ box.innerHTML = `<div class="empty">${tr('mpNoLoci')}</div>`; return; }
+  box.innerHTML = state.loci.map(locus => {
+    const stateInfo = getGenotypeState(m, locus.id);
+    let options = getGenotypeOptions(locus, m.sex);
+    const current = genotypeStorageKey(locus, stateInfo.value);
+    if (stateInfo.status === 'candidate' && stateInfo.candidates && stateInfo.candidates.length){
+      const candDisp = '? ' + L('推断','infer') + ': ' + stateInfo.candidates.map(c => formatGenotype(locus, c)).join(' / ');
+      options = [{ value: '', label: candDisp }, ...options.filter(o => o.value !== '')];
+    }
+    return `
+      <div class="field">
+        <label>${esc(locus.name)} (${esc(locus.symbol)})</label>
+        <select data-mp-geno="${locus.id}">
+          ${options.map(o => `<option value="${esc(o.value)}" ${o.value === current ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+        </select>
+        <small class="muted" style="font-size:10px">${tr('mpGenoStatus')}: ${stateInfo.status}${stateInfo.source ? ' · ' + stateInfo.source : ''}</small>
+      </div>
+    `;
+  }).join('');
+  box.querySelectorAll('[data-mp-geno]').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const locusId = sel.dataset.mpGeno;
+      const selectedLocus = findLocus(locusId);
+      const selectedGenotype = selectedLocus ? genotypeFromStorageKey(selectedLocus, e.target.value) : null;
+      if (selectedGenotype === null){ alert(tr('invalidGenotypeSelection')); return; }
+      setGenotypeState(m, locusId, { value: selectedGenotype, status: 'known', source: 'user' });
+      renderMembers();
+      renderPedigree();
+      renderMemberPanel(m.id);
+      renderCalcResults();
+      invalidateInference();
+    });
+  });
+}
+
+
+function renderPanelInfer(m){
+  const box = $('#mp-infer');
+  if (!state.loci.length){ box.innerHTML = `<div class="empty">${tr('mpNoLoci')}</div>`; return; }
+  const rows = state.loci.map(locus => {
+    const stateInfo = getGenotypeState(m, locus.id);
+    let badgeClass, badgeText, valueText;
+    if (stateInfo.status === 'known'){
+      badgeClass = 'known'; badgeText = tr('inferStatusKnown');
+      valueText = stateInfo.value ? formatGenotype(findLocus(locusId), stateInfo.value) : '—';
+    } else if (stateInfo.status === 'inferred'){
+      badgeClass = 'inferred'; badgeText = tr('inferStatusInferred');
+      valueText = stateInfo.value ? formatGenotype(findLocus(locusId), stateInfo.value) : '—';
+    } else if (stateInfo.status === 'candidate'){
+      badgeClass = 'candidate'; badgeText = tr('inferStatusCandidate');
+      valueText = (stateInfo.candidates || []).map(c => formatGenotype(findLocus(locusId), c)).join(' / ');
+    } else {
+      badgeClass = 'skipped'; badgeText = tr('inferStatusUnknown');
+      valueText = '—';
+    }
+    const evidenceText = stateInfo.evidence && stateInfo.evidence.from === 'family-constraints'
+      ? tr('mpInferEvidence') : '';
+    const sourceText = stateInfo.source || '';
+    return `<div class="result-block" style="padding:10px;margin-bottom:8px">
+      <div style="font-weight:700;font-size:12px">${esc(locus.name)} (${esc(locus.symbol)})</div>
+      <div style="margin-top:4px;display:flex;align-items:center;gap:8px">
+        <span class="infer-badge ${badgeClass}">${esc(badgeText)}</span>
+        <code>${esc(valueText)}</code>
+      </div>
+      ${sourceText ? `<div class="muted" style="font-size:10px;margin-top:4px">${tr('mpInferSource')}: ${esc(sourceText)}${evidenceText ? ' · ' + esc(evidenceText) : ''}</div>` : ''}
+    </div>`;
+  }).join('');
+  box.innerHTML = rows || `<div class="empty">${tr('mpInferEmpty')}</div>`;
+}
+
+
+/* ============================================================
+   4d. 校验 / 清理
+============================================================ */
+function renderValidation(){
+  const panel = $('#validationPanel');
+  const results = $('#validationResults');
+  const badge = $('#validationBadge');
+  if (!panel || !results || !badge) return;
+  const { errors, warnings } = validateExperiment();
+  if (!errors.length && !warnings.length){
+    panel.style.display = 'none';
+    badge.style.display = 'none';
+    return;
+  }
+  panel.style.display = '';
+  badge.style.display = '';
+  if (errors.length){
+    badge.textContent = `✕${errors.length}` + (warnings.length ? ` ⚠${warnings.length}` : '');
+  } else {
+    badge.textContent = `⚠${warnings.length}`;
+  }
+  let html = '';
+  if (errors.length){
+    html += `<div class="result-block"><h3 style="color:var(--bad)">${tr('validationErrors')} (${errors.length})</h3>
+      <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--muted)">
+        ${errors.map(e => `<li>${esc(e.msg || e.code)}</li>`).join('')}
+      </ul></div>`;
+  }
+  if (warnings.length){
+    html += `<div class="result-block"><h3 style="color:var(--warn)">${tr('validationWarnings')} (${warnings.length})</h3>
+      <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--muted)">
+        ${warnings.map(w => `<li>${esc(w.msg || w.code)}</li>`).join('')}
+      </ul></div>`;
+  }
+  results.innerHTML = html;
+}
+
+
 function sanitizeGenotypes(locus){
-  const n = locus.alleleNormal, a = locus.alleleAffected;
-  const [x, y] = sortAlleles(n, a);
   for (const m of state.members){
     const g = m.genotypes[locus.id];
     if (g === undefined || g === '') continue;
-    let ok;
-    if (locus.chromType === 'y'){
-      ok = (m.sex === 'F') ? false : (g === n || g === a);
-    } else if (locus.chromType === 'x' && m.sex === 'M'){
-      ok = g.length === 1 && (g === n || g === a);
-    } else {
-      ok = g.length === 2 && [...g].every(c => c === n || c === a) && (g === n + n || g === a + a || g === x + y);
+    if (usesAlleleArray(locus) && typeof g === 'string'){
+      const decoded = decodeGenotype(locus, g);
+      if (decoded) m.genotypes[locus.id] = encodeGenotype(locus, decoded);
     }
-    if (!ok) delete m.genotypes[locus.id];
+    if (!isValidGenotype(locus, m.sex, m.genotypes[locus.id])) clearGenotype(m, locus.id);
   }
 }
+
 
 /* ============================================================
    5. 事件处理
@@ -1212,30 +2650,33 @@ document.querySelectorAll('.tab').forEach(btn => {
     if (btn.dataset.tab === 'pedigree'){ renderPedigreeSelector(); renderPedigree(); }
     if (btn.dataset.tab === 'calc'){ renderCalcSelectors(); }
     if (btn.dataset.tab === 'family'){ renderMembers(); }
+    if (btn.dataset.tab === 'infer'){ renderInferSelectors(); renderInferResults(); }
   });
 });
 
+
 $('#addLocus').addEventListener('click', () => {
-  if (state.loci.length >= MAX_LOCI){
-    alert(tr('locusMaxReached'));
-    return;
-  }
+  if (state.loci.length >= MAX_LOCI){ alert(tr('locusMaxReached')); return; }
   addLocus();
+  state.lastCalc = null;
   renderLoci();
   renderMembers();
   renderCalcSelectors();
+  renderCalcResults();
+  renderInferSelectors();
   renderPedigreeSelector();
   renderPedigree();
+  invalidateInference();
 });
+
 
 $('#locusList').addEventListener('input', e => {
   const card = e.target.closest('[data-locus]');
   if (!card) return;
-  const id = card.dataset.locus;
-  const locus = findLocus(id);
+  const locus = findLocus(card.dataset.locus);
   if (!locus) return;
   const field = e.target.dataset.field;
-  if (!field) return;
+  if (!field || field === 'allelesText' || field === 'phenotypeRulesText') return;
   locus[field] = e.target.value;
   if (field === 'symbol'){
     const sym = e.target.value.toUpperCase();
@@ -1244,22 +2685,50 @@ $('#locusList').addEventListener('input', e => {
   }
 });
 
+
 $('#locusList').addEventListener('change', e => {
   const card = e.target.closest('[data-locus]');
   if (!card) return;
-  const id = card.dataset.locus;
-  const locus = findLocus(id);
+  const locus = findLocus(card.dataset.locus);
   if (!locus) return;
   const field = e.target.dataset.field;
-  if (field) locus[field] = e.target.value;
+  if (field === 'allelesText'){
+    const raw = e.target.value.trim();
+    const alleles = raw ? raw.split(',').map(allele => allele.trim()) : [];
+    if (raw && (alleles.length < 2 || alleles.some(allele => !allele || /[\/;=]/.test(allele)) || new Set(alleles).size !== alleles.length)){
+      alert(tr('invalidAlleles'));
+      renderLoci();
+      return;
+    }
+    if (raw) locus.alleles = alleles;
+    else delete locus.alleles;
+  } else if (field === 'phenotypeRulesText'){
+    const raw = e.target.value.trim();
+    const rules = raw ? parsePhenotypeRules(locus, raw) : {};
+    if (rules === null){
+      alert(tr('invalidPhenotypeRules'));
+      renderLoci();
+      return;
+    }
+    if (Object.keys(rules).length) locus.phenotypeRules = rules;
+    else delete locus.phenotypeRules;
+  } else if (field) {
+    locus[field] = e.target.value;
+  }
   sanitizeGenotypes(locus);
+  state.lastCalc = null;
   const nameEl = card.querySelector('.locus-name-text');
   if (nameEl) nameEl.textContent = `${locus.name} (${locus.symbol})`;
   setTimeout(() => {
     renderMembers();
+    renderCalcResults();
     renderPedigree();
+    renderInferSelectors();
+    renderValidation();
+    invalidateInference();
   }, 0);
 });
+
 
 $('#locusList').addEventListener('click', e => {
   const btn = e.target.closest('[data-del-locus]');
@@ -1267,25 +2736,33 @@ $('#locusList').addEventListener('click', e => {
   const id = btn.dataset.delLocus;
   if (!confirm(L('确定删除该位点？相关基因型也会被清除。','Delete this locus? Related genotypes will be cleared.'))) return;
   removeLocus(id);
+  state.lastCalc = null;
+  if (state.lastInfer && state.lastInfer.locusId === id) state.lastInfer = null;
   renderLoci();
   renderMembers();
+  renderCalcResults();
   renderCalcSelectors();
+  renderInferSelectors();
   renderPedigreeSelector();
   renderPedigree();
+  renderInferResults();
+  if (state.selectedMemberId) renderMemberPanel(state.selectedMemberId);
 });
+
 
 $('#addMember').addEventListener('click', () => {
   addMember();
   renderMembers();
   renderCalcSelectors();
   renderPedigree();
+  invalidateInference();
 });
+
 
 $('#memberList').addEventListener('input', e => {
   const row = e.target.closest('[data-member]');
   if (!row) return;
-  const id = row.dataset.member;
-  const m = findMember(id);
+  const m = findMember(row.dataset.member);
   if (!m) return;
   const field = e.target.dataset.field;
   if (field === 'name'){
@@ -1295,16 +2772,17 @@ $('#memberList').addEventListener('input', e => {
   }
 });
 
+
 $('#memberList').addEventListener('change', e => {
   const row = e.target.closest('[data-member]');
   if (!row) return;
   const id = row.dataset.member;
   const m = findMember(id);
   if (!m) return;
-
   const field = e.target.dataset.field;
   const genoLocus = e.target.dataset.genoLocus;
   const parentSlot = e.target.dataset.parentSlot;
+
 
   if (field === 'sex'){
     const oldSex = m.sex;
@@ -1316,12 +2794,10 @@ $('#memberList').addEventListener('change', e => {
         if (locus.chromType === 'x'){
           const isMale = m.sex === 'M';
           const isFemale = m.sex === 'F' || m.sex === 'U';
-          if (isMale && g.length === 2) delete m.genotypes[locus.id];
-          if (isFemale && g.length === 1) delete m.genotypes[locus.id];
+          if (isMale && g.length === 2) clearGenotype(m, locus.id);
+          if (isFemale && g.length === 1) clearGenotype(m, locus.id);
         }
-        if (locus.chromType === 'y' && m.sex === 'F'){
-          delete m.genotypes[locus.id];
-        }
+        if (locus.chromType === 'y' && m.sex === 'F') clearGenotype(m, locus.id);
       }
     }
     if (m.spouse){
@@ -1332,6 +2808,8 @@ $('#memberList').addEventListener('change', e => {
       renderMembers();
       renderCalcSelectors();
       renderPedigree();
+      invalidateInference();
+      if (state.selectedMemberId === id) renderMemberPanel(id);
     }, 0);
   } else if (field === 'spouse'){
     const sid = e.target.value;
@@ -1340,20 +2818,26 @@ $('#memberList').addEventListener('change', e => {
     setTimeout(() => {
       renderMembers();
       renderPedigree();
+      invalidateInference();
+      if (state.selectedMemberId === id) renderMemberPanel(id);
     }, 0);
   } else if (genoLocus !== undefined){
-    m.genotypes[genoLocus] = e.target.value;
+    const locus = findLocus(genoLocus);
+    const genotype = locus ? genotypeFromStorageKey(locus, e.target.value) : null;
+    if (genotype === null){ alert(tr('invalidGenotypeSelection')); return; }
+    setGenotypeState(m, genoLocus, { value: genotype, status: 'known', source: 'user' });
     const chip = e.target.closest('.geno-chip');
     if (chip){
-      const locus = findLocus(genoLocus);
-      if (e.target.value === '' && locus && locus.chromType !== 'y'){
-        chip.classList.add('unset');
-      } else {
-        chip.classList.remove('unset');
-      }
+      const val = e.target.value;
+      if (val === '' && locus && locus.chromType !== 'y') chip.classList.add('unset');
+      else chip.classList.remove('unset');
+      chip.dataset.status = val ? 'known' : 'unknown';
     }
     renderPedigree();
     renderCalcResults();
+    renderValidation();
+    invalidateInference();
+    if (state.selectedMemberId === id) renderMemberPanel(id);
   } else if (parentSlot !== undefined){
     const slot = parseInt(parentSlot);
     const newParents = [m.parents[0] || '', m.parents[1] || ''];
@@ -1362,19 +2846,25 @@ $('#memberList').addEventListener('change', e => {
     setTimeout(() => {
       renderMembers();
       renderPedigree();
+      invalidateInference();
+      if (state.selectedMemberId === id) renderMemberPanel(id);
     }, 0);
   }
 });
+
 
 $('#memberList').addEventListener('click', e => {
   const btn = e.target.closest('[data-del-member]');
   if (!btn) return;
   const id = btn.dataset.delMember;
+  if (state.selectedMemberId === id) closeMemberPanel();
   removeMember(id);
   renderMembers();
   renderCalcSelectors();
   renderPedigree();
+  invalidateInference();
 });
+
 
 $('#runCalc').addEventListener('click', () => {
   const momId = $('#calcMom').value;
@@ -1383,66 +2873,83 @@ $('#runCalc').addEventListener('click', () => {
   const mom = findMember(momId);
   const dad = findMember(dadId);
   if (!mom || !dad){ alert(tr('invalidParents')); return; }
-
   const result = predictOffspring(mom, dad);
   state.lastCalc = { mom, dad, result };
   renderCalcResults();
-
-  if (result && result.size) $('#createChild').style.display = '';
+  if (result && result.size){
+    $('#createChild').style.display = '';
+    $('#randomChild').style.display = '';
+  }
 });
+
+
+function createChildFromKey(key, mom, dad){
+  const parts = key.split('|');
+  const sex = parts[0];
+  const genotypes = {};
+  state.loci.forEach((locus, idx) => {
+    const genotype = genotypeFromStorageKey(locus, parts[idx + 1] || '');
+    genotypes[locus.id] = genotype === null ? '' : genotype;
+  });
+  const child = addMember({ name: L('子代', 'Child'), sex, genotypes });
+  for (const locusId of Object.keys(genotypes)){
+    if (genotypes[locusId]){
+      child.genotypeMeta[locusId] = { status:'known', source:'calculation' };
+    }
+  }
+  setParents(child.id, [dad.id, mom.id]);
+  renderMembers();
+  renderCalcSelectors();
+  renderPedigree();
+  invalidateInference();
+  alert(tr('childCreated'));
+}
+
 
 $('#createChild').addEventListener('click', () => {
   if (!state.lastCalc) return;
   const { mom, dad, result } = state.lastCalc;
   if (!result || !result.size) return;
-
   const EPS = 1e-12;
   let bestP = -1;
   const bestKeys = [];
   for (const [key, p] of result){
-    if (p > bestP + EPS){
-      bestP = p;
-      bestKeys.length = 0;
-      bestKeys.push(key);
-    } else if (Math.abs(p - bestP) <= EPS){
-      bestKeys.push(key);
-    }
+    if (p > bestP + EPS){ bestP = p; bestKeys.length = 0; bestKeys.push(key); }
+    else if (Math.abs(p - bestP) <= EPS) bestKeys.push(key);
   }
   if (!bestKeys.length) return;
-  const bestKey = bestKeys[Math.floor(Math.random() * bestKeys.length)];
-
-  const parts = bestKey.split('|');
-  const sex = parts[0];
-  const genotypes = {};
-  state.loci.forEach((locus, idx) => {
-    genotypes[locus.id] = parts[idx + 1] || '';
-  });
-
-  const child = addMember({
-    name: L('子代', 'Child'),
-    sex,
-    genotypes
-  });
-
-  setParents(child.id, [dad.id, mom.id]);
-
+  createChildFromKey(bestKeys[Math.floor(Math.random() * bestKeys.length)], mom, dad);
+});
+$('#randomChild').addEventListener('click', () => {
+  if (!state.lastCalc) return;
+  const { mom, dad, result } = state.lastCalc;
+  const key = sampleResultKey(result);
+  if (!key) return;
+  createChildFromKey(key, mom, dad);
+});
+$('#runTests').addEventListener('click', () => renderTestResults());
+$('#runInfer').addEventListener('click', () => runInferenceNow());
+$('#clearInfer').addEventListener('click', () => {
+  const locusId = $('#inferLocusFilter').value;
+  if (!locusId) return;
+  clearInference(locusId);
+  state.lastInfer = null;
   renderMembers();
-  renderCalcSelectors();
   renderPedigree();
-  alert(tr('childCreated'));
+  renderInferResults();
+  if (state.selectedMemberId) renderMemberPanel(state.selectedMemberId);
 });
+$('#inferLocusFilter').addEventListener('change', () => renderInferResults());
+$('#pedigreeLocusFilter').addEventListener('change', () => renderPedigree());
 
-$('#pedigreeLocusFilter').addEventListener('change', () => {
-  renderPedigree();
-});
 
 $('#pedigreeLegend').addEventListener('click', e => {
   const block = e.target.closest('.legend-block[data-legend-locus]');
   if (!block) return;
-  const locusId = block.dataset.legendLocus;
-  $('#pedigreeLocusFilter').value = locusId;
+  $('#pedigreeLocusFilter').value = block.dataset.legendLocus;
   renderPedigree();
 });
+
 
 $('#exportSVG').addEventListener('click', () => {
   const svg = renderPedigreeSVG();
@@ -1452,16 +2959,40 @@ $('#exportSVG').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = url;
   a.download = `pedigree-${Date.now()}.svg`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
 });
+
+
+$('#exportJSON').addEventListener('click', () => {
+  const data = serializeExperiment();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pedigree-lab-${Date.now()}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+
+$('#validationBadge').addEventListener('click', () => {
+  const famTab = document.querySelector('.tab[data-tab="family"]');
+  if (famTab) famTab.click();
+  setTimeout(() => {
+    const panel = $('#validationPanel');
+    if (panel) panel.scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 60);
+});
+$('#runValidation').addEventListener('click', () => renderValidation());
+
 
 $('#theme').addEventListener('click', () => {
   document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
   renderPedigree();
+  if (state.selectedMemberId) renderMemberPanel(state.selectedMemberId);
 });
+
 
 $('#lang').addEventListener('change', e => {
   lang = e.target.value;
@@ -1471,10 +3002,56 @@ $('#lang').addEventListener('change', e => {
   renderMembers();
   renderCalcSelectors();
   renderCalcResults();
+  renderInferSelectors();
+  renderInferResults();
   renderPedigreeSelector();
   renderPedigree();
+  if (state.selectedMemberId) renderMemberPanel(state.selectedMemberId);
 });
 
+
+/* ============================================================
+   4e. 阶段五新增控件
+============================================================ */
+$('#zoomIn').addEventListener('click', () => {
+  state.zoom = Math.min(2.5, state.zoom + 0.15);
+  applyZoom();
+});
+$('#zoomOut').addEventListener('click', () => {
+  state.zoom = Math.max(0.4, state.zoom - 0.15);
+  applyZoom();
+});
+$('#zoomReset').addEventListener('click', () => {
+  state.zoom = 1;
+  applyZoom();
+});
+$('#restoreLayout').addEventListener('click', () => {
+  if (!confirm(L('恢复自动布局？所有手动拖动的位置都会被清除。','Restore auto layout? All manual drag positions will be cleared.'))) return;
+  for (const m of state.members) m.manualPos = null;
+  renderPedigree();
+});
+$('#detailToggle').addEventListener('change', e => {
+  state.detailMode = e.target.checked;
+  renderPedigree();
+});
+$('#mpClose').addEventListener('click', () => {
+  closeMemberPanel();
+  state.selectedMemberId = null;
+  renderPedigree();
+});
+document.querySelectorAll('[data-mp-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-mp-tab]').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.mp-tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('mp-' + btn.dataset.mpTab).classList.add('active');
+  });
+});
+
+
+/* ============================================================
+   6. 初始化示例
+============================================================ */
 (function initExample(){
   const locus1 = addLocus({
     name: '疾病基因 A',
@@ -1492,36 +3069,27 @@ $('#lang').addEventListener('change', e => {
     alleleNormal: 'B',
     alleleAffected: 'b'
   });
-
-  const zhangwei = addMember({
-    name: '张伟', sex: 'M',
-    genotypes: { [locus1.id]: 'Aa', [locus2.id]: 'B' }
-  });
-  const lina = addMember({
-    name: '李娜', sex: 'F',
-    genotypes: { [locus1.id]: 'Aa', [locus2.id]: 'Bb' }
-  });
+  const zhangwei = addMember({ name: '张伟', sex: 'M', genotypes: { [locus1.id]: 'Aa', [locus2.id]: 'B' } });
+  const lina = addMember({ name: '李娜', sex: 'F', genotypes: { [locus1.id]: 'Aa', [locus2.id]: 'Bb' } });
   setSpouse(zhangwei.id, lina.id);
-
-  const zhangming = addMember({
-    name: '张明', sex: 'M',
-    genotypes: { [locus1.id]: 'AA', [locus2.id]: 'B' }
-  });
-  const zhangli = addMember({
-    name: '张丽', sex: 'F',
-    genotypes: { [locus1.id]: 'aa', [locus2.id]: 'Bb' }
-  });
+  const zhangming = addMember({ name: '张明', sex: 'M', genotypes: { [locus1.id]: 'AA', [locus2.id]: 'B' } });
+  const zhangli = addMember({ name: '张丽', sex: 'F', genotypes: { [locus1.id]: 'aa', [locus2.id]: 'Bb' } });
   setParents(zhangming.id, [zhangwei.id, lina.id]);
   setParents(zhangli.id, [zhangwei.id, lina.id]);
 })();
+
 
 renderStaticI18N();
 renderLoci();
 renderMembers();
 renderCalcSelectors();
 renderCalcResults();
+renderInferSelectors();
+renderInferResults();
 renderPedigreeSelector();
 renderPedigree();
+renderValidation();
+attachPedigreeInteraction();
 </script>
 </body>
 </html>
