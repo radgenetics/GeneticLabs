@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Genetics Lab — 遗传计算器合集</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--panel2:#f7f9fc;--text:#182230;--muted:#667085;--line:#e4e9f0;--accent:#4778d8;--accent2:#6c5ce7;--green:#16866a;--shadow:0 8px 28px rgba(25,42,70,.07);}
+[data-theme=dark]{--bg:#0d1420;--panel:#151f2e;--panel2:#1b293b;--text:#e8eef8;--muted:#9aa9bd;--line:#2a3a50;--accent:#7da7ff;--accent2:#a48bff;--green:#55c6a3;--shadow:0 8px 28px rgba(0,0,0,.35);}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+header{
+  height:64px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 24px;
+  border-bottom:1px solid var(--line);
+  gap:12px;
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  position:sticky;top:0;z-index:10;
+  backdrop-filter:blur(10px);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font-weight:800;letter-spacing:.05em;font-size:13px;
+}
+.brand-logo{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,#4b83e6,#9c6ee8);
+  display:grid;place-items:center;
+  color:white;font-size:17px;flex-shrink:0;
+}
+.actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  width:36px;height:36px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:9px;
+  display:grid;place-items:center;
+  padding:0;font-size:15px;
+  transition:border-color .15s,color .15s;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.pill{
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:9px;
+  padding:8px 10px;
+  font-size:13px;
+}
+
+main{
+  flex:1;
+  max-width:1200px;
+  margin:0 auto;
+  padding:0 24px 60px;
+  width:100%;
+}
+
+.hero{padding:80px 0 72px;max-width:800px}
+.hero .eyebrow{
+  display:inline-block;
+  font-size:10px;font-weight:800;
+  letter-spacing:.16em;
+  color:var(--accent);
+  margin-bottom:20px;
+}
+.hero h1{
+  font-size:clamp(32px,5vw,52px);
+  line-height:1.1;
+  margin:0 0 18px;
+  font-weight:800;
+  letter-spacing:-.025em;
+}
+.hero h1 .grad{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.hero p{
+  color:var(--muted);
+  margin:0 0 30px;
+  font-size:15px;
+  max-width:580px;
+  line-height:1.65;
+}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:10px;
+  padding:11px 18px;
+  font-weight:700;
+  font-size:13px;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:border-color .15s,background .15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+.btn.primary:hover{
+  background:color-mix(in srgb,var(--accent) 88%,black);
+  color:#fff;
+  border-color:var(--accent);
+}
+
+.section-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:20px;gap:12px;flex-wrap:wrap;
+}
+.section-head h2{
+  font-size:11px;letter-spacing:.16em;
+  font-weight:800;color:var(--muted);
+  margin:0;text-transform:uppercase;
+}
+.section-head .tag{
+  font-size:10px;font-weight:800;
+  letter-spacing:.14em;
+  color:var(--accent);
+}
+
+.models{margin-bottom:64px}
+.models-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+.model-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px;
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+  cursor:pointer;
+  display:flex;flex-direction:column;gap:14px;
+  position:relative;
+}
+.model-card:hover{
+  border-color:color-mix(in srgb,var(--accent) 50%,var(--line));
+  transform:translateY(-2px);
+  box-shadow:var(--shadow);
+}
+.model-card.featured{grid-column:span 2}
+.model-head{
+  display:flex;align-items:flex-start;gap:14px;
+  justify-content:space-between;
+}
+.model-icon{
+  width:48px;height:48px;
+  border-radius:12px;
+  display:grid;place-items:center;
+  color:white;flex-shrink:0;
+  background:linear-gradient(135deg,#4b83e6,#9c6ee8);
+}
+.model-card.featured .model-icon{
+  width:60px;height:60px;
+  border-radius:14px;
+}
+.model-icon svg{width:24px;height:24px}
+.model-card.featured .model-icon svg{width:32px;height:32px}
+.model-icon.abo{background:linear-gradient(135deg,#e05a7a,#c0392b)}
+.model-icon.sex{background:linear-gradient(135deg,#7da7ff,#a48bff)}
+.model-icon.pedigree{background:linear-gradient(135deg,#27ae60,#16a085)}
+.model-icon.more{background:linear-gradient(135deg,#9aa9bd,#667085)}
+
+.model-badge{
+  font-size:10px;font-weight:800;
+  letter-spacing:.06em;
+  border-radius:6px;
+  padding:4px 8px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.badge-available{
+  background:color-mix(in srgb,var(--green) 18%,transparent);
+  color:var(--green);
+}
+.badge-soon{
+  background:color-mix(in srgb,var(--muted) 18%,transparent);
+  color:var(--muted);
+}
+.badge-planned{
+  background:color-mix(in srgb,var(--accent) 18%,transparent);
+  color:var(--accent);
+}
+
+.model-title{
+  margin:0;
+  font-size:15px;
+  font-weight:800;
+  letter-spacing:-.01em;
+}
+.model-card.featured .model-title{font-size:19px}
+.model-sub{
+  margin:0;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+.model-desc{
+  margin:0;
+  font-size:13px;
+  color:var(--text);
+  line-height:1.55;
+  flex:1;
+}
+.model-cta{
+  margin-top:4px;
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;
+  color:var(--accent);
+}
+.model-card.coming{cursor:default;opacity:.78}
+.model-card.coming:hover{
+  transform:none;
+  border-color:var(--line);
+  box-shadow:none;
+}
+.model-card.coming .model-cta{color:var(--muted)}
+
+.quick{margin-bottom:64px}
+.quick-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+}
+.quick-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:22px;
+  display:flex;align-items:center;gap:16px;
+  cursor:pointer;
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+}
+.quick-card:hover{
+  border-color:color-mix(in srgb,var(--accent) 50%,var(--line));
+  transform:translateY(-2px);
+  box-shadow:var(--shadow);
+}
+.quick-icon{
+  width:44px;height:44px;
+  border-radius:11px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  display:grid;place-items:center;
+  color:var(--accent);
+  flex-shrink:0;
+}
+.quick-icon svg{width:22px;height:22px}
+.quick-text{flex:1;min-width:0}
+.quick-text h3{margin:0 0 4px;font-size:14px;font-weight:800}
+.quick-text p{margin:0;font-size:12px;color:var(--muted)}
+.quick-arrow{color:var(--muted);font-size:18px}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:28px 24px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.8;
+}
+footer .f-title{
+  font-weight:800;letter-spacing:.14em;
+  color:var(--text);font-size:11px;
+}
+
+@media(max-width:900px){
+  .models-grid{grid-template-columns:repeat(2,1fr)}
+  .model-card.featured{grid-column:span 2}
+}
+@media(max-width:640px){
+  header{padding:0 16px;height:58px}
+  main{padding:0 16px 48px}
+  .hero{padding:48px 0 40px}
+  .models-grid{grid-template-columns:1fr}
+  .model-card.featured{grid-column:span 1}
+  .quick-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-theme="dark">
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">🧬</div>
+    <span>GENETICS LAB</span>
+  </div>
+  <div class="actions">
+    <button class="icon-btn" id="settings" aria-label="Settings">⚙</button>
+    <button class="icon-btn" id="theme" aria-label="Theme">☼</button>
+    <select class="pill" id="lang" aria-label="Language">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="eyebrow" data-i="eyebrow">GENETIC CALCULATOR · INTERACTIVE GENETICS TOOLKIT</div>
+    <h1>
+      <span data-i="h1a">探索遗传规律。</span><br>
+      <span class="grad" data-i="h1b">计算所有可能。</span>
+    </h1>
+    <p data-i="heroP">选择一个遗传模型，定义亲本基因型，计算子代概率。</p>
+    <div class="hero-actions">
+      <button class="btn primary" id="exploreModels">
+        <span data-i="btnExplore">浏览模型</span>
+        <span>→</span>
+      </button>
+      <button class="btn" id="myExperiments" data-i="btnExperiments">我的实验</button>
+    </div>
+  </section>
+
+  <section class="models">
+    <div class="section-head">
+      <h2 data-i="modelsTitle">遗传模型 · SELECT A MODEL</h2>
+      <span class="tag" data-i="modelsTag">AVAILABLE</span>
+    </div>
+    <div class="models-grid">
+
+      <article class="model-card featured" data-model="mendelian">
+        <div class="model-head">
+          <div class="model-icon">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M12 4 C12 12, 28 12, 28 20 C28 28, 12 28, 12 36" />
+              <path d="M28 4 C28 12, 12 12, 12 20 C12 28, 28 28, 28 36" />
+              <line x1="12" y1="10" x2="28" y2="10" />
+              <line x1="12" y1="20" x2="28" y2="20" />
+              <line x1="12" y1="30" x2="28" y2="30" />
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <h3 class="model-title" data-i="mendel_title">孟德尔遗传计算器</h3>
+            <p class="model-sub" data-i="mendel_sub">单基因、多基因、测交、回交、自交，支持致死因子</p>
+          </div>
+          <span class="model-badge badge-available" data-i="badgeAvail">可用</span>
+        </div>
+        <p class="model-desc" data-i="mendel_desc">输入双亲基因型，生成配子，计算子代基因型与表现型概率，并支持随机模拟。</p>
+        <a class="model-cta" href="mendelian-calculator.html">
+          <span data-i="ctaStart">开始计算</span>
+          <span>→</span>
+        </a>
+      </article>
+
+      <article class="model-card" data-model="abo">
+        <div class="model-head">
+          <div class="model-icon abo">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+              <path d="M20 4 C12 14, 8 20, 8 26 a12 12 0 0 0 24 0 c0-6-4-12-12-22z" />
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <h3 class="model-title" data-i="abo_title">ABO血型遗传</h3>
+            <p class="model-sub" data-i="abo_sub">多等位基因，正向计算与亲子反推</p>
+          </div>
+          <span class="model-badge badge-available" data-i="badgeAvail">可用</span>
+        </div>
+        <p class="model-desc" data-i="abo_desc">ABO血型计算器，支持正向遗传计算与亲子血型兼容性反推分析，JSON实验导入导出。</p>
+        <a class="model-cta" href="abo-calculator.html">
+          <span data-i="ctaStart">开始计算</span>
+          <span>→</span>
+        </a>
+      </article>
+
+      <article class="model-card" data-model="pedigree">
+        <div class="model-head">
+          <div class="model-icon pedigree">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <rect x="6" y="6" width="10" height="10" rx="2"/>
+              <circle cx="26" cy="11" r="5"/>
+              <line x1="11" y1="16" x2="26" y2="16"/>
+              <line x1="18.5" y1="16" x2="18.5" y2="24"/>
+              <rect x="14" y="24" width="8" height="8" rx="2"/>
+              <circle cx="28" cy="28" r="4"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <h3 class="model-title" data-i="ped_title">家系遗传实验室</h3>
+            <p class="model-sub" data-i="ped_sub">多位点家系图构建，常染色体/X/Y连锁</p>
+          </div>
+          <span class="model-badge badge-available" data-i="badgeAvail">可用</span>
+        </div>
+        <p class="model-desc" data-i="ped_desc">构建家族家系，支持常染色体、X连锁、Y连锁遗传；自动绘制系谱图，计算子代多位点遗传分布。</p>
+        <a class="model-cta" href="pedigree-lab.html">
+          <span data-i="ctaStart">开始计算</span>
+          <span>→</span>
+        </a>
+      </article>
+
+      <article class="model-card coming" data-model="sex">
+        <div class="model-head">
+          <div class="model-icon sex">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="14" y1="8" x2="14" y2="32" />
+              <line x1="26" y1="14" x2="26" y2="32" />
+              <circle cx="14" cy="34" r="1.5" fill="currentColor" />
+              <circle cx="26" cy="34" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <span class="model-badge badge-soon" data-i="badgeSoon">即将推出</span>
+        </div>
+        <h3 class="model-title" data-i="sex_title">伴性遗传</h3>
+        <p class="model-sub" data-i="sex_sub">X / Y染色体遗传模型</p>
+        <span class="model-cta" data-i="ctaSoon">COMING SOON</span>
+      </article>
+
+      <article class="model-card coming" data-model="more">
+        <div class="model-head">
+          <div class="model-icon more">
+            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="20" y1="10" x2="20" y2="30" />
+              <line x1="10" y1="20" x2="30" y2="20" />
+            </svg>
+          </div>
+          <span class="model-badge badge-planned" data-i="badgePlanned">计划中</span>
+        </div>
+        <h3 class="model-title" data-i="more_title">更多模型</h3>
+        <p class="model-sub" data-i="more_sub">多基因病、群体遗传等扩展</p>
+        <span class="model-cta" data-i="ctaPlanned">PLANNED</span>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="quick">
+    <div class="section-head">
+      <h2 data-i="quickTitle">快速访问</h2>
+    </div>
+    <div class="quick-grid">
+      <div class="quick-card" data-action="experiments">
+        <div class="quick-icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 10 h10 l4 4 h10 v18 H8 z" />
+          </svg>
+        </div>
+        <div class="quick-text">
+          <h3 data-i="quickExp">我的实验</h3>
+          <p data-i="quickExpSub">保存和继续之前的计算</p>
+        </div>
+        <span class="quick-arrow">→</span>
+      </div>
+      <div class="quick-card" data-action="chromosome">
+        <div class="quick-icon">
+          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="8" x2="12" y2="32" />
+            <line x1="20" y1="14" x2="20" y2="26" />
+            <line x1="28" y1="10" x2="28" y2="30" />
+            <circle cx="12" cy="16" r="2" fill="currentColor" />
+            <circle cx="20" cy="20" r="2" fill="currentColor" />
+            <circle cx="28" cy="24" r="2" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="quick-text">
+          <h3 data-i="quickChrom">染色体编辑器</h3>
+          <p data-i="quickChromSub">可视化编辑基因位点</p>
+        </div>
+        <span class="quick-arrow">→</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="f-title">GENETICS LAB · INTERACTIVE GENETICS CALCULATOR</div>
+  <div data-i="footerText">A personal project for exploring genetic inheritance.</div>
+</footer>
+
+<script>
+const I18N = {
+zh: {
+  eyebrow: 'GENETIC CALCULATOR · INTERACTIVE GENETICS TOOLKIT',
+  h1a: '探索遗传规律。',
+  h1b: '计算所有可能。',
+  heroP: '选择一个遗传模型，定义亲本基因型，计算子代概率。',
+  btnExplore: '浏览模型',
+  btnExperiments: '我的实验',
+  modelsTitle: '遗传模型 · SELECT A MODEL',
+  modelsTag: 'AVAILABLE',
+  badgeAvail: '可用',
+  badgeSoon: '即将推出',
+  badgePlanned: '计划中',
+  mendel_title: '孟德尔遗传计算器',
+  mendel_sub: '单基因、多基因、测交、回交、自交，支持致死因子',
+  mendel_desc: '遗传概率计算器。输入双亲基因型，生成配子，计算子代基因型与表现型概率，并支持随机模拟。',
+  abo_title: 'ABO血型遗传',
+  abo_sub: '多等位基因，正向计算与亲子反推',
+  abo_desc: 'ABO血型计算器，支持正向遗传计算与亲子血型兼容性反推分析，JSON实验导入导出。',
+  ped_title: '家系遗传实验室',
+  ped_sub: '多位点家系图构建，常染色体/X/Y连锁',
+  ped_desc: '构建家族家系，支持常染色体、X连锁、Y连锁遗传；自动绘制系谱图，计算子代多位点遗传分布。',
+  ctaStart: '开始计算',
+  ctaSoon: 'COMING SOON',
+  ctaPlanned: 'PLANNED',
+  sex_title: '伴性遗传',
+  sex_sub: 'X / Y染色体遗传模型',
+  more_title: '更多模型',
+  more_sub: '多基因病、群体遗传等扩展',
+  quickTitle: '快速访问',
+  quickExp: '我的实验',
+  quickExpSub: '保存和继续之前的计算',
+  quickChrom: '染色体编辑器',
+  quickChromSub: '可视化编辑基因位点',
+  footerText: 'A personal project for exploring genetic inheritance.',
+  comingSoon: '即将推出 · Coming soon',
+  settingsSoon: '设置面板开发中',
+  experimentsSoon: '实验管理即将接入',
+  chromosomeSoon: '染色体编辑器即将推出'
+},
+en: {
+  eyebrow: 'GENETIC CALCULATOR · INTERACTIVE GENETICS TOOLKIT',
+  h1a: 'Explore Genetic Inheritance.',
+  h1b: 'Calculate the Possibilities.',
+  heroP: 'Choose a genetic model, define parental genotypes, and calculate offspring probabilities.',
+  btnExplore: 'Explore models',
+  btnExperiments: 'My experiments',
+  modelsTitle: 'GENETIC MODELS · SELECT A MODEL',
+  modelsTag: 'AVAILABLE',
+  badgeAvail: 'Available',
+  badgeSoon: 'Coming soon',
+  badgePlanned: 'Planned',
+  mendel_title: 'Mendelian Genetics Calculator',
+  mendel_sub: 'Monogenic, polygenic, test‑cross, back‑cross, self‑cross with lethal factors',
+  mendel_desc: 'Inheritance probability calculator. Enter parental genotypes, generate gametes, calculate genotype and phenotype probabilities, and run random simulations.',
+  abo_title: 'ABO Blood Group',
+  abo_sub: 'Multi‑allele, forward calculation & parent‑child reverse analysis',
+  abo_desc: 'ABO blood‑type calculator, forward calculation and parent‑child compatibility reverse analysis, JSON import‑export for experiments.',
+  ped_title: 'Pedigree Genetics Lab',
+  ped_sub: 'Multi‑locus pedigree builder, autosomal / X / Y‑linked',
+  ped_desc: 'Build family pedigrees; autosomal, X‑linked, Y‑linked inheritance. Auto‑draw pedigree charts, compute multi‑locus offspring distribution.',
+  ctaStart: 'Start',
+  ctaSoon: 'COMING SOON',
+  ctaPlanned: 'PLANNED',
+  sex_title: 'Sex‑linked Inheritance',
+  sex_sub: 'X / Y chromosome inheritance model',
+  more_title: 'More Models',
+  more_sub: 'Polygenic disease, population genetics and more',
+  quickTitle: 'Quick access',
+  quickExp: 'My experiments',
+  quickExpSub: 'Save and resume previous calculations',
+  quickChrom: 'Chromosome Editor',
+  quickChromSub: 'Visually edit gene loci',
+  footerText: 'A personal project for exploring genetic inheritance.',
+  comingSoon: 'Coming soon',
+  settingsSoon: 'Settings panel coming soon',
+  experimentsSoon: 'Experiment management coming soon',
+  chromosomeSoon: 'Chromosome editor coming soon'
+}};
+
+let lang = 'zh';
+const $ = s => document.querySelector(s);
+const tr = k => I18N[lang][k] || k;
+
+function renderI18N(){
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const k = el.dataset.i;
+    if (typeof I18N[lang][k] === 'string') el.textContent = I18N[lang][k];
+  });
+}
+
+let toastTimer = null;
+function showToast(msg){
+  let el = document.getElementById('toast');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 18px;font-size:13px;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;z-index:999;pointer-events:none;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+}
+
+$('#theme').addEventListener('click', () => {
+  document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+$('#lang').addEventListener('change', e => {
+  lang = e.target.value;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  renderI18N();
+});
+
+$('#settings').addEventListener('click', () => showToast(tr('settingsSoon')));
+
+$('#exploreModels').addEventListener('click', () => {
+  document.querySelector('.models').scrollIntoView({behavior:'smooth', block:'start'});
+});
+$('#myExperiments').addEventListener('click', () => showToast(tr('experimentsSoon')));
+
+document.querySelectorAll('.model-card').forEach(card => {
+  card.addEventListener('click', e => {
+    const link = card.querySelector('a.model-cta');
+    if (link && !card.classList.contains('coming')) {
+      if (!e.target.closest('a')) {
+        window.location.href = link.href;
+      }
+    } else {
+      showToast(tr('comingSoon'));
+    }
+  });
+});
+
+document.querySelectorAll('.quick-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const action = card.dataset.action;
+    if (action === 'experiments') showToast(tr('experimentsSoon'));
+    if (action === 'chromosome') showToast(tr('chromosomeSoon'));
+  });
+});
+
+renderI18N();
+</script>
+</body>
+</html>
