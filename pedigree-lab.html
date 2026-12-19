@@ -747,7 +747,6 @@ function renderMembers(){
       const current = m.genotypes[locus.id] || '';
       const options = getGenotypeOptions(locus, m.sex);
       const color = getLocusColor(locus);
-      /* 修复：Y 连锁空值代表"不携带"，不显示未设置边框 */
       const isUnset = (current === '' && locus.chromType !== 'y');
       const unsetClass = isUnset ? ' unset' : '';
       return `<span class="geno-chip${unsetClass}" title="${esc(locus.name)}"><b style="color:${color.affected}">${esc(locus.symbol)}</b>
@@ -930,7 +929,6 @@ function renderPedigreeSelector(){
   html += state.loci.map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
   sel.innerHTML = html;
 
-  /* 首次渲染默认选中第一个位点；之后保留用户选择（包括“不显示位点状态”） */
   if (!pedigreeFilterInitialized){
     if (state.loci.length) sel.value = state.loci[0].id;
     pedigreeFilterInitialized = true;
@@ -1184,7 +1182,6 @@ function renderPedigree(){
   renderPedigreeLegend();
 }
 
-/* 位点定义变更后清理不合法的基因型，避免"下拉显示未设置、内部仍是旧值" */
 function sanitizeGenotypes(locus){
   const n = locus.alleleNormal, a = locus.alleleAffected;
   const [x, y] = sortAlleles(n, a);
@@ -1256,7 +1253,6 @@ $('#locusList').addEventListener('change', e => {
   const field = e.target.dataset.field;
   if (field) locus[field] = e.target.value;
   sanitizeGenotypes(locus);
-  /* 只更新标题文字，避免整块重渲染打断正在进行的编辑 */
   const nameEl = card.querySelector('.locus-name-text');
   if (nameEl) nameEl.textContent = `${locus.name} (${locus.symbol})`;
   setTimeout(() => {
@@ -1299,7 +1295,6 @@ $('#memberList').addEventListener('input', e => {
   }
 });
 
-/* 关键修复：dataset.genoLocuse → dataset.genoLocus；延迟重建避免打断交互 */
 $('#memberList').addEventListener('change', e => {
   const row = e.target.closest('[data-member]');
   if (!row) return;
@@ -1315,7 +1310,6 @@ $('#memberList').addEventListener('change', e => {
     const oldSex = m.sex;
     m.sex = e.target.value;
     if (oldSex !== m.sex){
-      /* 性别变化时清理不适用的基因型 */
       for (const locus of state.loci){
         const g = m.genotypes[locus.id];
         if (!g) continue;
@@ -1349,7 +1343,6 @@ $('#memberList').addEventListener('change', e => {
     }, 0);
   } else if (genoLocus !== undefined){
     m.genotypes[genoLocus] = e.target.value;
-    /* 直接更新 chip 样式，不重建 DOM */
     const chip = e.target.closest('.geno-chip');
     if (chip){
       const locus = findLocus(genoLocus);
@@ -1401,11 +1394,22 @@ $('#runCalc').addEventListener('click', () => {
 $('#createChild').addEventListener('click', () => {
   if (!state.lastCalc) return;
   const { mom, dad, result } = state.lastCalc;
-  let bestKey = null, bestP = -1;
+  if (!result || !result.size) return;
+
+  const EPS = 1e-12;
+  let bestP = -1;
+  const bestKeys = [];
   for (const [key, p] of result){
-    if (p > bestP){ bestP = p; bestKey = key; }
+    if (p > bestP + EPS){
+      bestP = p;
+      bestKeys.length = 0;
+      bestKeys.push(key);
+    } else if (Math.abs(p - bestP) <= EPS){
+      bestKeys.push(key);
+    }
   }
-  if (!bestKey) return;
+  if (!bestKeys.length) return;
+  const bestKey = bestKeys[Math.floor(Math.random() * bestKeys.length)];
 
   const parts = bestKey.split('|');
   const sex = parts[0];
@@ -1417,11 +1421,10 @@ $('#createChild').addEventListener('click', () => {
   const child = addMember({
     name: L('子代', 'Child'),
     sex,
-    parents: [mom.id, dad.id].filter(pid => pid),
     genotypes
   });
-  if (!mom.children.includes(child.id)) mom.children.push(child.id);
-  if (!dad.children.includes(child.id)) dad.children.push(child.id);
+
+  setParents(child.id, [dad.id, mom.id]);
 
   renderMembers();
   renderCalcSelectors();
@@ -1472,9 +1475,6 @@ $('#lang').addEventListener('change', e => {
   renderPedigree();
 });
 
-/* ============================================================
-   6. 初始化示例
-============================================================ */
 (function initExample(){
   const locus1 = addLocus({
     name: '疾病基因 A',
