@@ -1,0 +1,1788 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trait Breeder v2.0 — Advanced Inheritance</title>
+<style>
+:root{
+  --bg:#fdf6ec;--panel:#fff;--panel-alt:#faf3ea;--text:#4a3b32;--muted:#9a8b7a;
+  --border:#f0e5d8;--primary:#7fb069;--primary-dark:#5e8a4d;--primary-soft:#e8f2dd;
+  --accent:#f4978e;--accent-soft:#fde8e5;--yellow:#f0c04a;--yellow-soft:#fdf3d6;
+  --blue:#7ea8d4;--blue-soft:#e2edf8;--shadow:0 4px 16px rgba(74,59,50,.08);
+  --shadow-lg:0 12px 40px rgba(74,59,50,.14);--radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+h1,h2,h3{margin:0}h2{font-size:18px}h3{font-size:15px}
+.top{background:var(--panel);border-bottom:2px solid var(--border);padding:16px 22px;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#a8d5ba,#f4978e);
+  display:grid;place-items:center;font-size:26px;box-shadow:0 4px 12px rgba(164,139,255,.25)}
+.brand h1{font-size:19px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em;margin-top:2px;font-weight:700}
+.species-switch{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--muted)}.species-switch select{border:2px solid var(--border);border-radius:10px;padding:7px 10px;background:#fff;color:var(--text)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:2px solid var(--border);background:var(--panel);color:var(--text);border-radius:14px;
+  padding:8px 16px;font-weight:700;font-size:13px;transition:all .18s ease;
+  display:flex;align-items:center;gap:6px}
+.tab:hover{border-color:var(--primary);background:var(--primary-soft)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff;
+  box-shadow:0 4px 12px rgba(127,176,105,.3)}
+main{max-width:1160px;margin:0 auto;padding:24px 22px 60px}
+.tab-content{display:none}
+.tab-content.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:var(--panel);border:2px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.panel-head{margin-bottom:16px}
+.panel-head h2{margin-bottom:4px}
+.panel-head p{color:var(--muted);font-size:13px;margin:0}
+.btn{border:2px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;
+  padding:9px 16px;font-weight:700;transition:all .15s ease}
+.btn:hover{border-color:var(--primary);background:var(--primary-soft)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;
+  box-shadow:0 4px 12px rgba(127,176,105,.25)}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn.big{padding:12px 24px;font-size:15px;border-radius:14px}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:5px 10px;font-size:11px;border-radius:8px}
+.btn.danger{color:#a04a44;border-color:color-mix(in srgb,#a04a44 30%,var(--border))}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.mode-switch{display:inline-flex;gap:6px;background:var(--panel-alt);padding:5px;border-radius:14px;
+  margin-bottom:18px;border:2px solid var(--border)}
+.mode-btn{border:none;background:transparent;color:var(--muted);padding:8px 16px;border-radius:10px;
+  font-weight:700;font-size:13px;transition:all .15s ease}
+.mode-btn.active{background:var(--panel);color:var(--primary-dark);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.studio-form{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
+.trait-field{display:flex;flex-direction:column;gap:6px}
+.trait-field label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+.trait-options{display:flex;gap:6px;flex-wrap:wrap}
+.trait-opt{flex:1;min-width:70px;padding:10px 8px;border:2px solid var(--border);border-radius:12px;
+  background:var(--panel);color:var(--text);font-weight:700;font-size:13px;transition:all .15s ease;text-align:center}
+.trait-opt:hover{border-color:var(--primary);background:var(--primary-soft)}
+.trait-opt.selected{background:var(--primary);border-color:var(--primary);color:#fff;
+  box-shadow:0 4px 10px rgba(127,176,105,.28)}
+.studio-preview{display:flex;align-items:center;gap:24px;background:var(--panel-alt);
+  border:2px dashed var(--border);border-radius:16px;padding:20px;margin-bottom:18px}
+.studio-info{flex:1;min-width:0}
+.preview-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.pheno-summary{font-size:15px;font-weight:700;margin-bottom:6px}
+.geno-summary{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--muted);
+  background:var(--panel);padding:6px 10px;border-radius:8px;border:1px solid var(--border);display:inline-block}
+.sex-picker{display:flex;gap:8px;margin-bottom:14px}
+.sex-picker button{flex:1;padding:10px;border:2px solid var(--border);background:var(--panel);
+  border-radius:12px;font-weight:700;font-size:14px;transition:all .15s ease}
+.sex-picker button.selected{background:var(--primary);border-color:var(--primary);color:#fff}
+.sex-picker button:hover:not(.selected){border-color:var(--primary);background:var(--primary-soft)}
+.rule-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.rule-tab{border:2px solid var(--border);background:var(--panel);color:var(--text);
+  border-radius:10px;padding:6px 14px;font-weight:700;font-size:12px;transition:all .15s ease}
+.rule-tab:hover{border-color:var(--primary);background:var(--primary-soft)}
+.rule-tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.rule-body{background:var(--panel-alt);border:2px solid var(--border);border-radius:12px;padding:16px}
+.rule-row{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.rule-row:last-child{margin-bottom:0}
+.rule-row label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+.rule-row select,.rule-row input[type="number"]{width:100%;border:2px solid var(--border);background:var(--panel);
+  border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px}
+.rule-help{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.lethal-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lethal-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;
+  background:var(--accent-soft);color:#a04a44;font-size:12px;font-weight:700;border:1px solid color-mix(in srgb,#a04a44 30%,var(--border))}
+.lethal-chip button{border:none;background:transparent;color:#a04a44;font-weight:700;padding:0 2px;cursor:pointer}
+.breed-parents{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:start;margin-bottom:20px}
+.parent-slot{background:var(--panel-alt);border:2px solid var(--border);border-radius:16px;padding:16px}
+.parent-label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.parent-slot select{width:100%;border:2px solid var(--border);background:var(--panel);border-radius:10px;
+  padding:8px 10px;color:var(--text);font-size:13px;margin-bottom:10px}
+.parent-preview{display:flex;align-items:center;gap:12px;min-height:60px}
+.parent-preview .pheno-mini{font-size:13px;font-weight:700}
+.parent-preview .geno-mini{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--muted);margin-top:2px}
+.heart{font-size:36px;align-self:center;opacity:.6;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.breed-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:16px;border-top:2px dashed var(--border)}
+.breed-controls label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.breed-controls select{border:2px solid var(--border);background:var(--panel);border-radius:10px;
+  padding:8px 12px;color:var(--text);font-weight:700}
+.theory-box{background:var(--panel-alt);border:2px solid var(--border);border-radius:12px;padding:16px;margin-top:16px}
+.theory-box h3{margin-bottom:12px}
+.theory-table{width:100%;border-collapse:collapse;font-size:12px}
+.theory-table th,.theory-table td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left}
+.theory-table th{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.theory-table td.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+.theory-table td.num{text-align:right;font-weight:700}
+.lethal-row{color:var(--accent);font-weight:700}
+.creature-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.creature-card{background:var(--panel);border:2px solid var(--border);border-radius:16px;padding:14px;
+  transition:all .2s ease;cursor:pointer;position:relative}
+.creature-card:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+.creature-svg-wrap{display:grid;place-items:center;background:var(--panel-alt);border-radius:12px;padding:8px;margin-bottom:10px}
+.creature-name{font-weight:800;font-size:14px;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.sex-icon{font-size:14px}
+.creature-pheno{font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.4}
+.creature-geno{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;background:var(--panel-alt);
+  border:1px solid var(--border);border-radius:6px;padding:3px 6px;display:inline-block;color:var(--muted)}
+.creature-meta{font-size:10px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;
+  align-items:center;gap:6px;flex-wrap:wrap}
+.creature-badge{display:inline-block;padding:2px 6px;border-radius:5px;font-size:9px;font-weight:700;
+  background:var(--primary-soft);color:var(--primary-dark)}
+.creature-badge.carrier{background:var(--yellow-soft);color:#8b6a13}
+.creature-badge.lethal{background:var(--accent-soft);color:#a04a44}
+.creature-actions{display:flex;gap:6px;margin-top:10px}
+.creature-actions button{flex:1;padding:5px 8px;font-size:11px;border-radius:8px;
+  border:1.5px solid var(--border);background:var(--panel);font-weight:700}
+.creature-actions button:hover{border-color:var(--primary);background:var(--primary-soft)}
+.creature-actions button.danger:hover{border-color:var(--accent);background:var(--accent-soft);color:#a04a44}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.stat-card{background:var(--panel-alt);border:2px solid var(--border);border-radius:16px;padding:16px}
+.stat-card h3{margin-bottom:12px;font-size:14px}
+.stat-row{display:grid;grid-template-columns:80px 1fr 44px;gap:10px;align-items:center;margin-bottom:8px;font-size:12px}
+.stat-bar{height:14px;background:var(--panel);border-radius:7px;overflow:hidden;border:1px solid var(--border)}
+.stat-bar-fill{height:100%;border-radius:7px;transition:width .4s ease}
+.stat-label{font-weight:700;font-size:12px}
+.stat-value{font-weight:700;color:var(--muted);text-align:right;font-size:12px}
+.stat-total{display:flex;gap:20px;align-items:baseline;margin-bottom:16px;padding:14px 18px;
+  background:var(--primary-soft);border-radius:12px;flex-wrap:wrap}
+.stat-total .num{font-size:28px;font-weight:900;color:var(--primary-dark)}
+.stat-total .lbl{font-size:12px;color:var(--muted);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(74,59,50,.5);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.open{display:flex}
+.modal-content{background:var(--panel);border-radius:20px;max-width:640px;width:100%;padding:26px;
+  position:relative;box-shadow:var(--shadow-lg);max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;
+  border:none;background:var(--panel-alt);color:var(--text);font-size:16px;display:grid;place-items:center}
+.modal-close:hover{background:var(--accent-soft)}
+.detail-hero{display:grid;place-items:center;background:var(--panel-alt);border-radius:16px;padding:20px;margin-bottom:16px}
+.detail-name{font-size:20px;font-weight:900;text-align:center;margin-bottom:4px}
+.detail-id{font-size:11px;color:var(--muted);text-align:center;letter-spacing:.1em;margin-bottom:16px}
+.detail-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;
+  border-bottom:1px dashed var(--border);font-size:13px}
+.detail-row:last-child{border-bottom:none}
+.detail-row .k{color:var(--muted);font-weight:700}
+.detail-row .v{font-weight:700;text-align:right}
+.detail-row .v.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:.7}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:#fff;border-radius:14px;padding:12px 22px;font-size:14px;
+  font-weight:700;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;
+  transition:all .25s ease;z-index:300;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.footer{color:var(--muted);font-size:10px;text-align:center;margin-top:30px}
+@media(max-width:760px){
+  .top{padding:12px 14px;gap:10px}
+  main{padding:18px 14px 50px}
+  .studio-form{grid-template-columns:1fr}
+  .studio-preview{flex-direction:column;text-align:center}
+  .breed-parents{grid-template-columns:1fr;gap:12px}
+  .heart{display:none}
+  .creature-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .creature-card{padding:10px}
+  .panel{padding:16px}
+  .tab{padding:7px 12px;font-size:12px}
+  .rule-row{grid-template-columns:1fr}
+  .stat-row{grid-template-columns:70px 1fr 40px}
+}
+</style>
+</head>
+<body>
+
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">🌱</div>
+    <div>
+      <h1>Trait Breeder</h1>
+      <small>GENETICA · ADVANCED INHERITANCE v2.0</small>
+    </div>
+  </div>
+  <div class="species-switch"><label for="speciesSelect">物种</label><select id="speciesSelect"><option value="Genetica">Genetica</option><option value="Florling">Florling</option></select></div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="studio">🌱 工作室</button>
+    <button class="tab" data-tab="rules">⚙️ 遗传规则</button>
+    <button class="tab" data-tab="breed">💕 繁殖</button>
+    <button class="tab" data-tab="collection">📖 图鉴</button>
+    <button class="tab" data-tab="stats">📊 统计</button>
+  </nav>
+</header>
+
+
+<main>
+  <section class="tab-content active" id="studio-tab">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🌱 创建新生物</h2>
+        <p>选择外观或基因型，创造一只新 Genetica。当前遗传规则在「⚙️ 遗传规则」中配置。</p>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" data-mode="pheno">🎨 外观创建</button>
+        <button class="mode-btn" data-mode="geno">🧬 基因型编辑</button>
+      </div>
+      <div class="sex-picker" id="sexPicker"></div>
+      <div class="studio-form" id="studioForm"></div>
+      <div class="studio-preview">
+        <div id="studioSVG"></div>
+        <div class="studio-info">
+          <div class="preview-label">预览</div>
+          <div class="pheno-summary" id="studioPhenoSummary"></div>
+          <div class="geno-summary" id="studioGenoSummary"></div>
+        </div>
+      </div>
+      <button class="btn primary big" id="createBtn">✨ 创建生物</button>
+    </div>
+  </section>
+
+
+  <section class="tab-content" id="rules-tab">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>⚙️ 遗传规则</h2>
+        <p>为每个性状选择遗传机制：常染色体、X 连锁、Y 连锁、显性关系、致死规则、连锁与重组。</p>
+      </div>
+      <div class="rule-tabs" id="ruleTabs"></div>
+      <div class="rule-body" id="ruleBody"></div>
+      <div class="notice" style="margin-top:14px;padding:10px 12px;background:var(--blue-soft);
+        border-radius:10px;font-size:12px;color:var(--muted);line-height:1.6">
+        提示：修改性状遗传模式后，已有生物的基因型可能需要迁移。系统会自动处理
+        （常染色体 → X 连锁时，雄性基因型会随机保留一个等位基因）。
+      </div>
+    </div>
+  </section>
+
+
+  <section class="tab-content" id="breed-tab">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>💕 繁殖</h2>
+        <p>选择两只生物作为亲本。理论分布是概率计算结果，实际子代是随机抽样结果。</p>
+      </div>
+      <div class="breed-parents">
+        <div class="parent-slot">
+          <div class="parent-label">亲本 A</div>
+          <select id="parentA"></select>
+          <div class="parent-preview" id="parentAPreview"></div>
+        </div>
+        <div class="heart">💕</div>
+        <div class="parent-slot">
+          <div class="parent-label">亲本 B</div>
+          <select id="parentB"></select>
+          <div class="parent-preview" id="parentBPreview"></div>
+        </div>
+      </div>
+      <div class="breed-controls">
+        <label>后代数量
+          <select id="breedCount">
+            <option value="1">1 只</option>
+            <option value="5" selected>5 只</option>
+            <option value="10">10 只</option>
+            <option value="50">50 只</option>
+          </select>
+        </label>
+        <button class="btn accent big" id="breedBtn">💕 繁殖</button>
+      </div>
+    </div>
+    <div class="panel" id="offspringPanel" style="display:none">
+      <div class="panel-head">
+        <h2>🥚 后代</h2>
+        <p id="offspringSummary"></p>
+      </div>
+      <div class="creature-grid" id="offspringGrid"></div>
+    </div>
+    <div class="panel" id="theoryPanel" style="display:none">
+      <div class="panel-head">
+        <h2>📐 理论分布</h2>
+        <p id="theorySummary"></p>
+      </div>
+      <div id="theoryContent"></div>
+    </div>
+  </section>
+
+
+  <section class="tab-content" id="collection-tab">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📖 生物图鉴</h2>
+        <p>你的所有 Genetica 收藏。点击卡片查看遗传档案卡。</p>
+      </div>
+      <div id="collectionGrid"></div>
+    </div>
+  </section>
+
+
+  <section class="tab-content" id="stats-tab">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>📊 统计</h2>
+        <p>观察你的 Genetica 世界里的性状分布与性别比例。</p>
+      </div>
+      <div id="statsContent"></div>
+    </div>
+  </section>
+
+
+  <div class="footer">Trait Breeder v2.1 · Multi-Species Inheritance · 教学示意工具</div>
+</main>
+
+
+<div class="modal" id="detailModal">
+  <div class="modal-content">
+    <button class="modal-close" id="closeModal">✕</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+/* ============================================================
+   1. 配置与常量
+============================================================ */
+const STORAGE_KEY = 'trait-breeder:state:v2';
+const MAX_CREATURES = 200;
+
+
+let TRAIT_KEYS = ['body','ears','eyes','tail'];
+
+
+// 每个性状的遗传配置
+let TRAITS = {
+  body: {
+    label:'身体颜色', symbol:'B', alleles:['B','b'],
+    inheritance: { mode:'autosomal', dominance:'complete', lethal:null },
+    phenos: {
+      dominant:  { label:'蓝色', color:'#7ea8d4', dark:'#5b8ec2' },
+      recessive: { label:'黄色', color:'#f0c04a', dark:'#d9a82e' },
+      intermediate:{label:'蓝黄色中间色',color:'#b8b36a',dark:'#99945a'}, codominant:{label:'蓝色与黄色同时表达',color:'#9d9b62',dark:'#88864f'}
+    }
+  },
+  ears: {
+    label:'耳朵形状', symbol:'E', alleles:['E','e'],
+    inheritance: { mode:'autosomal', dominance:'complete', lethal:null },
+    phenos: {
+      dominant:  { label:'长耳' },
+      recessive: { label:'短耳' }, intermediate:{label:'中等耳长'}, codominant:{label:'长耳与短耳特征并存'}
+    }
+  },
+  eyes: {
+    label:'眼睛颜色', symbol:'R', alleles:['R','r'],
+    inheritance: { mode:'x-linked', dominance:'complete', lethal:null },
+    phenos: {
+      dominant:  { label:'红眼', color:'#e63946' },
+      recessive: { label:'黑眼', color:'#2b2d42' }, intermediate:{label:'红黑之间',color:'#994b58'}, codominant:{label:'红眼与黑眼特征并存',color:'#8d3447'}
+    }
+  },
+  tail: {
+    label:'尾巴形状', symbol:'T', alleles:['T','t'],
+    inheritance: { mode:'autosomal', dominance:'complete', lethal:null },
+    phenos: {
+      dominant:  { label:'长尾' },
+      recessive: { label:'短尾' }, intermediate:{label:'中等尾长'}, codominant:{label:'长尾与短尾特征并存'}
+    }
+  }
+};
+
+
+// 连锁配置（两基因座）
+let LINKAGE = {
+  'body-ears': {
+    traits:['body','ears'],
+    recombinationRate: 0.2,
+    enabled: false
+  }
+};
+
+// 独立物种配置
+const SPECIES_CONFIGS = {
+  Genetica: { keys:TRAIT_KEYS, traits:TRAITS, linkage:LINKAGE },
+  Florling: {
+    keys:['pattern','antlers','glow','tail'],
+    traits:{
+      pattern:{label:'身体纹理',symbol:'P',alleles:['P','p'],inheritance:{mode:'autosomal',dominance:'complete',lethal:null},phenos:{dominant:{label:'斑点纹',color:'#b88a5a'},recessive:{label:'条纹纹',color:'#d7b47c'}}},
+      antlers:{label:'额角形态',symbol:'A',alleles:['A','a'],inheritance:{mode:'autosomal',dominance:'complete',lethal:null},phenos:{dominant:{label:'双角'},recessive:{label:'无角'}}},
+      glow:{label:'发光能力',symbol:'L',alleles:['L','l'],inheritance:{mode:'autosomal',dominance:'incomplete',lethal:null},phenos:{dominant:{label:'强发光',color:'#75d9a9'},intermediate:{label:'弱发光',color:'#a8dcbf'},recessive:{label:'不发光',color:'#999'}}},
+      tail:{label:'尾部形态',symbol:'T',alleles:['T','t'],inheritance:{mode:'autosomal',dominance:'incomplete',lethal:null},phenos:{dominant:{label:'蓬松尾'},intermediate:{label:'叶片尾'},recessive:{label:'细长尾'}}}
+    }, linkage:{}
+  }
+};
+let activeSpecies='Genetica';
+function activateSpecies(name){
+  activeSpecies=SPECIES_CONFIGS[name]?name:'Genetica';
+  TRAIT_KEYS=SPECIES_CONFIGS[activeSpecies].keys;
+  TRAITS=SPECIES_CONFIGS[activeSpecies].traits;
+  LINKAGE=SPECIES_CONFIGS[activeSpecies].linkage;
+  state.activeRuleTab=TRAIT_KEYS[0];
+  state.studioSelection=Object.fromEntries(TRAIT_KEYS.map(k=>[k,'dominant']));
+  state.studioGenoSelection=Object.fromEntries(TRAIT_KEYS.map(k=>{const a=TRAITS[k].alleles;return [k,a[0]+a[1]];}));
+  state.breedSelection={parentA:null,parentB:null,count:5};
+  state.lastOffspring=[];state.lastTheory=null;
+}
+
+
+
+// 状态
+const state = {
+  schemaVersion:'2.1',
+  activeSpecies:'Genetica',
+  creatures:[],
+  nextCreatureId:1,
+  activeTab:'studio',
+  activeRuleTab:'body',
+  studioMode:'pheno',
+  studioSex:'XX',
+  studioSelection:{
+    body:'dominant', ears:'dominant', eyes:'dominant', tail:'dominant'
+  },
+  studioGenoSelection:{
+    body:'Bb', ears:'Ee', eyes:'Bb', tail:'Tt'  // 眼睛默认 X 连锁雌性
+  },
+  breedSelection:{ parentA:null, parentB:null, count:5 },
+  lastOffspring:[],
+  lastTheory:null
+};
+
+
+/* ============================================================
+   2. 工具
+============================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+function randInt(n){ return Math.floor(Math.random() * n); }
+
+
+/* ============================================================
+   3. 持久化
+============================================================ */
+function saveState(){
+  try {
+    const data = {
+      schemaVersion: state.schemaVersion,
+      activeSpecies,
+      speciesSettings:Object.fromEntries(Object.entries(SPECIES_CONFIGS).map(([n,c])=>[n,{traits:c.traits,linkage:c.linkage}])),
+      creatures: state.creatures,
+      nextCreatureId: state.nextCreatureId,
+      traits: TRAITS,
+      linkage: LINKAGE
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e){ console.warn('保存失败', e); }
+}
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.creatures) state.creatures = data.creatures.map(c=>({...c,species:c.species||'Genetica'}));
+    if (data.activeSpecies) state.activeSpecies=data.activeSpecies;
+    if (data.speciesSettings){ for (const [n,cfg] of Object.entries(data.speciesSettings)){ const base=SPECIES_CONFIGS[n]; if(!base)continue; for(const k of base.keys){if(cfg.traits&&cfg.traits[k])base.traits[k].inheritance={...base.traits[k].inheritance,...(cfg.traits[k].inheritance||{})};} if(cfg.linkage)base.linkage=cfg.linkage; } }
+    if (data.nextCreatureId) state.nextCreatureId = data.nextCreatureId;
+    if (data.traits){
+      for (const k of TRAIT_KEYS){
+        if (data.traits[k]) {
+          TRAITS[k].inheritance = { ...TRAITS[k].inheritance, ...(data.traits[k].inheritance || {}) };
+        }
+      }
+    }
+    if (data.linkage && data.linkage['body-ears']){
+      Object.assign(LINKAGE['body-ears'], data.linkage['body-ears']);
+    }
+  } catch(e){ console.warn('读取失败', e); }
+}
+
+
+/* ============================================================
+   4. 遗传算法核心
+============================================================ */
+
+
+// 判断性状是否被连锁
+function isLinkedTrait(traitKey){
+  for (const [k, L] of Object.entries(LINKAGE)){
+    if (L.enabled && L.traits.includes(traitKey)) return true;
+  }
+  return false;
+}
+function getLinkageGroupFor(traitKey){
+  for (const [k, L] of Object.entries(LINKAGE)){
+    if (L.enabled && L.traits.includes(traitKey)) return { key:k, ...L };
+  }
+  return null;
+}
+
+
+// 给定基因型和性别，返回表现型 key ('dominant' | 'recessive' | 'intermediate' | null)
+function getPhenotypeKey(traitKey, genotype, sex){
+  const t = TRAITS[traitKey];
+  const inh = t.inheritance;
+  const [D, R] = t.alleles;
+  
+  // Y 连锁：女性不表达
+  if (inh.mode === 'y-linked'){
+    if (sex === 'XX') return null;
+    if (!genotype) return null;
+    return genotype === D ? 'dominant' : 'recessive';
+  }
+  
+  // X 连锁雄性：只有 1 个等位基因
+  if (inh.mode === 'x-linked' && sex === 'XY'){
+    if (!genotype) return null;
+    return genotype === D ? 'dominant' : 'recessive';
+  }
+  
+  // 常染色体或 X 连锁雌性
+  if (!genotype || genotype.length < 2) return null;
+  
+  if (inh.dominance === 'complete'){
+    return genotype.includes(D) ? 'dominant' : 'recessive';
+  }
+  if (inh.dominance === 'incomplete'){
+    if (genotype === D + D) return 'dominant';
+    if (genotype === R + R) return 'recessive';
+    return 'intermediate';
+  }
+  if (inh.dominance === 'codominant'){
+    if (genotype === D + D) return 'dominant';
+    if (genotype === R + R) return 'recessive';
+    return 'codominant';
+  }
+  return 'dominant';
+}
+
+
+// 获取表现型标签
+function getPhenoLabel(traitKey, phenotypeKey){
+  const t = TRAITS[traitKey];
+  if (!phenotypeKey) return '—';
+  const p = t.phenos[phenotypeKey];
+  return p ? p.label : '—';
+}
+
+
+// 获得某性状、某性别的基因型选项
+function getGenotypeOptions(traitKey, sex){
+  const t = TRAITS[traitKey];
+  const [D, R] = t.alleles;
+  const inh = t.inheritance;
+  
+  if (inh.mode === 'autosomal'){
+    return [D + D, D + R, R + R];
+  }
+  if (inh.mode === 'x-linked'){
+    if (sex === 'XX') return [D + D, D + R, R + R];
+    return [D, R];
+  }
+  if (inh.mode === 'y-linked'){
+    if (sex === 'XX') return [''];  // 女性没有 Y
+    return [D, R];
+  }
+  return [D + D, D + R, R + R];
+}
+
+
+// 给定表现型和性别，生成符合的基因型（随机）
+function genotypeFromPheno(traitKey, phenoKey, sex){
+  const t = TRAITS[traitKey];
+  const [D, R] = t.alleles;
+  const inh = t.inheritance;
+  const opts = getGenotypeOptions(traitKey, sex);
+  
+  // 过滤符合表现型的选项
+  const matching = opts.filter(g => getPhenotypeKey(traitKey, g, sex) === phenoKey);
+  if (!matching.length) return opts[0];
+  return matching[randInt(matching.length)];
+}
+
+
+// 致死判定
+function isLethal(traitKey, genotype, sex){
+  const t = TRAITS[traitKey];
+  const lethal = t.inheritance.lethal;
+  if (!lethal) return false;
+  if (!lethal.genotypes || !lethal.genotypes.length) return false;
+  return lethal.genotypes.includes(genotype);
+}
+
+
+// 检查整只生物是否致死（按所有性状）
+function checkCreatureLethal(genotypes, sex){
+  for (const k of TRAIT_KEYS){
+    if (isLethal(k, genotypes[k], sex)) return { trait:k, stage:'embryo' };
+  }
+  return null;
+}
+
+
+// 携带状态
+function carrierStatus(traitKey, genotype, sex){
+  const t = TRAITS[traitKey];
+  const [D, R] = t.alleles;
+  const inh = t.inheritance;
+  
+  if (inh.mode === 'y-linked'){
+    if (sex === 'XX') return 'not-applicable';
+    return genotype === R ? 'homozygous-recessive' : 'homozygous-dominant';
+  }
+  if (inh.mode === 'x-linked' && sex === 'XY'){
+    return genotype === R ? 'homozygous-recessive' : 'homozygous-dominant';
+  }
+  if (!genotype || genotype.length < 2) return 'unknown';
+  const a = genotype[0], b = genotype[1];
+  if (a === D && b === D) return 'homozygous-dominant';
+  if (a === R && b === R) return 'homozygous-recessive';
+  return 'carrier';
+}
+
+
+/* ============================================================
+   5. 配子生成（核心算法）
+============================================================ */
+
+
+// 生成配子数组（枚举所有可能性）
+// role: 'sperm' | 'egg'
+function enumerateGametes(creature, role){
+  const sex = creature.sex;
+  // 决定性别染色体
+  let sexChrDist;
+  if (role === 'sperm'){
+    if (sex === 'XY') sexChrDist = [{ chr:'X', prob:0.5 }, { chr:'Y', prob:0.5 }];
+    else sexChrDist = [{ chr:'X', prob:1 }];  // 理论上不会发生
+  } else {
+    sexChrDist = [{ chr:'X', prob:1 }];
+  }
+  
+  const allGametes = [];
+  
+  for (const { chr, prob: sexProb } of sexChrDist){
+    // 收集每个遗传单元的配子选项
+    const units = [];
+    
+    // 独立性状（非连锁）
+    for (const key of TRAIT_KEYS){
+      if (isLinkedTrait(key)) continue;
+      const t = TRAITS[key];
+      const g = creature.genotypes[key] || '';
+      const inh = t.inheritance;
+      
+      if (inh.mode === 'autosomal'){
+        if (g.length === 2){
+          if (g[0] === g[1]) units.push({ key, isLink:false, options:[{ allele:g[0], prob:1 }] });
+          else units.push({ key, isLink:false, options:[
+            { allele:g[0], prob:0.5 }, { allele:g[1], prob:0.5 }
+          ]});
+        } else {
+          units.push({ key, isLink:false, options:[{ allele:g || t.alleles[0], prob:1 }] });
+        }
+      } else if (inh.mode === 'x-linked'){
+        if (role === 'sperm'){
+          if (chr === 'X'){
+            // 传 X：父亲的 X 等位基因
+            if (sex === 'XY' && g.length === 1){
+              units.push({ key, isLink:false, options:[{ allele:g, prob:1 }] });
+            } else if (sex === 'XX' && g.length === 2){
+              // 理论上 XX 不产 sperm，但保险处理
+              units.push({ key, isLink:false, options:[
+                { allele:g[0], prob:0.5 }, { allele:g[1], prob:0.5 }
+              ]});
+            } else {
+              units.push({ key, isLink:false, options:[{ allele:null, prob:1 }] });
+            }
+          } else {
+            // 传 Y：不携带 X 连锁等位基因
+            units.push({ key, isLink:false, options:[{ allele:null, prob:1 }] });
+          }
+        } else {
+          // egg：母本传 X
+          if (sex === 'XX' && g.length === 2){
+            if (g[0] === g[1]) units.push({ key, isLink:false, options:[{ allele:g[0], prob:1 }] });
+            else units.push({ key, isLink:false, options:[
+              { allele:g[0], prob:0.5 }, { allele:g[1], prob:0.5 }
+            ]});
+          } else {
+            units.push({ key, isLink:false, options:[{ allele:g || t.alleles[0], prob:1 }] });
+          }
+        }
+      } else if (inh.mode === 'y-linked'){
+        if (role === 'sperm' && chr === 'Y'){
+          units.push({ key, isLink:false, options:[{ allele:g || t.alleles[0], prob:1 }] });
+        } else {
+          units.push({ key, isLink:false, options:[{ allele:null, prob:1 }] });
+        }
+      }
+    }
+    
+    // 连锁组
+    for (const [k, L] of Object.entries(LINKAGE)){
+      if (!L.enabled) continue;
+      const hap = creature.haplotypes && creature.haplotypes[k];
+      if (!hap || hap.length !== 2){
+        // 没有单倍型信息，用等位基因构造
+        const [t1, t2] = L.traits;
+        const g1 = creature.genotypes[t1] || '';
+        const g2 = creature.genotypes[t2] || '';
+        if (g1.length === 2 && g2.length === 2){
+          // 默认顺式（假设第一个等位基因在一条染色体上）
+          const h1 = g1[0] + g2[0];
+          const h2 = g1[1] + g2[1];
+          const r = L.recombinationRate || 0;
+          const gList = [];
+          if (h1 === h2){
+            gList.push({ hap:h1, prob:1 });
+          } else {
+            gList.push({ hap:h1, prob:(1-r)/2 });
+            gList.push({ hap:h2, prob:(1-r)/2 });
+            const r1 = h1[0] + h2[1];
+            const r2 = h2[0] + h1[1];
+            if (r1 !== h1 && r1 !== h2) gList.push({ hap:r1, prob:r/2 });
+            if (r2 !== h1 && r2 !== h2 && r2 !== r1) gList.push({ hap:r2, prob:r/2 });
+          }
+          units.push({ key:k, isLink:true, options:gList });
+        }
+        continue;
+      }
+      const [h1, h2] = hap;
+      const r = L.recombinationRate || 0;
+      const gList = [];
+      if (h1 === h2){
+        gList.push({ hap:h1, prob:1 });
+      } else {
+        gList.push({ hap:h1, prob:(1-r)/2 });
+        gList.push({ hap:h2, prob:(1-r)/2 });
+        const r1 = h1[0] + h2[1];
+        const r2 = h2[0] + h1[1];
+        if (r1 !== h1 && r1 !== h2) gList.push({ hap:r1, prob:r/2 });
+        if (r2 !== h1 && r2 !== h2 && r2 !== r1) gList.push({ hap:r2, prob:r/2 });
+      }
+      units.push({ key:k, isLink:true, options:gList });
+    }
+    
+    // 组合所有 units
+    if (!units.length){
+      allGametes.push({ traits:{}, haplotypes:{}, sexChr:chr, prob:sexProb });
+      continue;
+    }
+    
+    let combos = [{ traits:{}, haplotypes:{}, prob:sexProb }];
+    for (const unit of units){
+      const newCombos = [];
+      for (const c of combos){
+        for (const opt of unit.options){
+          const nc = { traits:{...c.traits}, haplotypes:{...c.haplotypes}, prob:c.prob * opt.prob };
+          if (unit.isLink){
+            nc.haplotypes[unit.key] = opt.hap;
+          } else {
+            nc.traits[unit.key] = opt.allele;
+          }
+          newCombos.push(nc);
+        }
+      }
+      combos = newCombos;
+    }
+    
+    for (const c of combos){
+      c.sexChr = chr;
+      allGametes.push(c);
+    }
+  }
+  
+  // 归一化（确保概率和为 1）
+  const total = allGametes.reduce((s, g) => s + g.prob, 0);
+  if (total > 0) allGametes.forEach(g => g.prob /= total);
+  
+  return allGametes;
+}
+
+
+// 融合精子与卵子 → 子代
+function fuseGametes(sperm, egg){
+  const childSex = sperm.sexChr === 'Y' ? 'XY' : 'XX';
+  const childGenotypes = {};
+  const childHaplotypes = {};
+  
+  // 独立性状
+  for (const key of TRAIT_KEYS){
+    if (isLinkedTrait(key)) continue;
+    const t = TRAITS[key];
+    const inh = t.inheritance;
+    const s = sperm.traits[key];
+    const e = egg.traits[key];
+    
+    if (inh.mode === 'autosomal'){
+      if (s !== null && s !== undefined && e !== null && e !== undefined){
+        childGenotypes[key] = [s, e].sort((a,b) => t.alleles.indexOf(a) - t.alleles.indexOf(b)).join('');
+      } else {
+        childGenotypes[key] = '';
+      }
+    } else if (inh.mode === 'x-linked'){
+      if (childSex === 'XX'){
+        if (s !== null && s !== undefined && e !== null && e !== undefined){
+          childGenotypes[key] = [s, e].sort((a,b) => t.alleles.indexOf(a) - t.alleles.indexOf(b)).join('');
+        } else {
+          childGenotypes[key] = '';
+        }
+      } else {
+        // XY：只有母亲传 X
+        childGenotypes[key] = (e !== null && e !== undefined) ? e : '';
+      }
+    } else if (inh.mode === 'y-linked'){
+      if (childSex === 'XY'){
+        childGenotypes[key] = (s !== null && s !== undefined) ? s : '';
+      } else {
+        childGenotypes[key] = '';
+      }
+    }
+  }
+  
+  // 连锁
+  for (const [k, L] of Object.entries(LINKAGE)){
+    if (!L.enabled) continue;
+    const s = sperm.haplotypes[k];
+    const e = egg.haplotypes[k];
+    if (s && e){
+      childHaplotypes[k] = [s, e].sort();
+      const [t1, t2] = L.traits;
+      childGenotypes[t1] = [s[0], e[0]].sort((a,b) => TRAITS[t1].alleles.indexOf(a) - TRAITS[t1].alleles.indexOf(b)).join('');
+      childGenotypes[t2] = [s[1], e[1]].sort((a,b) => TRAITS[t2].alleles.indexOf(a) - TRAITS[t2].alleles.indexOf(b)).join('');
+    }
+  }
+  
+  return { sex:childSex, genotypes:childGenotypes, haplotypes:childHaplotypes };
+}
+
+
+// 理论分布
+function computeTheoretical(pa, pb){
+  const spermList = enumerateGametes(pb, 'sperm');
+  const eggList = enumerateGametes(pa, 'egg');
+  
+  const dist = new Map();
+  
+  for (const s of spermList){
+    for (const e of eggList){
+      const child = fuseGametes(s, e);
+      const lethal = checkCreatureLethal(child.genotypes, child.sex);
+      
+      const key = child.sex + '|' + TRAIT_KEYS.map(k => `${k}:${child.genotypes[k]}`).join('|') + '|' + JSON.stringify(child.haplotypes || {});
+      const prob = s.prob * e.prob;
+      
+      if (!dist.has(key)){
+        dist.set(key, {
+          sex: child.sex,
+          genotypes: child.genotypes,
+          haplotypes: child.haplotypes,
+          lethal: !!lethal,
+          lethalTrait: lethal ? lethal.trait : null,
+          probability: 0
+        });
+      }
+      dist.get(key).probability += prob;
+    }
+  }
+  
+  return [...dist.values()].sort((a, b) => b.probability - a.probability);
+}
+
+
+// 随机抽样
+function sampleWeighted(list){
+  const total = list.reduce((s, x) => s + x.prob, 0);
+  if (total <= 0) return list[0];
+  let r = Math.random() * total;
+  for (const x of list){ r -= x.prob; if (r <= 0) return x; }
+  return list[list.length - 1];
+}
+
+
+function sampleOffspring(pa, pb, count){
+  const spermList = enumerateGametes(pb, 'sperm');
+  const eggList = enumerateGametes(pa, 'egg');
+  const offspring = [];
+  
+  for (let i = 0; i < count; i++){
+    const s = sampleWeighted(spermList);
+    const e = sampleWeighted(eggList);
+    const child = fuseGametes(s, e);
+    const lethal = checkCreatureLethal(child.genotypes, child.sex);
+    offspring.push({
+      sex: child.sex,
+      genotypes: child.genotypes,
+      haplotypes: child.haplotypes,
+      lethal: !!lethal,
+      lethalTrait: lethal ? lethal.trait : null
+    });
+  }
+  return offspring;
+}
+
+
+/* ============================================================
+   6. 生物管理
+============================================================ */
+function makeCreature(genotypes, opts = {}){
+  const id = state.nextCreatureId++;
+  const num = String(id).padStart(3, '0');
+  const creature = {
+    id: 'g-' + String(id).padStart(5, '0'),
+    species: activeSpecies,
+    name: opts.name || `${activeSpecies} #${num}`,
+    sex: opts.sex || 'XX',
+    generation: opts.generation || 1,
+    parents: opts.parents || [],
+    genotypes: { ...genotypes },
+    haplotypes: opts.haplotypes ? { ...opts.haplotypes } : null,
+    createdAt: Date.now()
+  };
+  state.creatures.push(creature);
+  if (state.creatures.length > MAX_CREATURES) state.creatures.shift();
+  return creature;
+}
+
+
+function findCreature(id){ return state.creatures.find(c => c.id === id); }
+function deleteCreature(id){
+  const c = findCreature(id);
+  if (!c) return;
+  if (!confirm(`删除 ${c.name}？`)) return;
+  state.creatures = state.creatures.filter(x => x.id !== id);
+  if (state.breedSelection.parentA === id) state.breedSelection.parentA = null;
+  if (state.breedSelection.parentB === id) state.breedSelection.parentB = null;
+  saveState();
+  renderAll();
+  toast('已删除');
+}
+
+
+/* ============================================================
+   7. 表现型摘要
+============================================================ */
+function phenoSummary(c, sex){
+  const s = sex || c.sex;
+  return TRAIT_KEYS.map(k => {
+    const pk = getPhenotypeKey(k, c.genotypes[k], s);
+    return getPhenoLabel(k, pk);
+  }).join(' · ');
+}
+function genoSummary(c){
+  return TRAIT_KEYS.map(k => `${TRAITS[k].symbol}:${c.genotypes[k] || '—'}`).join(' · ');
+}
+
+
+/* ============================================================
+   8. SVG 渲染
+============================================================ */
+function createCreatureSVG(c, opts = {}){
+  const size = opts.size || 110;
+  if ((c.species||'Genetica')==='Florling') return createFlorlingSVG(c,size);
+  const sex = c.sex || 'XX';
+  const bodyPheno = getPhenotypeKey('body', c.genotypes.body, sex);
+  const eyesPheno = getPhenotypeKey('eyes', c.genotypes.eyes, sex);
+  const bodyColor = bodyPheno ? TRAITS.body.phenos[bodyPheno].color : '#ccc';
+  const bodyDark = bodyPheno ? TRAITS.body.phenos[bodyPheno].dark : '#aaa';
+  const eyeColor = eyesPheno ? TRAITS.eyes.phenos[eyesPheno].color : '#666';
+  const earsPheno = getPhenotypeKey('ears', c.genotypes.ears, sex);
+  const tailPheno = getPhenotypeKey('tail', c.genotypes.tail, sex);
+  
+  let tailSvg;
+  if (tailPheno === 'dominant'){
+    tailSvg = `<ellipse cx="108" cy="100" rx="10" ry="22" fill="${bodyColor}" transform="rotate(20 108 100)"/>`;
+  } else {
+    tailSvg = `<ellipse cx="104" cy="100" rx="8" ry="10" fill="${bodyColor}" transform="rotate(20 104 100)"/>`;
+  }
+  
+  let earsSvg;
+  if (earsPheno === 'dominant'){
+    earsSvg = `
+      <ellipse cx="42" cy="30" rx="9" ry="26" fill="${bodyColor}" transform="rotate(-18 42 30)"/>
+      <ellipse cx="88" cy="30" rx="9" ry="26" fill="${bodyColor}" transform="rotate(18 88 30)"/>
+    `;
+  } else {
+    earsSvg = `
+      <ellipse cx="44" cy="52" rx="8" ry="14" fill="${bodyColor}" transform="rotate(-18 44 52)"/>
+      <ellipse cx="86" cy="52" rx="8" ry="14" fill="${bodyColor}" transform="rotate(18 86 52)"/>
+    `;
+  }
+  
+  return `<svg viewBox="0 0 130 140" xmlns="http://www.w3.org/2000/svg" style="width:${size}px;height:${Math.round(size*140/130)}px;display:block" aria-hidden="true">
+    ${tailSvg}
+    <ellipse cx="65" cy="90" rx="36" ry="40" fill="${bodyColor}"/>
+    <ellipse cx="65" cy="96" rx="22" ry="26" fill="${bodyDark}" opacity="0.12"/>
+    ${earsSvg}
+    <circle cx="50" cy="88" r="7" fill="${eyeColor}"/>
+    <circle cx="80" cy="88" r="7" fill="${eyeColor}"/>
+    <circle cx="52" cy="86" r="2.5" fill="white" opacity="0.75"/>
+    <circle cx="82" cy="86" r="2.5" fill="white" opacity="0.75"/>
+    <ellipse cx="38" cy="100" rx="5" ry="3" fill="#f4978e" opacity="0.55"/>
+    <ellipse cx="92" cy="100" rx="5" ry="3" fill="#f4978e" opacity="0.55"/>
+    <path d="M58 103 Q65 108 72 103" stroke="#4a3b32" fill="none" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+
+
+function createFlorlingSVG(c, size=110){
+  const g=c.genotypes||{}, sex=c.sex||'XX';
+  const p=getPhenotypeKey('pattern',g.pattern,sex), a=getPhenotypeKey('antlers',g.antlers,sex);
+  const l=getPhenotypeKey('glow',g.glow,sex), t=getPhenotypeKey('tail',g.tail,sex);
+  const coat=p==='dominant'?'#b88a5a':'#d7b47c';
+  const tail=t==='dominant'?'<path d="M103 91 Q132 68 130 49 Q150 72 132 98 Q119 109 103 100Z" fill="#b88a5a"/>':t==='intermediate'?'<path d="M104 94 Q128 82 139 66 Q137 93 117 108Z" fill="#78a96b"/>':'<path d="M105 96 Q130 104 139 117" stroke="#b88a5a" stroke-width="7" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 150 140" xmlns="http://www.w3.org/2000/svg" style="width:${size}px;height:${Math.round(size*140/150)}px;display:block" aria-hidden="true">
+  ${tail}<path d="M30 74 Q10 47 18 28 Q40 40 44 65Z M75 57 Q81 31 100 24 Q106 47 91 65Z" fill="#78a96b"/>
+  ${a==='dominant'?'<path d="M64 47 L57 22 L48 15 M57 22 L62 10 M83 47 L91 22 L101 15 M91 22 L87 10" stroke="#8a6547" stroke-width="5" fill="none" stroke-linecap="round"/>':''}
+  <ellipse cx="73" cy="88" rx="47" ry="29" fill="${coat}" stroke="#8b684d" stroke-width="2"/>
+  <path d="${p==='dominant'?'M43 74 Q49 67 54 74 Q54 82 47 83Z M72 91 Q79 83 84 91 Q82 99 75 99Z M92 72 Q99 66 103 74 Q100 81 94 81Z':'M35 80 Q48 73 59 80 M68 102 Q82 94 94 101 M85 73 Q97 66 109 72'}" fill="none" stroke="#805b42" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="111" cy="69" rx="25" ry="23" fill="${coat}" stroke="#8b684d" stroke-width="2"/>
+  <path d="M93 54 Q80 35 87 25 Q103 34 104 53Z M116 51 Q124 31 137 30 Q137 48 125 58Z" fill="#6e9e69"/>
+  <circle cx="119" cy="66" r="3.5" fill="#3b332d"/><ellipse cx="135" cy="77" rx="5" ry="3" fill="#4a3b32"/>
+  <path d="M45 110 L42 130 M69 112 L68 131 M91 110 L95 129" stroke="#8b684d" stroke-width="7" stroke-linecap="round"/>
+  ${l==='recessive'?'':`<circle cx="73" cy="87" r="${l==='dominant'?33:23}" fill="${l==='dominant'?'#70e8b5':'#b8e8cf'}" opacity="${l==='dominant'?.22:.13}"/>`}
+  </svg>`;
+}
+
+/* ============================================================
+   9. 工作室渲染
+============================================================ */
+function renderStudio(){
+  const sexPicker = $('#sexPicker');
+  sexPicker.innerHTML = ['XX','XY'].map(s => 
+    `<button class="${state.studioSex === s ? 'selected' : ''}" data-sex="${s}">${s === 'XX' ? '♀ XX（雌性）' : '♂ XY（雄性）'}</button>`
+  ).join('');
+  
+  const form = $('#studioForm');
+  const mode = state.studioMode;
+  let html = '';
+  
+  for (const k of TRAIT_KEYS){
+    const t = TRAITS[k];
+    html += `<div class="trait-field" data-trait="${k}"><label>${t.label}</label><div class="trait-options">`;
+    if (mode === 'pheno'){
+      const phenoKeys = Object.keys(t.phenos);
+      for (const pk of phenoKeys){
+        const selected = state.studioSelection[k] === pk;
+        html += `<button class="trait-opt${selected ? ' selected' : ''}" data-opt="${pk}">${t.phenos[pk].label}</button>`;
+      }
+    } else {
+      const opts = getGenotypeOptions(k, state.studioSex);
+      for (const g of opts){
+        const display = g || '—';
+        const selected = state.studioGenoSelection[k] === g;
+        html += `<button class="trait-opt${selected ? ' selected' : ''}" data-opt="${g}">${display}</button>`;
+      }
+    }
+    html += `</div></div>`;
+  }
+  form.innerHTML = html;
+  
+  // 预览
+  let previewGenos = {};
+  if (mode === 'pheno'){
+    for (const k of TRAIT_KEYS){
+      previewGenos[k] = genotypeFromPheno(k, state.studioSelection[k], state.studioSex);
+    }
+  } else {
+    // 检查基因型是否与当前性别兼容
+    for (const k of TRAIT_KEYS){
+      const opts = getGenotypeOptions(k, state.studioSex);
+      const sel = state.studioGenoSelection[k];
+      previewGenos[k] = opts.includes(sel) ? sel : opts[0];
+    }
+  }
+  previewGenos._sex = state.studioSex;
+  previewGenos._genotypes = previewGenos;
+  
+  const previewCreature = { species: activeSpecies, sex: state.studioSex, genotypes: previewGenos };
+  $('#studioSVG').innerHTML = createCreatureSVG(previewCreature, { size: 160 });
+  $('#studioPhenoSummary').textContent = phenoSummary(previewCreature);
+  $('#studioGenoSummary').textContent = mode === 'pheno'
+    ? '系统随机分配符合表现的基因型（点创建时生成）'
+    : genoSummary(previewCreature);
+}
+
+
+/* ============================================================
+   10. 遗传规则面板
+============================================================ */
+function renderRules(){
+  const tabs = $('#ruleTabs');
+  tabs.innerHTML = TRAIT_KEYS.map(k => {
+    const t = TRAITS[k];
+    const modeLabel = t.inheritance.mode === 'autosomal' ? '常染色体' :
+                      t.inheritance.mode === 'x-linked' ? 'X 连锁' : 'Y 连锁';
+    return `<button class="rule-tab ${state.activeRuleTab === k ? 'active' : ''}" data-rule-tab="${k}">${t.label} <small style="opacity:.6;font-weight:400">${modeLabel}</small></button>`;
+  }).join('');
+  
+  const k = state.activeRuleTab;
+  const t = TRAITS[k];
+  const inh = t.inheritance;
+  
+  let html = `<div class="rule-row">
+    <label>遗传模式</label>
+    <select id="ruleMode">
+      <option value="autosomal" ${inh.mode === 'autosomal' ? 'selected' : ''}>常染色体</option>
+      <option value="x-linked" ${inh.mode === 'x-linked' ? 'selected' : ''}>X 连锁（伴性）</option>
+      <option value="y-linked" ${inh.mode === 'y-linked' ? 'selected' : ''}>Y 连锁</option>
+    </select>
+  </div>`;
+  
+  html += `<div class="rule-row">
+    <label>显性关系</label>
+    <select id="ruleDom" ${inh.mode !== 'autosomal' && inh.mode !== 'x-linked' ? 'disabled' : ''}>
+      <option value="complete" ${inh.dominance === 'complete' ? 'selected' : ''}>完全显性</option>
+      <option value="incomplete" ${inh.dominance === 'incomplete' ? 'selected' : ''}>不完全显性</option>
+      <option value="codominant" ${inh.dominance === 'codominant' ? 'selected' : ''}>共显性</option>
+    </select>
+  </div>`;
+  
+  // 致死规则
+  html += `<div class="rule-row">
+    <label>致死规则</label>
+    <div>
+      <select id="ruleLethalType">
+        <option value="">无致死</option>
+        <option value="recessive-homozygous">隐性纯合致死</option>
+        <option value="dominant-homozygous">显性纯合致死</option>
+        <option value="heterozygous">杂合致死</option>
+        <option value="custom">自定义</option>
+      </select>
+    </div>
+  </div>`;
+  
+  if (inh.lethal && inh.lethal.genotypes && inh.lethal.genotypes.length){
+    html += `<div class="rule-row">
+      <label>致死基因型</label>
+      <div>
+        <div class="lethal-list">
+          ${inh.lethal.genotypes.map(g => `<span class="lethal-chip">${esc(g)} <button data-remove-lethal="${esc(g)}">✕</button></span>`).join('')}
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px">
+          <input type="text" id="lethalAddInput" placeholder="输入基因型，如 bb" style="flex:1;border:2px solid var(--border);background:var(--panel);border-radius:8px;padding:6px 8px;font-size:12px">
+          <button class="btn sm" id="lethalAddBtn">添加</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  
+  html += `<div class="rule-help">
+    <b>说明：</b>${inh.mode === 'autosomal' ? '常染色体遵循孟德尔遗传。' : ''}
+    ${inh.mode === 'x-linked' ? 'X 连锁：母本向所有子代传 X；父本向女儿传 X，向儿子传 Y。雄性只有一个 X。' : ''}
+    ${inh.mode === 'y-linked' ? 'Y 连锁：只沿父系传递，女性不表达。' : ''}
+    致死规则在胚胎期判定，致死后代不计入存活。
+  </div>`;
+  
+  // 连锁配置：仅展示当前物种实际定义的连锁组
+  const linkageGroups = Object.entries(LINKAGE || {});
+  html += `<hr style="border:none;border-top:1px dashed var(--border);margin:16px 0">`;
+  html += `<h3 style="margin-bottom:12px">🔗 连锁遗传</h3>`;
+  if (!linkageGroups.length) {
+    html += `<div class="rule-help">当前物种暂未配置连锁基因座。Florling 的四种性状目前按独立遗传处理。</div>`;
+  } else {
+    for (const [linkKey, L] of linkageGroups) {
+      const groupName = L.traits.map(key => TRAITS[key]?.label || key).join('—');
+      html += `<div class="rule-row">
+        <label>启用 ${esc(groupName)} 连锁</label>
+        <div><input type="checkbox" data-link-enabled="${esc(linkKey)}" ${L.enabled ? 'checked' : ''} style="width:18px;height:18px"></div>
+      </div>`;
+      html += `<div class="rule-row">
+        <label>重组率</label>
+        <div>
+          <input type="number" data-link-rate="${esc(linkKey)}" min="0" max="0.5" step="0.05" value="${Number(L.recombinationRate ?? 0)}" style="width:100%" ${L.enabled ? '' : 'disabled'}>
+          <div class="rule-help">0 = 完全连锁；0.5 = 独立分配。重组率 0.2 表示亲本型 80%、重组型 20%。</div>
+        </div>
+      </div>`;
+    }
+  }
+
+  $('#ruleBody').innerHTML = html;
+  
+  // 初始化致死类型下拉的选中状态
+  const lethalTypeSel = $('#ruleLethalType');
+  if (!inh.lethal){
+    lethalTypeSel.value = '';
+  } else if (inh.lethal.type){
+    lethalTypeSel.value = inh.lethal.type;
+  }
+}
+
+
+/* ============================================================
+   11. 繁殖渲染
+============================================================ */
+function renderBreedSelectors(){
+  const selA = $('#parentA'), selB = $('#parentB');
+  const valA = state.breedSelection.parentA, valB = state.breedSelection.parentB;
+  
+  const speciesCreatures=state.creatures.filter(c=>(c.species||'Genetica')===activeSpecies);
+  const opts = speciesCreatures.map(c => {
+    const p = phenoSummary(c);
+    const sexIcon = c.sex === 'XX' ? '♀' : '♂';
+    return `<option value="${c.id}">${sexIcon} ${esc(c.name)} · ${esc(p)}</option>`;
+  }).join('');
+  
+  selA.innerHTML = `<option value="">— 选择亲本 A —</option>` + speciesCreatures.map(c => {
+    const p = phenoSummary(c);
+    const sexIcon = c.sex === 'XX' ? '♀' : '♂';
+    return `<option value="${c.id}" ${c.id === valA ? 'selected' : ''}>${sexIcon} ${esc(c.name)} · ${esc(p)}</option>`;
+  }).join('');
+  selB.innerHTML = `<option value="">— 选择亲本 B —</option>` + speciesCreatures.map(c => {
+    const p = phenoSummary(c);
+    const sexIcon = c.sex === 'XX' ? '♀' : '♂';
+    return `<option value="${c.id}" ${c.id === valB ? 'selected' : ''}>${sexIcon} ${esc(c.name)} · ${esc(p)}</option>`;
+  }).join('');
+  
+  renderParentPreview('A');
+  renderParentPreview('B');
+}
+
+
+function renderParentPreview(which){
+  const id = which === 'A' ? state.breedSelection.parentA : state.breedSelection.parentB;
+  const box = which === 'A' ? $('#parentAPreview') : $('#parentBPreview');
+  if (!id){ box.innerHTML = `<span style="color:var(--muted);font-size:13px">未选择</span>`; return; }
+  const c = findCreature(id);
+  if (!c){ box.innerHTML = ''; return; }
+  const sexIcon = c.sex === 'XX' ? '♀' : '♂';
+  box.innerHTML = `
+    ${createCreatureSVG(c, { size: 64 })}
+    <div>
+      <div class="pheno-mini">${sexIcon} ${esc(phenoSummary(c))}</div>
+      <div class="geno-mini">${esc(genoSummary(c))}</div>
+    </div>
+  `;
+}
+
+
+function renderOffspring(){
+  const panel = $('#offspringPanel');
+  const grid = $('#offspringGrid');
+  const summary = $('#offspringSummary');
+  if (!state.lastOffspring.length){
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+  const aliveCount = state.lastOffspring.filter(c => !c._lethal).length;
+  const lethalCount = state.lastOffspring.length - aliveCount;
+  summary.textContent = `受精 ${state.lastOffspring.length} 只，存活 ${aliveCount} 只，致死 ${lethalCount} 只。存活后代已进入图鉴。`;
+  grid.innerHTML = state.lastOffspring.filter(c => !c._lethal).map(c => renderCreatureCard(c, { compact: true })).join('');
+}
+
+
+/* ============================================================
+   12. 理论分布渲染
+============================================================ */
+function renderTheory(){
+  const panel = $('#theoryPanel');
+  const summary = $('#theorySummary');
+  const content = $('#theoryContent');
+  if (!state.lastTheory){
+    panel.style.display = 'none';
+    return;
+  }
+  panel.style.display = 'block';
+  const dist = state.lastTheory;
+  const total = dist.reduce((s, d) => s + d.probability, 0);
+  const aliveDist = dist.filter(d => !d.lethal);
+  const lethalDist = dist.filter(d => d.lethal);
+  const aliveProb = aliveDist.reduce((s, d) => s + d.probability, 0);
+  
+  summary.textContent = `基于亲本基因型的理论计算（非实际子代）。存活概率 ${(aliveProb * 100).toFixed(2)}%，致死概率 ${((1 - aliveProb) * 100).toFixed(2)}%。`;
+  
+  let html = `<div class="theory-box"><h3>存活后代分布（归一化到 100%）</h3>`;
+  if (!aliveDist.length){
+    html += `<div class="empty">没有存活后代（全部致死）。</div>`;
+  } else {
+    html += `<table class="theory-table"><thead><tr>
+      <th>性别</th><th>基因型</th><th>表现型</th><th style="text-align:right">占存活</th>
+    </tr></thead><tbody>`;
+    const aliveTotal = aliveProb;
+    for (const d of aliveDist){
+      const c = { sex:d.sex, genotypes:d.genotypes };
+      html += `<tr>
+        <td>${d.sex === 'XX' ? '♀ XX' : '♂ XY'}</td>
+        <td class="mono">${esc(genoSummary(c))}</td>
+        <td>${esc(phenoSummary(c))}</td>
+        <td class="num">${((d.probability / aliveTotal) * 100).toFixed(2)}%</td>
+      </tr>`;
+    }
+    html += `</tbody></table>`;
+  }
+  html += `</div>`;
+  
+  if (lethalDist.length){
+    html += `<div class="theory-box" style="margin-top:12px"><h3>致死分布（胚胎期）</h3>
+      <table class="theory-table"><thead><tr>
+        <th>性别</th><th>基因型</th><th>致死位点</th><th style="text-align:right">概率</th>
+      </tr></thead><tbody>`;
+    for (const d of lethalDist){
+      const c = { sex:d.sex, genotypes:d.genotypes };
+      html += `<tr class="lethal-row">
+        <td>${d.sex === 'XX' ? '♀ XX' : '♂ XY'}</td>
+        <td class="mono">${esc(genoSummary(c))}</td>
+        <td>${d.lethalTrait ? TRAITS[d.lethalTrait].label : '—'}</td>
+        <td class="num">${(d.probability * 100).toFixed(2)}%</td>
+      </tr>`;
+    }
+    html += `</tbody></table></div>`;
+  }
+  
+  // 性别比例
+  const sexCount = { XX:0, XY:0 };
+  for (const d of dist) sexCount[d.sex] += d.probability;
+  html += `<div class="theory-box" style="margin-top:12px"><h3>性别比例</h3>
+    <table class="theory-table"><thead><tr><th>性别</th><th style="text-align:right">概率</th></tr></thead><tbody>
+      <tr><td>♀ XX</td><td class="num">${(sexCount.XX * 100).toFixed(2)}%</td></tr>
+      <tr><td>♂ XY</td><td class="num">${(sexCount.XY * 100).toFixed(2)}%</td></tr>
+    </tbody></table></div>`;
+  
+  content.innerHTML = html;
+}
+
+
+/* ============================================================
+   13. 图鉴渲染
+============================================================ */
+function renderCollection(){
+  const box = $('#collectionGrid');
+  const visible=state.creatures.filter(c=>(c.species||'Genetica')===activeSpecies);
+  if (!visible.length){box.innerHTML=`<div class="empty"><div class="empty-icon">🥚</div>还没有 ${activeSpecies}。去「工作室」创造第一只吧！</div>`;return;}
+  const sorted=[...visible].sort((a,b)=>b.createdAt-a.createdAt);
+  box.innerHTML = `<div class="creature-grid">${sorted.map(c => renderCreatureCard(c)).join('')}</div>`;
+}
+
+
+function renderCreatureCard(c, opts = {}){
+  const sex = c.sex || 'XX';
+  const statuses = TRAIT_KEYS.map(k => carrierStatus(k, c.genotypes[k], sex));
+  const hasCarrier = statuses.includes('carrier');
+  const sexIcon = sex === 'XX' ? '♀' : '♂';
+  let badge = '';
+  if (hasCarrier) badge = `<span class="creature-badge carrier">携带隐性</span>`;
+  else badge = `<span class="creature-badge">纯合</span>`;
+  
+  const genText = c.generation === 1 ? '第 1 代' : `第 ${c.generation} 代`;
+  
+  return `<div class="creature-card" data-creature="${c.id}">
+    <div class="creature-svg-wrap">${createCreatureSVG(c, { size: opts.compact ? 80 : 110 })}</div>
+    <div class="creature-name"><span class="sex-icon">${sexIcon}</span>${esc(c.name)}</div>
+    <div class="creature-pheno">${esc(phenoSummary(c))}</div>
+    <div class="creature-geno">${esc(genoSummary(c))}</div>
+    <div class="creature-meta">
+      <span>${genText} · ${sex}</span>
+      ${badge}
+    </div>
+    <div class="creature-actions">
+      <button data-action="detail" data-creature="${c.id}">详情</button>
+      <button data-action="delete" data-creature="${c.id}" class="danger">删除</button>
+    </div>
+  </div>`;
+}
+
+
+/* ============================================================
+   14. 统计渲染
+============================================================ */
+function renderStats(){
+  const box = $('#statsContent');
+  const visible=state.creatures.filter(c=>(c.species||'Genetica')===activeSpecies);
+  if (!visible.length){box.innerHTML=`<div class="empty"><div class="empty-icon">📊</div>还没有 ${activeSpecies} 数据。先去创造几只吧。</div>`;return;}
+  const total=visible.length;const sexCounts={XX:0,XY:0};for(const c of visible)sexCounts[c.sex||'XX']++;
+  
+  let html = `<div class="stat-total">
+    <div><div class="num">${total}</div><div class="lbl">总数</div></div>
+    <div><div class="num">${sexCounts.XX}</div><div class="lbl">♀ XX</div></div>
+    <div><div class="num">${sexCounts.XY}</div><div class="lbl">♂ XY</div></div>
+  </div>`;
+  
+  html += `<div class="stat-grid">`;
+  for (const k of TRAIT_KEYS){
+    const t = TRAITS[k];
+    const counts = {};
+    for (const pk of Object.keys(t.phenos)) counts[pk] = 0;
+    for (const c of visible){
+      const pk = getPhenotypeKey(k, c.genotypes[k], c.sex || 'XX');
+      if (pk && counts[pk] !== undefined) counts[pk]++;
+    }
+    html += `<div class="stat-card"><h3>${t.label} <small style="color:var(--muted);font-weight:400">${modeLabel(t.inheritance.mode)}</small></h3>`;
+    for (const pk of Object.keys(t.phenos)){
+      const pct = total ? Math.round(counts[pk] / total * 100) : 0;
+      const color = t.phenos[pk].color || '#7fb069';
+      html += `<div class="stat-row">
+        <span class="stat-label">${t.phenos[pk].label}</span>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+        <span class="stat-value">${pct}%</span>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+  box.innerHTML = html;
+}
+
+
+function modeLabel(mode){
+  return mode === 'autosomal' ? '常染色体' : mode === 'x-linked' ? 'X 连锁' : 'Y 连锁';
+}
+
+
+/* ============================================================
+   15. 详情模态
+============================================================ */
+function openDetail(id){
+  const c = findCreature(id);
+  if (!c) return;
+  const sex = c.sex || 'XX';
+  const parentNames = c.parents.length
+    ? c.parents.map(pid => { const p = findCreature(pid); return p ? p.name : '已删除'; }).join(' × ')
+    : '（初始生物）';
+  const carriers = TRAIT_KEYS.filter(k => carrierStatus(k, c.genotypes[k], sex) === 'carrier').map(k => TRAITS[k].label);
+  
+  let haplotypeHtml = '';
+  if (c.haplotypes){
+    for (const [k, h] of Object.entries(c.haplotypes)){
+      if (LINKAGE[k]){
+        haplotypeHtml += `<div class="detail-row"><span class="k">${LINKAGE[k].traits.map(t => TRAITS[t].label).join('-')} 单倍型</span><span class="v mono">${esc(h.join(' / '))}</span></div>`;
+      }
+    }
+  }
+  
+  const content = `
+    <div class="detail-hero">${createCreatureSVG(c, { size: 180 })}</div>
+    <div class="detail-name">${sex === 'XX' ? '♀' : '♂'} ${esc(c.name)}</div>
+    <div class="detail-id">${esc(c.id.toUpperCase())}</div>
+    <div class="detail-row"><span class="k">性别</span><span class="v">${sex === 'XX' ? '♀ XX（雌性）' : '♂ XY（雄性）'}</span></div>
+    <div class="detail-row"><span class="k">表现型</span><span class="v">${esc(phenoSummary(c))}</span></div>
+    <div class="detail-row"><span class="k">基因型</span><span class="v mono">${esc(genoSummary(c))}</span></div>
+    ${haplotypeHtml}
+    <div class="detail-row"><span class="k">世代</span><span class="v">第 ${c.generation} 代</span></div>
+    <div class="detail-row"><span class="k">父母</span><span class="v">${esc(parentNames)}</span></div>
+    <div class="detail-row"><span class="k">携带隐性</span><span class="v">${carriers.length ? carriers.join('、') : '无'}</span></div>
+    <div class="detail-row"><span class="k">创建时间</span><span class="v">${new Date(c.createdAt).toLocaleString('zh-CN')}</span></div>
+  `;
+  $('#detailContent').innerHTML = content;
+  $('#detailModal').classList.add('open');
+}
+function closeDetail(){ $('#detailModal').classList.remove('open'); }
+
+
+/* ============================================================
+   16. 总控
+============================================================ */
+function renderAll(){
+  renderStudio();
+  renderRules();
+  renderBreedSelectors();
+  renderCollection();
+  renderStats();
+  renderOffspring();
+  renderTheory();
+  saveState();
+}
+
+
+/* ============================================================
+   17. 事件
+============================================================ */
+document.addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (tab){
+    const target = tab.dataset.tab;
+    $$('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    $$('.tab-content').forEach(c => c.classList.toggle('active', c.id === target + '-tab'));
+    state.activeTab = target;
+    return;
+  }
+  
+  const modeBtn = e.target.closest('.mode-btn');
+  if (modeBtn){
+    state.studioMode = modeBtn.dataset.mode;
+    $$('.mode-btn').forEach(b => b.classList.toggle('active', b === modeBtn));
+    renderStudio();
+    return;
+  }
+  
+  const sexBtn = e.target.closest('.sex-picker button');
+  if (sexBtn){
+    state.studioSex = sexBtn.dataset.sex;
+    renderStudio();
+    return;
+  }
+  
+  const opt = e.target.closest('.trait-opt');
+  if (opt){
+    const traitKey = opt.closest('.trait-field').dataset.trait;
+    const val = opt.dataset.opt;
+    if (state.studioMode === 'pheno'){
+      state.studioSelection[traitKey] = val;
+    } else {
+      state.studioGenoSelection[traitKey] = val;
+    }
+    renderStudio();
+    return;
+  }
+  
+  if (e.target.closest('#createBtn')){
+    let genos = {};
+    if (state.studioMode === 'pheno'){
+      for (const k of TRAIT_KEYS){
+        genos[k] = genotypeFromPheno(k, state.studioSelection[k], state.studioSex);
+      }
+    } else {
+      for (const k of TRAIT_KEYS){
+        const opts = getGenotypeOptions(k, state.studioSex);
+        const sel = state.studioGenoSelection[k];
+        genos[k] = opts.includes(sel) ? sel : opts[0];
+      }
+    }
+    const c = makeCreature(genos, { sex: state.studioSex });
+    saveState();
+    renderAll();
+    toast(`✨ ${c.name} 已创建！`);
+    return;
+  }
+  
+  if (e.target.closest('#breedBtn')){
+    const aId = state.breedSelection.parentA;
+    const bId = state.breedSelection.parentB;
+    if (!aId || !bId){ toast('请先选择两个亲本'); return; }
+    if (aId === bId){ toast('亲本不能是同一只'); return; }
+    const pa = findCreature(aId), pb = findCreature(bId);
+    if (!pa || !pb){ toast('亲本不存在'); return; }
+    if((pa.species||'Genetica')!==activeSpecies||(pb.species||'Genetica')!==activeSpecies){toast('只能繁殖同一物种');return;}
+    if(pa.sex!=='XX'||pb.sex!=='XY'){toast('亲本 A 必须为 XX 雌性，亲本 B 必须为 XY 雄性');return;}
+    
+    // 理论分布
+    state.lastTheory = computeTheoretical(pa, pb);
+    
+    // 随机抽样
+    const count = Number($('#breedCount').value) || 5;
+    const samples = sampleOffspring(pa, pb, count);
+    const nextGen = Math.max(pa.generation, pb.generation) + 1;
+    
+    const offspringCreatures = [];
+    for (const s of samples){
+      const c = makeCreature(s.genotypes, {
+        sex: s.sex,
+        generation: nextGen,
+        parents: [pa.id, pb.id],
+        haplotypes: s.haplotypes
+      });
+      c._lethal = s.lethal;
+      c._lethalTrait = s.lethalTrait;
+      offspringCreatures.push(c);
+    }
+    
+    // 致死的不存图鉴，但保留在 lastOffspring 中用于显示统计
+    const lethalCreatures = offspringCreatures.filter(c => c._lethal);
+    for (const lc of lethalCreatures){
+      state.creatures = state.creatures.filter(x => x.id !== lc.id);
+    }
+    
+    state.lastOffspring = offspringCreatures;
+    saveState();
+    renderAll();
+    const aliveCount = offspringCreatures.filter(c => !c._lethal).length;
+    toast(`🥚 繁殖完成：存活 ${aliveCount} / ${count}`);
+    return;
+  }
+  
+  if (e.target.id === 'parentA'){
+    state.breedSelection.parentA = e.target.value || null;
+    renderParentPreview('A');
+    return;
+  }
+  if (e.target.id === 'parentB'){
+    state.breedSelection.parentB = e.target.value || null;
+    renderParentPreview('B');
+    return;
+  }
+  
+  // 规则面板
+  const ruleTab = e.target.closest('.rule-tab');
+  if (ruleTab){
+    state.activeRuleTab = ruleTab.dataset.ruleTab;
+    renderRules();
+    return;
+  }
+  
+  // 移除致死基因型
+  const removeLethal = e.target.closest('[data-remove-lethal]');
+  if (removeLethal){
+    const k = state.activeRuleTab;
+    const g = removeLethal.dataset.removeLethal;
+    const inh = TRAITS[k].inheritance;
+    if (inh.lethal && inh.lethal.genotypes){
+      inh.lethal.genotypes = inh.lethal.genotypes.filter(x => x !== g);
+      if (!inh.lethal.genotypes.length) inh.lethal = null;
+    }
+    renderRules();
+    saveState();
+    return;
+  }
+  
+  if (e.target.id === 'lethalAddBtn'){
+    const k = state.activeRuleTab;
+    const input = $('#lethalAddInput');
+    const val = input.value.trim();
+    if (!val) return;
+    const inh = TRAITS[k].inheritance;
+    if (!inh.lethal) inh.lethal = { type:'custom', stage:'embryo', genotypes:[] };
+    if (!inh.lethal.genotypes) inh.lethal.genotypes = [];
+    if (!inh.lethal.genotypes.includes(val)) inh.lethal.genotypes.push(val);
+    renderRules();
+    saveState();
+    return;
+  }
+  
+  // 详情/删除
+  const actionBtn = e.target.closest('[data-action]');
+  if (actionBtn){
+    const action = actionBtn.dataset.action;
+    const id = actionBtn.dataset.creature;
+    if (action === 'detail'){ openDetail(id); return; }
+    if (action === 'delete'){ deleteCreature(id); return; }
+  }
+  const card = e.target.closest('.creature-card');
+  if (card && !e.target.closest('[data-action]')){
+    openDetail(card.dataset.creature);
+    return;
+  }
+  
+  if (e.target.id === 'closeModal' || e.target.id === 'detailModal'){
+    closeDetail();
+    return;
+  }
+});
+
+
+document.addEventListener('change', e => {
+  if(e.target.id==='speciesSelect'){activateSpecies(e.target.value);state.activeSpecies=activeSpecies;renderAll();return;}
+  if (e.target.id === 'breedCount'){
+    state.breedSelection.count = Number(e.target.value) || 5;
+  }
+  if (e.target.id === 'parentA' || e.target.id === 'parentB'){
+    const which = e.target.id === 'parentA' ? 'A' : 'B';
+    state.breedSelection[which === 'A' ? 'parentA' : 'parentB'] = e.target.value || null;
+    renderParentPreview(which);
+    return;
+  }
+  
+  // 规则面板
+  if (e.target.id === 'ruleMode'){
+    const k = state.activeRuleTab;
+    const newMode = e.target.value;
+    const oldMode = TRAITS[k].inheritance.mode;
+    if (newMode !== oldMode){
+      TRAITS[k].inheritance.mode = newMode;
+      // 迁移已有生物基因型
+      migrateCreatures(k, oldMode, newMode);
+      renderRules();
+      renderAll();
+      toast('遗传模式已更新，已有生物基因型已迁移');
+    }
+    return;
+  }
+  if (e.target.id === 'ruleDom'){
+    const k = state.activeRuleTab;
+    TRAITS[k].inheritance.dominance = e.target.value;
+    renderRules();
+    saveState();
+    return;
+  }
+  if (e.target.id === 'ruleLethalType'){
+    const k = state.activeRuleTab;
+    const val = e.target.value;
+    if (!val){
+      TRAITS[k].inheritance.lethal = null;
+    } else {
+      const t = TRAITS[k];
+      const [D, R] = t.alleles;
+      let genos = [];
+      if (val === 'recessive-homozygous') genos = [R + R];
+      else if (val === 'dominant-homozygous') genos = [D + D];
+      else if (val === 'heterozygous') genos = [D + R];
+      else genos = [];
+      TRAITS[k].inheritance.lethal = { type: val, stage:'embryo', genotypes: genos };
+    }
+    renderRules();
+    saveState();
+    return;
+  }
+  if (e.target.matches('[data-link-enabled]')){
+    const group = LINKAGE[e.target.dataset.linkEnabled];
+    if (group) group.enabled = e.target.checked;
+    renderRules();
+    saveState();
+    return;
+  }
+  if (e.target.matches('[data-link-rate]')){
+    const group = LINKAGE[e.target.dataset.linkRate];
+    const v = parseFloat(e.target.value);
+    if (group && !isNaN(v)) group.recombinationRate = Math.max(0, Math.min(0.5, v));
+    saveState();
+    return;
+  }
+});
+
+
+/* ============================================================
+   18. 基因型迁移
+============================================================ */
+function migrateCreatures(traitKey, oldMode, newMode){
+  for (const c of state.creatures.filter(x=>(x.species||'Genetica')===activeSpecies)){
+    const g = c.genotypes[traitKey] || '';
+    const sex = c.sex || 'XX';
+    
+    if (newMode === 'x-linked' && oldMode === 'autosomal'){
+      // 常染色体 → X 连锁：雄性从 'Bb' 变 'B' 或 'b'（随机选）
+      if (sex === 'XY' && g.length === 2){
+        c.genotypes[traitKey] = g[randInt(2)];
+      }
+    } else if (newMode === 'autosomal' && oldMode === 'x-linked'){
+      // X 连锁 → 常染色体：雄性 'B' → 'BB'
+      if (sex === 'XY' && g.length === 1){
+        c.genotypes[traitKey] = g + g;
+      }
+    } else if (newMode === 'y-linked' && oldMode !== 'y-linked'){
+      if (sex === 'XX'){
+        c.genotypes[traitKey] = '';
+      } else {
+        // 雄性：如果原来是 2 字符，随机选一个
+        if (g.length === 2) c.genotypes[traitKey] = g[randInt(2)];
+        else if (g.length === 0) c.genotypes[traitKey] = TRAITS[traitKey].alleles[0];
+      }
+    } else if (oldMode === 'y-linked' && newMode !== 'y-linked'){
+      // Y 连锁 → 其他
+      if (sex === 'XX' && !g){
+        c.genotypes[traitKey] = TRAITS[traitKey].alleles[0] + TRAITS[traitKey].alleles[0];
+      } else if (sex === 'XY' && g.length === 1){
+        c.genotypes[traitKey] = newMode === 'x-linked' ? g : g + g;
+      }
+    }
+  }
+}
+
+
+/* ============================================================
+   19. 初始化
+============================================================ */
+loadState();
+activateSpecies(state.activeSpecies||'Genetica');
+$('#speciesSelect').value=activeSpecies;
+renderAll();
+</script>
+</body>
+</html>

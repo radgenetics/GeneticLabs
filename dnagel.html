@@ -1,0 +1,1603 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNA Gel Simulator — Genetics Lab</title>
+<style>
+:root{
+  --bg:#0d1420;--panel:#151f2e;--panel2:#1b293b;
+  --text:#e8eef8;--muted:#9aa9bd;--line:#2a3a50;
+  --accent:#7da7ff;--green:#55c6a3;--bad:#e06c6c;--warn:#e0b05a;
+  --shadow:0 8px 28px #0003;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:0 22px 40px}
+.top{min-height:66px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.04em}
+.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#7da7ff,#a48bff);display:grid;place-items:center;font-size:20px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:8px 11px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0d1420;font-weight:700}
+.btn.sm{padding:5px 9px;font-size:11px;border-radius:7px}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,var(--line))}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero{padding:18px 0 16px}
+.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.14em}
+.hero h1{font-size:26px;margin:5px 0}
+.hero p{color:var(--muted);margin:0;max-width:820px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:15px}
+.ph{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph h2{font-size:14px;margin:0}
+.ph small{color:var(--muted);font-size:11px}
+.pb{padding:15px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.field{display:grid;gap:5px}
+.field label{font-size:11px;color:var(--muted);font-weight:700}
+.field input,.field select{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:24px 18px;font-size:13px}
+.muted{color:var(--muted)}
+.sample-card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px}
+.sample-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.sample-name{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
+.sample-name input{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--text);font-size:13px;font-weight:700;min-width:0;max-width:220px}
+.sample-summary{font-size:11px;margin-bottom:8px}
+.fragment-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.fragment-row input{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--text);font-size:12px;width:100%;min-width:0}
+.fragment-tag{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.error{color:var(--bad);font-size:11px;margin-top:2px}
+.ladder-fragments{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.ladder-chip{font-size:11px;padding:2px 7px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.notice{padding:10px 11px;background:color-mix(in srgb,var(--accent) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-radius:9px;color:var(--muted);font-size:11px;line-height:1.6}
+.ladder-editor{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.ladder-editor .field{margin-bottom:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 16px;font-size:13px;box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none;z-index:1000}
+.toast.show{opacity:1}
+.footer{color:var(--muted);font-size:10px;margin-top:18px;text-align:center}
+
+
+.gel-canvas{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto}
+.gel-canvas svg{display:block;margin:0 auto;max-width:100%;height:auto;cursor:pointer}
+.gel-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.playback-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.playback-row label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.playback-row select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 6px;color:var(--text);font-size:12px}
+.progress-wrap{position:relative;height:26px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.progress-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 60%,transparent),var(--accent));transition:width .08s linear;pointer-events:none}
+.progress-text{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--text);text-shadow:0 1px 2px #0008;pointer-events:none}
+.gel-status{font-size:11px;color:var(--muted);margin-top:8px;text-align:center}
+
+
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.analysis-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.analysis-card h3{margin:0 0 8px;font-size:13px}
+.analysis-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px}
+.analysis-kv dt{color:var(--muted);font-size:11px}
+.analysis-kv dd{margin:0;word-break:break-word}
+.analysis-kv code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;font-size:11px}
+.warn-text{color:var(--warn);font-size:11px;margin-top:6px}
+.bad-text{color:var(--bad);font-size:11px;margin-top:6px}
+.cal-points{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cal-chip{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+
+
+/* 泳道条带选择器（解决条带过密） */
+.band-chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.band-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  min-height:40px;padding:6px 12px;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--panel);cursor:pointer;
+  font-size:12px;color:var(--text);
+  touch-action:manipulation;
+  transition:border-color .15s,background .15s;
+}
+.band-chip:hover{border-color:var(--accent)}
+.band-chip.selected{
+  border-color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,var(--panel));
+}
+.band-chip-len{font-weight:700;font-size:12px}
+.band-chip-meta{color:var(--muted);font-size:11px}
+
+
+/* 实验记录 */
+.experiment-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--panel2);margin-bottom:8px;flex-wrap:wrap;
+}
+.experiment-info{min-width:0;flex:1}
+.experiment-name{font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.experiment-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.experiment-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+
+@media(max-width:760px){
+  .fields{grid-template-columns:repeat(2,1fr)}
+  .fragment-row{grid-template-columns:1fr 1fr auto}
+  .analysis-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .fields{grid-template-columns:1fr}
+  .band-chip{min-height:44px;padding:8px 14px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🧫</div>
+      <div>DNA GEL SIMULATOR <small>GENETICS LAB · TOOLBOX · v1.1</small></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="runTests">自测</button>
+      <button class="btn" id="exportSVG">导出 SVG</button>
+      <button class="btn" id="exportPNG">导出 PNG</button>
+      <button class="btn" id="exportJSON">导出 JSON</button>
+      <button class="btn" id="importJSON">导入 JSON</button>
+    </div>
+  </header>
+
+
+  <section class="hero">
+    <div class="eyebrow">AGAROSE GEL ELECTROPHORESIS · TEACHING SIMULATOR</div>
+    <h1>DNA 凝胶电泳模拟器</h1>
+    <p>输入 DNA 片段长度 → 设置琼脂糖浓度、电压、时间与凝胶长度 → 模拟条带迁移 → 用 Ladder 估算未知片段长度。教学示意模型，不追求真实实验精确迁移距离。</p>
+  </section>
+
+
+  <section class="panel" id="paramsPanel"></section>
+  <section class="panel" id="ladderPanel"></section>
+  <section class="panel" id="samplesPanel"></section>
+
+
+  <section class="panel">
+    <div class="ph">
+      <div><h2>④ 凝胶模拟区域</h2><small>示意数据 · 非真实实验结果 · 点击泳道或条带查看详情</small></div>
+      <div class="gel-toolbar">
+        <button class="btn sm" id="btnPlayPause">▶ 开始</button>
+        <button class="btn sm" id="btnReset">⏮ 重置</button>
+        <label>速度
+          <select id="playbackSpeed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="pb">
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        <div class="progress-text" id="progressText">0.0 / 30 min</div>
+      </div>
+      <div class="gel-status" id="gelStatus">等待运行</div>
+      <div id="gelBox" class="gel-canvas" style="margin-top:10px">
+        <div class="empty">添加样品后显示凝胶。</div>
+      </div>
+      <div class="notice" style="margin-top:10px">
+        提示：点击泳道空白处可选中整条泳道，随后在下方「分析结果」中精确选择条带；直接点击条带附近会自动吸附到最近条带。
+      </div>
+    </div>
+  </section>
+
+
+  <section class="panel">
+    <div class="ph">
+      <div><h2>⑤ 分析结果</h2><small>选择 DNA 条带后显示片段信息和长度估算</small></div>
+    </div>
+    <div class="pb" id="analysisBox">
+      <div class="empty">点击凝胶中的任意条带或泳道查看详情。</div>
+    </div>
+  </section>
+
+
+  <section class="panel" id="experimentsPanel"></section>
+
+
+  <section class="panel">
+    <div class="ph"><div><h2>计算自测</h2><small>验证电泳模型与 Ladder 校准</small></div></div>
+    <div class="pb" id="testBox"><div class="empty">点击右上角“自测”运行。</div></div>
+  </section>
+
+
+  <div class="footer">DNA Gel Simulator v1.1 · 教学示意工具 · 不构成实验诊断或科研结论</div>
+</div>
+<div class="toast"></div>
+
+
+<script>
+/* ============================================================
+   1. 常量与状态
+============================================================ */
+const MAX_SAMPLES = 8;
+const MAX_FRAGMENTS_PER_SAMPLE = 10;
+const LENGTH_MIN = 1;
+const LENGTH_MAX = 50000;
+const AMOUNT_MIN = 0.1;
+const AMOUNT_MAX = 2.0;
+const MAX_EXPERIMENTS = 20;
+const EXPERIMENTS_KEY = 'dna-gel-simulator:experiments';
+
+
+const PRESET_LADDERS = [
+  { id:'ladder-100', name:'100 bp Ladder', isPreset:true,
+    fragments:[100,200,300,400,500,600,700,800,900,1000] },
+  { id:'ladder-1kb', name:'1 kb Ladder', isPreset:true,
+    fragments:[1000,2000,3000,4000,5000,6000,8000,10000] },
+  { id:'ladder-100plus', name:'100 bp Plus Ladder', isPreset:true,
+    fragments:[100,200,300,400,500,600,700,800,900,1000,1500,2000,3000] }
+];
+
+
+const MIGRATION_MODEL = {
+  maxFraction: 0.85,
+  logOffset: 1.5,
+  logPower: 1.3,
+  agarosePower: 0.5,
+  refVoltage: 100,
+  refTime: 30
+};
+
+
+const GEL_VIEW = {
+  width: 720,
+  height: 440,
+  marginX: 40,
+  topLabelH: 18,
+  wellH: 10,
+  wellGap: 4,
+  bottomLabelH: 22,
+  gelPaddingY: 10
+};
+
+
+const state = {
+  schemaVersion:'1.1',
+  experimentId:'gel-' + Date.now(),
+  createdAt:Date.now(),
+  params:{ agarose:1.0, voltage:100, time:30, gelLength:8 },
+  ladders:[],
+  activeLadderId:'ladder-100',
+  samples:[],
+  nextSampleId:1,
+  nextFragmentId:1,
+  ladderEditor:null,
+  playback:{ playing:false, progress:0, speed:1, lastFrameTime:null },
+  selectedBand:null,
+  selectedLane:null
+};
+
+
+/* 渲染后缓存：条带位置与元数据，供点击计算使用 */
+let gelBandsCache = [];
+
+
+/* ============================================================
+   2. 工具函数
+============================================================ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+
+function toast(msg){
+  const el = $('.toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+
+function initState(){
+  state.ladders = PRESET_LADDERS.map(l => ({
+    id:l.id, name:l.name, isPreset:true,
+    fragments:l.fragments.map(length => ({ length, amount:1.0 }))
+  }));
+  state.activeLadderId = state.ladders[0].id;
+  state.samples = [
+    { id:'s1', name:'Sample A', fragments:[
+      { id:'f1', length:1000, amount:1.0 },
+      { id:'f2', length:500,  amount:0.8 },
+      { id:'f3', length:200,  amount:0.6 }
+    ]},
+    { id:'s2', name:'Sample B', fragments:[
+      { id:'f4', length:800, amount:1.0 },
+      { id:'f5', length:400, amount:0.8 }
+    ]},
+    { id:'s3', name:'Sample C', fragments:[
+      { id:'f6', length:1500, amount:1.0 },
+      { id:'f7', length:500,  amount:0.8 },
+      { id:'f8', length:100,  amount:0.6 }
+    ]}
+  ];
+  state.nextSampleId = 4;
+  state.nextFragmentId = 9;
+}
+
+
+function getActiveLadder(){
+  return state.ladders.find(l => l.id === state.activeLadderId) || state.ladders[0];
+}
+
+
+function validateFragment(length, amount){
+  const errors = [];
+  if (!Number.isFinite(length)) errors.push('长度必须是数字');
+  else {
+    if (length <= 0) errors.push('长度必须大于 0');
+    else if (length > LENGTH_MAX) errors.push(`长度不能超过 ${LENGTH_MAX} bp`);
+    else if (!Number.isInteger(length)) errors.push('长度必须是整数');
+  }
+  if (!Number.isFinite(amount)) errors.push('含量必须是数字');
+  else if (amount < AMOUNT_MIN || amount > AMOUNT_MAX)
+    errors.push(`含量应在 ${AMOUNT_MIN}–${AMOUNT_MAX} 之间`);
+  return errors;
+}
+
+
+function sampleDefaultName(){
+  const letter = String.fromCharCode(65 + (state.samples.length % 26));
+  return `Sample ${letter}`;
+}
+
+
+/* ============================================================
+   3. G3 电泳模拟引擎
+============================================================ */
+function computeMigrationCm(length, params){
+  if (!Number.isFinite(length) || length <= 0) return 0;
+  const logL = Math.log10(length);
+  const lengthFactor = 1 / (1 + Math.pow(Math.max(0, logL - MIGRATION_MODEL.logOffset), MIGRATION_MODEL.logPower));
+  const agaroseFactor = Math.pow(1.0 / Math.max(0.1, params.agarose), MIGRATION_MODEL.agarosePower);
+  const voltageFactor = params.voltage / MIGRATION_MODEL.refVoltage;
+  const timeFactor = params.time / MIGRATION_MODEL.refTime;
+  const fraction = MIGRATION_MODEL.maxFraction * lengthFactor * agaroseFactor * voltageFactor * timeFactor;
+  return clamp(params.gelLength * fraction, 0, params.gelLength);
+}
+
+
+function computeBandOpacity(amount){
+  return clamp(0.25 + amount * 0.4, 0.25, 0.95);
+}
+
+
+function getEffectiveParams(){
+  const p = state.params;
+  return { ...p, time: p.time * state.playback.progress };
+}
+
+
+/* ============================================================
+   4. G5 Ladder 校准与估算
+============================================================ */
+function calibrateLadder(ladder, effectiveParams){
+  const points = ladder.fragments
+    .filter(f => Number.isFinite(f.length) && f.length > 0)
+    .map(f => ({ d: computeMigrationCm(f.length, effectiveParams), logL: Math.log10(f.length), length: f.length }))
+    .filter(p => p.d > 0.001);
+  if (points.length < 2) return null;
+  const n = points.length;
+  let sumD = 0, sumLogL = 0, sumDD = 0, sumDLogL = 0;
+  for (const p of points){
+    sumD += p.d; sumLogL += p.logL;
+    sumDD += p.d * p.d; sumDLogL += p.d * p.logL;
+  }
+  const denom = n * sumDD - sumD * sumD;
+  if (Math.abs(denom) < 1e-10) return null;
+  const a = (n * sumDLogL - sumD * sumLogL) / denom;
+  const b = (sumLogL - a * sumD) / n;
+  const meanLogL = sumLogL / n;
+  let ssRes = 0, ssTot = 0;
+  for (const p of points){
+    const pred = a * p.d + b;
+    ssRes += (p.logL - pred) ** 2;
+    ssTot += (p.logL - meanLogL) ** 2;
+  }
+  const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 1;
+  const ds = points.map(p => p.d);
+  return { a, b, r2, minD: Math.min(...ds), maxD: Math.max(...ds), points };
+}
+
+
+function estimateLengthFromDistance(d, calibration){
+  if (!calibration) return null;
+  const logL = calibration.a * d + calibration.b;
+  const length = Math.pow(10, logL);
+  const inRange = d >= calibration.minD - 0.05 && d <= calibration.maxD + 0.05;
+  return { length, logL, inRange };
+}
+
+
+/* ============================================================
+   5. 渲染 — 参数 / Ladder / 样品（G1/G2）
+============================================================ */
+function renderAll(){
+  renderParams();
+  renderLadder();
+  renderSamples();
+  renderGel();
+  renderPlayback();
+  renderAnalysis();
+  renderExperiments();
+}
+
+
+function renderParams(){
+  const box = $('#paramsPanel');
+  if (!box) return;
+  const p = state.params;
+  box.innerHTML = `
+    <div class="ph">
+      <div><h2>① 实验参数</h2><small>琼脂糖浓度、电压、时间和凝胶长度</small></div>
+    </div>
+    <div class="pb">
+      <div class="fields">
+        <div class="field"><label>琼脂糖浓度 (%)</label>
+          <input type="number" id="pAgarose" min="0.5" max="3.0" step="0.1" value="${p.agarose}">
+        </div>
+        <div class="field"><label>电压 (V)</label>
+          <input type="number" id="pVoltage" min="50" max="200" step="10" value="${p.voltage}">
+        </div>
+        <div class="field"><label>电泳时间 (min)</label>
+          <input type="number" id="pTime" min="1" max="60" step="1" value="${p.time}">
+        </div>
+        <div class="field"><label>凝胶长度 (cm)</label>
+          <input type="number" id="pGelLength" min="5" max="12" step="0.5" value="${p.gelLength}">
+        </div>
+      </div>
+      <div class="notice" style="margin-top:12px">
+        教学示意模型：迁移距离由片段长度对数、琼脂糖浓度、电压、时间和凝胶长度共同决定，不追求真实实验的精确迁移。
+      </div>
+    </div>
+  `;
+}
+
+
+function renderLadder(){
+  const box = $('#ladderPanel');
+  if (!box) return;
+  const active = getActiveLadder();
+  const options = state.ladders.map(l =>
+    `<option value="${l.id}" ${l.id === active.id ? 'selected' : ''}>${esc(l.name)}${l.isPreset ? '' : ' (自定义)'}</option>`
+  ).join('');
+  const chips = active.fragments
+    .slice()
+    .sort((a, b) => b.length - a.length)
+    .map(f => `<span class="ladder-chip">${f.length} bp</span>`)
+    .join('');
+  let editorHtml = '';
+  if (state.ladderEditor){
+    const ed = state.ladderEditor;
+    editorHtml = `
+      <div class="ladder-editor" id="ladderEditor">
+        <div class="field"><label>Ladder 名称</label>
+          <input type="text" id="ladderNameInput" value="${esc(ed.name || '')}" maxlength="40" placeholder="My Ladder">
+        </div>
+        <div class="field"><label>片段长度（逗号分隔，bp）</label>
+          <input type="text" id="ladderFragmentsInput" value="${esc(ed.fragmentsText || '')}" placeholder="100, 200, 500, 1000">
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn primary sm" id="ladderSaveBtn">保存</button>
+          <button class="btn sm" id="ladderCancelBtn">取消</button>
+        </div>
+      </div>
+    `;
+  }
+  box.innerHTML = `
+    <div class="ph">
+      <div><h2>② DNA Ladder</h2><small>选择预设标准品或自定义 Ladder；Ladder 用于估算未知片段长度</small></div>
+    </div>
+    <div class="pb">
+      <div class="fields" style="grid-template-columns:1fr auto">
+        <div class="field"><label>当前 Ladder</label>
+          <select id="ladderSelect">${options}</select>
+        </div>
+        <div class="field" style="align-self:end">
+          <button class="btn sm" id="newLadderBtn">+ 新建自定义 Ladder</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted)">
+        当前 Ladder 片段（${active.fragments.length} 条，从大到小）：
+      </div>
+      <div class="ladder-fragments">${chips}</div>
+      ${!active.isPreset ? `
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <button class="btn sm" id="editLadderBtn">编辑</button>
+          <button class="btn sm danger" id="deleteLadderBtn">删除</button>
+        </div>
+      ` : ''}
+      ${editorHtml}
+    </div>
+  `;
+}
+
+
+function renderSamples(){
+  const box = $('#samplesPanel');
+  if (!box) return;
+  const canAdd = state.samples.length < MAX_SAMPLES;
+  let html = `
+    <div class="ph">
+      <div><h2>③ 样品管理</h2><small>每个样品包含多个 DNA 片段；最多 ${MAX_SAMPLES} 个样品</small></div>
+      <button class="btn primary" id="addSampleBtn" ${canAdd ? '' : 'disabled'}>+ 新建样品</button>
+    </div>
+    <div class="pb">
+  `;
+  if (!state.samples.length){
+    html += `<div class="empty">还没有样品。点击“新建样品”开始。</div>`;
+  } else {
+    for (const s of state.samples) html += renderSampleCard(s);
+  }
+  html += `</div>`;
+  box.innerHTML = html;
+}
+
+
+function renderSampleCard(s){
+  const frags = s.fragments;
+  let fragHtml = '';
+  if (!frags.length){
+    fragHtml = `<div class="muted" style="font-size:12px;padding:6px 0">还没有片段。</div>`;
+  } else {
+    fragHtml = frags.map(f => {
+      const errs = validateFragment(f.length, f.amount);
+      return `
+        <div class="fragment-row" data-sample="${s.id}" data-fragment="${f.id}">
+          <div>
+            <span class="fragment-tag">长度 (bp)</span>
+            <input type="number" data-field="length" value="${f.length}" min="1" max="${LENGTH_MAX}" step="1">
+          </div>
+          <div>
+            <span class="fragment-tag">相对含量 (${AMOUNT_MIN}–${AMOUNT_MAX})</span>
+            <input type="number" data-field="amount" value="${f.amount}" min="${AMOUNT_MIN}" max="${AMOUNT_MAX}" step="0.1">
+          </div>
+          <button class="btn sm danger" data-del-fragment="${f.id}" data-sample="${s.id}">删</button>
+          ${errs.length ? `<div class="error" style="grid-column:1/-1">${esc(errs.join('；'))}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+  const canAddFrag = frags.length < MAX_FRAGMENTS_PER_SAMPLE;
+  const summary = frags.length ? frags.map(f => `${f.length} bp`).join(' · ') : '0 fragments';
+  return `
+    <div class="sample-card" data-sample="${s.id}">
+      <div class="sample-head">
+        <div class="sample-name">
+          <input type="text" data-field="sample-name" data-sample="${s.id}" value="${esc(s.name)}" maxlength="30">
+          <span class="muted" style="font-size:11px;font-weight:400">${frags.length} fragment${frags.length === 1 ? '' : 's'}</span>
+        </div>
+        <button class="btn sm danger" data-del-sample="${s.id}">删除样品</button>
+      </div>
+      <div class="muted sample-summary">${esc(summary)}</div>
+      ${fragHtml}
+      <div style="margin-top:8px">
+        <button class="btn sm" data-add-fragment="${s.id}" ${canAddFrag ? '' : 'disabled'}>+ 添加片段</button>
+        ${canAddFrag ? '' : `<span class="muted" style="font-size:11px;margin-left:6px">已达上限 ${MAX_FRAGMENTS_PER_SAMPLE}</span>`}
+      </div>
+    </div>
+  `;
+}
+
+
+/* ============================================================
+   6. G4 SVG 凝胶渲染（同时缓存条带位置供点击使用）
+============================================================ */
+function renderGel(){
+  const box = $('#gelBox');
+  if (!box) return;
+  if (!state.samples.length){
+    box.innerHTML = `<div class="empty">添加样品后显示凝胶。</div>`;
+    gelBandsCache = [];
+    return;
+  }
+  const params = state.params;
+  const eff = getEffectiveParams();
+  const ladder = getActiveLadder();
+  const V = GEL_VIEW;
+  const gelTopY = V.topLabelH + V.wellH + V.wellGap;
+  const gelHeight = V.height - gelTopY - V.bottomLabelH - V.gelPaddingY;
+  const gelWidth = V.width - V.marginX * 2;
+  const pxPerCm = gelHeight / params.gelLength;
+  const laneCount = 1 + state.samples.length;
+  const laneWidth = gelWidth / laneCount;
+  const bandW = laneWidth * 0.55;
+  const bandH = 5;
+
+
+  const ladderBands = ladder.fragments
+    .filter(f => Number.isFinite(f.length) && f.length > 0)
+    .map(f => ({
+      length: f.length,
+      amount: f.amount,
+      distanceCm: computeMigrationCm(f.length, eff),
+      opacity: computeBandOpacity(f.amount)
+    }));
+
+
+  const sampleBands = state.samples.map(s => {
+    const grouped = new Map();
+    for (const f of s.fragments){
+      if (!Number.isFinite(f.length) || f.length <= 0) continue;
+      const key = f.length;
+      if (!grouped.has(key)) grouped.set(key, { length:key, maxAmount:f.amount, count:0, fragmentIds:[] });
+      const e = grouped.get(key);
+      e.maxAmount = Math.max(e.maxAmount, f.amount);
+      e.count++;
+      e.fragmentIds.push(f.id);
+    }
+    return {
+      sampleId: s.id,
+      sampleName: s.name,
+      bands: [...grouped.values()].map(g => ({
+        length: g.length,
+        maxAmount: g.maxAmount,
+        count: g.count,
+        distanceCm: computeMigrationCm(g.length, eff),
+        opacity: computeBandOpacity(g.maxAmount)
+      }))
+    };
+  });
+
+
+  const laneOrder = [
+    { type:'ladder', label: ladder.name, short: 'Ladder', bands: ladderBands, sampleId:null },
+    ...sampleBands.map(s => ({ type:'sample', sampleId:s.sampleId, label:s.sampleName, short:s.sampleName, bands:s.bands }))
+  ];
+
+
+  const laneX = i => V.marginX + (i + 0.5) * laneWidth;
+
+
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V.width} ${V.height}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">`;
+  svg += `<style>
+    .gel-lbl{font-size:11px;fill:#9aa9bd;text-anchor:middle;font-family:system-ui,sans-serif;font-weight:700}
+    .gel-pole{font-size:12px;fill:#e8eef8;text-anchor:middle;font-family:system-ui,sans-serif;font-weight:800}
+    .gel-lane-lbl{font-size:10px;fill:#e8eef8;text-anchor:middle;font-family:system-ui,sans-serif;font-weight:700}
+    .gel-bp{font-size:9px;fill:#9aa9bd;text-anchor:start;font-family:ui-monospace,Menlo,Consolas,monospace}
+    .gel-well{fill:#0b1220;stroke:#2a3a50;stroke-width:1}
+    .gel-bg{fill:#101a29;stroke:#2a3a50;stroke-width:1}
+    .gel-arrow{stroke:#9aa9bd;stroke-width:1.5;fill:none}
+    .gel-lane-hl{fill:transparent}
+  </style>`;
+
+
+  svg += `<text class="gel-pole" x="${V.width/2}" y="14">− 负极</text>`;
+  svg += `<rect class="gel-bg" x="${V.marginX - 10}" y="${gelTopY - 4}" width="${gelWidth + 20}" height="${gelHeight + V.gelPaddingY + 8}" rx="10"/>`;
+
+
+  const arrowX = V.marginX - 22;
+  svg += `<line class="gel-arrow" x1="${arrowX}" y1="${gelTopY + 8}" x2="${arrowX}" y2="${gelTopY + 40}"/>`;
+  svg += `<polygon points="${arrowX - 4},${gelTopY + 38} ${arrowX + 4},${gelTopY + 38} ${arrowX},${gelTopY + 48}" fill="#9aa9bd"/>`;
+  svg += `<text class="gel-lbl" x="${arrowX - 16}" y="${gelTopY + 28}" transform="rotate(-90 ${arrowX - 16} ${gelTopY + 28})">迁移方向</text>`;
+
+
+  // 加样孔与泳道标签
+  for (let i = 0; i < laneOrder.length; i++){
+    const cx = laneX(i);
+    const wellX = cx - bandW / 2;
+    svg += `<rect class="gel-well" x="${wellX}" y="${V.topLabelH}" width="${bandW}" height="${V.wellH}" rx="2"/>`;
+    svg += `<text class="gel-lane-lbl" x="${cx}" y="${V.topLabelH - 4}">${esc(laneOrder[i].short)}</text>`;
+  }
+
+
+  // 缓存清空后重新填充
+  gelBandsCache = [];
+
+
+  for (let i = 0; i < laneOrder.length; i++){
+    const lane = laneOrder[i];
+    const cx = laneX(i);
+    const bandX = cx - bandW / 2;
+    for (const b of lane.bands){
+      const y = gelTopY + b.distanceCm * pxPerCm;
+      const isSelected = state.selectedBand &&
+        state.selectedBand.laneIndex === i &&
+        Math.abs(state.selectedBand.length - b.length) < 0.001;
+      const color = lane.type === 'ladder' ? '#9aa9bd' : '#55c6a3';
+      const halo = isSelected
+        ? `<rect x="${bandX - 3}" y="${y - bandH/2 - 3}" width="${bandW + 6}" height="${bandH + 6}" fill="none" stroke="#7da7ff" stroke-width="2" rx="2"/>`
+        : '';
+      svg += `<rect x="${bandX}" y="${y - bandH/2}" width="${bandW}" height="${bandH}" fill="${color}" opacity="${b.opacity.toFixed(2)}"/>`;
+      svg += halo;
+      if (lane.type === 'ladder'){
+        svg += `<text class="gel-bp" x="${bandX + bandW + 4}" y="${y + 3}">${b.length}</text>`;
+      }
+      gelBandsCache.push({
+        laneIndex: i,
+        laneType: lane.type,
+        sampleId: lane.sampleId,
+        length: b.length,
+        amount: b.amount !== undefined ? b.amount : b.maxAmount,
+        bandX, bandY: y, bandW, bandH
+      });
+    }
+  }
+
+
+  svg += `<text class="gel-pole" x="${V.width/2}" y="${V.height - 6}">+ 正极</text>`;
+  svg += `</svg>`;
+  box.innerHTML = svg;
+}
+
+
+/* 凝胶点击：按 SVG 坐标吸附最近条带 */
+function handleGelClick(svgX, svgY){
+  if (!gelBandsCache.length) return;
+  const V = GEL_VIEW;
+  const gelWidth = V.width - V.marginX * 2;
+  const laneCount = 1 + state.samples.length;
+  const laneWidth = gelWidth / laneCount;
+  const relX = svgX - V.marginX;
+  const laneIndex = Math.floor(relX / laneWidth);
+  if (laneIndex < 0 || laneIndex >= laneCount) return;
+
+
+  const laneType = laneIndex === 0 ? 'ladder' : 'sample';
+  const laneSampleId = laneIndex === 0 ? null : state.samples[laneIndex - 1].id;
+  const laneBands = gelBandsCache.filter(b => b.laneIndex === laneIndex);
+
+
+  let nearest = null;
+  let minDist = Infinity;
+  for (const b of laneBands){
+    const dy = Math.abs(svgY - b.bandY);
+    if (dy < minDist){ minDist = dy; nearest = b; }
+  }
+
+
+  // 吸收阈值：条带越密，阈值越小
+  const bandCount = laneBands.length;
+  const threshold = bandCount <= 3 ? 26 : bandCount <= 6 ? 20 : 15;
+
+
+  if (nearest && minDist <= threshold){
+    state.selectedBand = {
+      laneIndex,
+      type: nearest.laneType,
+      sampleId: nearest.sampleId,
+      length: nearest.length,
+      amount: nearest.amount
+    };
+    state.selectedLane = { laneIndex, laneType, sampleId: laneSampleId };
+  } else {
+    state.selectedBand = null;
+    state.selectedLane = { laneIndex, laneType, sampleId: laneSampleId };
+  }
+  renderGel();
+  renderAnalysis();
+}
+
+
+/* ============================================================
+   7. 播放控制
+============================================================ */
+function renderPlayback(){
+  const btn = $('#btnPlayPause');
+  const speed = $('#playbackSpeed');
+  const fill = $('#progressFill');
+  const text = $('#progressText');
+  const status = $('#gelStatus');
+  if (!btn) return;
+  const p = state.playback;
+  if (p.playing) btn.textContent = '⏸ 暂停';
+  else if (p.progress >= 1) btn.textContent = '↺ 重播';
+  else if (p.progress > 0) btn.textContent = '▶ 继续';
+  else btn.textContent = '▶ 开始';
+  if (speed) speed.value = String(p.speed);
+  const pct = (p.progress * 100).toFixed(1);
+  if (fill) fill.style.width = pct + '%';
+  if (text) text.textContent = `${(p.progress * state.params.time).toFixed(1)} / ${state.params.time} min`;
+  if (status){
+    if (p.playing) status.textContent = '电泳进行中…';
+    else if (p.progress >= 1) status.textContent = '电泳完成';
+    else if (p.progress > 0) status.textContent = '已暂停';
+    else status.textContent = '等待运行';
+  }
+}
+
+
+function startPlayback(){
+  if (state.playback.progress >= 1) state.playback.progress = 0;
+  state.playback.playing = true;
+  state.playback.lastFrameTime = null;
+  renderPlayback();
+  requestAnimationFrame(tick);
+}
+
+
+function pausePlayback(){
+  state.playback.playing = false;
+  state.playback.lastFrameTime = null;
+  renderPlayback();
+}
+
+
+function resetPlayback(){
+  state.playback.playing = false;
+  state.playback.progress = 0;
+  state.playback.lastFrameTime = null;
+  renderPlayback();
+  renderGel();
+}
+
+
+function tick(now){
+  if (!state.playback.playing) return;
+  const p = state.playback;
+  if (p.lastFrameTime === null){ p.lastFrameTime = now; requestAnimationFrame(tick); return; }
+  const dt = (now - p.lastFrameTime) / 1000;
+  p.lastFrameTime = now;
+  const baseRate = 1 / 30;
+  p.progress = clamp(p.progress + dt * baseRate * p.speed, 0, 1);
+  renderGel();
+  renderPlayback();
+  if (p.progress >= 1){
+    p.playing = false;
+    p.lastFrameTime = null;
+    renderPlayback();
+    return;
+  }
+  requestAnimationFrame(tick);
+}
+
+
+/* ============================================================
+   8. G5 分析结果渲染（泳道条带列表 + 选中条带详情）
+============================================================ */
+function renderAnalysis(){
+  const box = $('#analysisBox');
+  if (!box) return;
+  const sel = state.selectedBand;
+  const lane = state.selectedLane;
+
+
+  if (!sel && !lane){
+    box.innerHTML = `<div class="empty">点击凝胶中的任意条带或泳道查看详情。</div>`;
+    return;
+  }
+
+
+  let html = '';
+
+
+  // 泳道条带列表（精确选择）
+  if (lane){
+    const laneBands = gelBandsCache.filter(b => b.laneIndex === lane.laneIndex);
+    const laneLabel = lane.laneType === 'ladder'
+      ? `Ladder · ${getActiveLadder().name}`
+      : (state.samples.find(s => s.id === lane.sampleId)?.name || '—');
+    html += `<div class="analysis-card" style="margin-bottom:12px">
+      <h3>泳道：${esc(laneLabel)}</h3>
+      <div class="muted" style="font-size:11px;margin-bottom:4px">该泳道共有 ${laneBands.length} 条条带；点击任意条带精确选择。</div>
+      <div class="band-chip-list">`;
+    if (!laneBands.length){
+      html += `<div class="muted" style="font-size:12px">该泳道没有条带。</div>`;
+    } else {
+      for (const b of laneBands){
+        const isSel = sel && sel.laneIndex === lane.laneIndex && Math.abs(sel.length - b.length) < 0.001;
+        html += `<div class="band-chip ${isSel ? 'selected' : ''}" data-band-chip-lane="${lane.laneIndex}" data-band-chip-length="${b.length}" data-band-chip-type="${b.laneType}" data-band-chip-sample="${b.sampleId || ''}">
+          <span class="band-chip-len">${b.length} bp</span>
+          <span class="band-chip-meta">含量 ${b.amount.toFixed(1)}</span>
+        </div>`;
+      }
+    }
+    html += `</div></div>`;
+  }
+
+
+  // 选中条带详情 + 长度估算
+  if (sel){
+    const eff = getEffectiveParams();
+    const ladder = getActiveLadder();
+    const cal = calibrateLadder(ladder, eff);
+    const distanceCm = computeMigrationCm(sel.length, eff);
+    const isLadder = sel.type === 'ladder';
+    let sampleName = '—';
+    if (!isLadder){
+      const s = state.samples.find(x => x.id === sel.sampleId);
+      sampleName = s ? s.name : '—';
+    }
+
+
+    html += `<div class="analysis-grid">`;
+    html += `<div class="analysis-card">
+      <h3>条带信息</h3>
+      <dl class="analysis-kv">
+        <dt>所属泳道</dt><dd>${isLadder ? 'Ladder' : esc(sampleName)}</dd>
+        <dt>DNA 长度</dt><dd><code>${sel.length} bp</code></dd>
+        <dt>迁移距离</dt><dd>${distanceCm.toFixed(2)} cm</dd>
+        <dt>相对含量</dt><dd>${sel.amount.toFixed(2)}</dd>
+        <dt>相对位置</dt><dd>${(distanceCm / state.params.gelLength * 100).toFixed(1)}% 凝胶长度</dd>
+      </dl>
+      ${isLadder ? `<div class="muted" style="font-size:11px;margin-top:6px">这是 Ladder 参考片段，长度已知。</div>` : ''}
+    </div>`;
+    html += `<div class="analysis-card">
+      <h3>未知片段长度估算</h3>`;
+    if (isLadder){
+      html += `<div class="muted" style="font-size:12px">Ladder 片段不参与估算。</div>`;
+    } else if (!cal){
+      html += `<div class="bad-text">当前 Ladder 至少需要 2 个有效片段才能建立校准曲线。</div>`;
+    } else {
+      const est = estimateLengthFromDistance(distanceCm, cal);
+      html += `<dl class="analysis-kv">
+        <dt>校准公式</dt><dd><code>log10(L) = ${cal.a.toFixed(4)} · d + ${cal.b.toFixed(4)}</code></dd>
+        <dt>拟合 R²</dt><dd>${cal.r2.toFixed(4)}</dd>
+        <dt>Ladder 范围</dt><dd>${cal.minD.toFixed(2)}–${cal.maxD.toFixed(2)} cm</dd>
+        <dt>估算长度</dt><dd><code>${Math.round(est.length)} bp</code></dd>
+      </dl>`;
+      if (!est.inRange){
+        html += `<div class="warn-text">当前条带迁移距离超出 Ladder 校准范围，属于外推估算，结果不可靠。</div>`;
+      }
+      if (cal.r2 < 0.9){
+        html += `<div class="warn-text">校准 R² 偏低（${cal.r2.toFixed(3)}），估算可信度下降，请检查 Ladder 或参数。</div>`;
+      }
+      html += `<div class="muted" style="font-size:11px;margin-top:6px">估算为教学示意模型结果，不是测序结果。</div>`;
+    }
+    html += `</div></div>`;
+
+
+    if (cal){
+      html += `<div class="analysis-card" style="margin-top:12px">
+        <h3>Ladder 校准点</h3>
+        <div class="cal-points">` + cal.points
+          .slice()
+          .sort((a, b) => b.d - a.d)
+          .map(p => `<span class="cal-chip">${p.length} bp @ ${p.d.toFixed(2)} cm</span>`).join('') + `</div>
+      </div>`;
+    }
+  } else {
+    html += `<div class="empty">在上方条带列表中点击一条条带，显示长度估算。</div>`;
+  }
+
+
+  box.innerHTML = html;
+}
+
+
+/* 通过 chip 精确选择条带 */
+function selectBandFromChip(laneIndex, length, type, sampleId){
+  const b = gelBandsCache.find(x => x.laneIndex === laneIndex && Math.abs(x.length - length) < 0.001);
+  if (!b) return;
+  state.selectedBand = {
+    laneIndex,
+    type,
+    sampleId: sampleId || null,
+    length,
+    amount: b.amount
+  };
+  state.selectedLane = { laneIndex, laneType: type, sampleId: sampleId || null };
+  renderGel();
+  renderAnalysis();
+}
+
+
+/* ============================================================
+   9. 自测
+============================================================ */
+function runGelTests(){
+  const results = [];
+  const base = { agarose:1.0, voltage:100, time:30, gelLength:8 };
+  {
+    const d1000 = computeMigrationCm(1000, base);
+    const d500 = computeMigrationCm(500, base);
+    results.push({ name:'500 bp 比 1000 bp 迁移更远', pass: d500 > d1000, detail:`500bp=${d500.toFixed(2)}cm, 1000bp=${d1000.toFixed(2)}cm` });
+  }
+  {
+    const d500a = computeMigrationCm(500, base);
+    const d500b = computeMigrationCm(500, base);
+    results.push({ name:'相同长度迁移距离相同', pass: Math.abs(d500a - d500b) < 1e-9, detail:`d=${d500a.toFixed(4)}` });
+  }
+  {
+    const d500_1 = computeMigrationCm(500, base);
+    const d500_2 = computeMigrationCm(500, { ...base, voltage:200 });
+    results.push({ name:'电压越高迁移越远', pass: d500_2 > d500_1, detail:`100V=${d500_1.toFixed(2)}, 200V=${d500_2.toFixed(2)}` });
+  }
+  {
+    const d500_1 = computeMigrationCm(500, base);
+    const d500_2 = computeMigrationCm(500, { ...base, time:60 });
+    results.push({ name:'时间越长迁移越远', pass: d500_2 > d500_1, detail:`30min=${d500_1.toFixed(2)}, 60min=${d500_2.toFixed(2)}` });
+  }
+  {
+    const d500_1 = computeMigrationCm(500, base);
+    const d500_2 = computeMigrationCm(500, { ...base, agarose:2.0 });
+    results.push({ name:'琼脂糖浓度越高迁移越慢', pass: d500_2 < d500_1, detail:`1%=${d500_1.toFixed(2)}, 2%=${d500_2.toFixed(2)}` });
+  }
+  {
+    const o1 = computeBandOpacity(1.0);
+    const o2 = computeBandOpacity(2.0);
+    results.push({ name:'相对含量越高条带越亮', pass: o2 > o1, detail:`1.0→${o1.toFixed(2)}, 2.0→${o2.toFixed(2)}` });
+  }
+  {
+    const ladder = { fragments: [100,200,300,400,500,600,700,800,900,1000].map(length => ({ length, amount:1.0 })) };
+    const cal = calibrateLadder(ladder, base);
+    if (!cal){
+      results.push({ name:'100 bp Ladder 可建立校准曲线', pass:false, detail:'校准为空' });
+    } else {
+      const est = estimateLengthFromDistance(computeMigrationCm(500, base), cal);
+      const pass = est && Math.abs(est.length - 500) / 500 < 0.15;
+      results.push({ name:'100 bp Ladder 可建立校准曲线并自估 500 bp', pass, detail:`est=${est ? est.length.toFixed(1) : 'null'}, R²=${cal.r2.toFixed(3)}` });
+    }
+  }
+  {
+    const ladder = { fragments: [1000,2000,3000,4000,5000,6000,8000,10000].map(length => ({ length, amount:1.0 })) };
+    const cal = calibrateLadder(ladder, base);
+    if (!cal){
+      results.push({ name:'1 kb Ladder 可建立校准曲线', pass:false, detail:'校准为空' });
+    } else {
+      const est = estimateLengthFromDistance(computeMigrationCm(5000, base), cal);
+      const pass = est && Math.abs(est.length - 5000) / 5000 < 0.15;
+      results.push({ name:'1 kb Ladder 可建立校准曲线并自估 5000 bp', pass, detail:`est=${est ? est.length.toFixed(1) : 'null'}, R²=${cal.r2.toFixed(3)}` });
+    }
+  }
+  {
+    const o1 = computeMigrationCm(500, base);
+    const o2 = computeMigrationCm(500, { ...base, voltage:100 });
+    results.push({ name:'确定性：相同参数重复计算结果一致', pass: Math.abs(o1 - o2) < 1e-9, detail:`${o1.toFixed(4)}` });
+  }
+  return results;
+}
+
+
+function renderTests(){
+  const box = $('#testBox');
+  if (!box) return;
+  const results = runGelTests();
+  const pass = results.filter(r => r.pass).length;
+  const fail = results.length - pass;
+  box.innerHTML = `<div style="font-size:13px;margin-bottom:10px">通过 <span style="color:var(--green);font-weight:700">${pass}</span> · 失败 <span style="color:var(--bad);font-weight:700">${fail}</span></div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px">
+      <thead><tr><th style="text-align:left;padding:6px;color:var(--muted);font-size:10px">测试</th><th style="text-align:left;padding:6px;color:var(--muted);font-size:10px">结果</th><th style="text-align:left;padding:6px;color:var(--muted);font-size:10px">详情</th></tr></thead>
+      <tbody>${results.map(r => `<tr>
+        <td style="padding:6px;border-top:1px solid var(--line)">${esc(r.name)}</td>
+        <td style="padding:6px;border-top:1px solid var(--line);color:${r.pass ? 'var(--green)' : 'var(--bad)'};font-weight:700">${r.pass ? '通过' : '失败'}</td>
+        <td style="padding:6px;border-top:1px solid var(--line);color:var(--muted);font-size:11px">${esc(r.detail)}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+}
+
+
+/* ============================================================
+   10. 样品与片段操作
+============================================================ */
+function addSample(){
+  if (state.samples.length >= MAX_SAMPLES){ toast(`最多 ${MAX_SAMPLES} 个样品`); return; }
+  const id = 's' + state.nextSampleId++;
+  state.samples.push({ id, name: sampleDefaultName(), fragments: [] });
+  renderSamples();
+  renderGel();
+}
+
+
+function deleteSample(sampleId){
+  const s = state.samples.find(x => x.id === sampleId);
+  if (!s) return;
+  if (s.fragments.length && !confirm(`删除 ${s.name}？该样品有 ${s.fragments.length} 个片段。`)) return;
+  state.samples = state.samples.filter(x => x.id !== sampleId);
+  if (state.selectedBand && state.selectedBand.sampleId === sampleId) state.selectedBand = null;
+  if (state.selectedLane && state.selectedLane.sampleId === sampleId){ state.selectedLane = null; state.selectedBand = null; }
+  renderSamples();
+  renderGel();
+  renderAnalysis();
+}
+
+
+function addFragment(sampleId){
+  const s = state.samples.find(x => x.id === sampleId);
+  if (!s) return;
+  if (s.fragments.length >= MAX_FRAGMENTS_PER_SAMPLE){ toast(`每个样品最多 ${MAX_FRAGMENTS_PER_SAMPLE} 个片段`); return; }
+  const id = 'f' + state.nextFragmentId++;
+  s.fragments.push({ id, length: 1000, amount: 1.0 });
+  renderSamples();
+  renderGel();
+}
+
+
+function deleteFragment(sampleId, fragmentId){
+  const s = state.samples.find(x => x.id === sampleId);
+  if (!s) return;
+  s.fragments = s.fragments.filter(f => f.id !== fragmentId);
+  renderSamples();
+  renderGel();
+  if (state.selectedBand && state.selectedBand.sampleId === sampleId){
+    state.selectedBand = null;
+    renderGel();
+    renderAnalysis();
+  }
+}
+
+
+function updateSampleSummary(sampleId){
+  const s = state.samples.find(x => x.id === sampleId);
+  if (!s) return;
+  const card = document.querySelector(`.sample-card[data-sample="${sampleId}"]`);
+  if (!card) return;
+  const el = card.querySelector('.sample-summary');
+  if (el){
+    el.textContent = s.fragments.length ? s.fragments.map(f => `${f.length} bp`).join(' · ') : '0 fragments';
+  }
+  const countEl = card.querySelector('.sample-name .muted');
+  if (countEl) countEl.textContent = `${s.fragments.length} fragment${s.fragments.length === 1 ? '' : 's'}`;
+}
+
+
+function updateFragmentErrors(row, frag){
+  const errs = validateFragment(frag.length, frag.amount);
+  let errEl = row.querySelector('.error');
+  if (errs.length){
+    if (!errEl){
+      errEl = document.createElement('div');
+      errEl.className = 'error';
+      errEl.style.gridColumn = '1/-1';
+      row.appendChild(errEl);
+    }
+    errEl.textContent = errs.join('；');
+  } else if (errEl){
+    errEl.remove();
+  }
+}
+
+
+/* ============================================================
+   11. Ladder 操作
+============================================================ */
+function openLadderEditor(editId){
+  const editing = editId ? state.ladders.find(l => l.id === editId) : null;
+  state.ladderEditor = {
+    editId: editing ? editing.id : null,
+    name: editing ? editing.name : '',
+    fragmentsText: editing ? editing.fragments.map(f => f.length).join(', ') : '100, 200, 500, 1000'
+  };
+  renderLadder();
+}
+
+
+function closeLadderEditor(){ state.ladderEditor = null; renderLadder(); }
+
+
+function saveLadderEditor(){
+  const ed = state.ladderEditor;
+  if (!ed) return;
+  const name = (ed.name || '').trim();
+  if (!name){ toast('请填写 Ladder 名称'); return; }
+  const parts = (ed.fragmentsText || '').split(/[,，\s]+/).map(s => s.trim()).filter(Boolean);
+  if (parts.length < 2){ toast('至少输入两个片段长度'); return; }
+  const lengths = [];
+  for (const p of parts){
+    const n = Number(p);
+    if (!Number.isInteger(n) || n <= 0 || n > LENGTH_MAX){ toast(`片段长度无效：${p}`); return; }
+    lengths.push(n);
+  }
+  const unique = [...new Set(lengths)].sort((a, b) => b - a);
+  if (unique.length < 2){ toast('至少需要两个不同的片段长度'); return; }
+  if (ed.editId){
+    const target = state.ladders.find(l => l.id === ed.editId);
+    if (!target || target.isPreset){ toast('预设 Ladder 不可编辑'); return; }
+    target.name = name;
+    target.fragments = unique.map(length => ({ length, amount:1.0 }));
+    state.activeLadderId = target.id;
+  } else {
+    const id = 'ladder-custom-' + Date.now();
+    state.ladders.push({ id, name, isPreset:false, fragments: unique.map(length => ({ length, amount:1.0 })) });
+    state.activeLadderId = id;
+  }
+  state.ladderEditor = null;
+  renderLadder();
+  renderGel();
+  renderAnalysis();
+  toast('Ladder 已保存');
+}
+
+
+function deleteActiveLadder(){
+  const active = getActiveLadder();
+  if (!active || active.isPreset){ toast('预设 Ladder 不可删除'); return; }
+  if (!confirm(`删除自定义 Ladder“${active.name}”？`)) return;
+  state.ladders = state.ladders.filter(l => l.id !== active.id);
+  state.activeLadderId = state.ladders[0].id;
+  renderLadder();
+  renderGel();
+  renderAnalysis();
+}
+
+
+/* ============================================================
+   12. 1.1 实验记录 / 导出 / 导入
+============================================================ */
+function getExperiments(){
+  try {
+    const raw = localStorage.getItem(EXPERIMENTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+}
+
+
+function saveExperiments(list){
+  try { localStorage.setItem(EXPERIMENTS_KEY, JSON.stringify(list)); }
+  catch (e){ toast('保存失败：' + e.message); }
+}
+
+
+function snapshotCurrent(){
+  return {
+    schemaVersion: state.schemaVersion,
+    experimentId: state.experimentId,
+    createdAt: state.createdAt,
+    params: { ...state.params },
+    activeLadderId: state.activeLadderId,
+    ladders: state.ladders.map(l => ({
+      id:l.id, name:l.name, isPreset:l.isPreset,
+      fragments:l.fragments.map(f => ({ ...f }))
+    })),
+    samples: state.samples.map(s => ({
+      id:s.id, name:s.name,
+      fragments:s.fragments.map(f => ({ ...f }))
+    }))
+  };
+}
+
+
+function saveCurrentExperiment(){
+  const name = prompt('实验名称：', `实验 ${new Date().toLocaleString('zh-CN')}`);
+  if (!name) return;
+  const list = getExperiments();
+  list.unshift({
+    id: 'exp-' + Date.now(),
+    name: name.trim() || `实验 ${new Date().toLocaleString('zh-CN')}`,
+    savedAt: Date.now(),
+    snapshot: snapshotCurrent()
+  });
+  if (list.length > MAX_EXPERIMENTS) list.length = MAX_EXPERIMENTS;
+  saveExperiments(list);
+  renderExperiments();
+  toast('已保存实验记录');
+}
+
+
+function loadExperiment(id){
+  const list = getExperiments();
+  const entry = list.find(e => e.id === id);
+  if (!entry) return;
+  if (!confirm(`加载“${entry.name}”？当前未保存的实验将被覆盖。`)) return;
+  const s = entry.snapshot;
+  state.params = { ...state.params, ...(s.params || {}) };
+  state.activeLadderId = s.activeLadderId;
+  state.ladders = s.ladders.map(l => ({ ...l, fragments: l.fragments.map(f => ({ ...f })) }));
+  state.samples = s.samples.map(x => ({ ...x, fragments: x.fragments.map(f => ({ ...f })) }));
+  state.experimentId = s.experimentId || state.experimentId;
+  state.createdAt = s.createdAt || Date.now();
+  state.selectedBand = null;
+  state.selectedLane = null;
+  state.playback = { playing:false, progress:0, speed:1, lastFrameTime:null };
+  renderAll();
+  toast('实验已加载');
+}
+
+
+function deleteExperiment(id){
+  if (!confirm('删除此实验记录？')) return;
+  const list = getExperiments().filter(e => e.id !== id);
+  saveExperiments(list);
+  renderExperiments();
+}
+
+
+function renderExperiments(){
+  const box = $('#experimentsPanel');
+  if (!box) return;
+  const list = getExperiments();
+  let html = `
+    <div class="ph">
+      <div><h2>⑥ 实验记录</h2><small>浏览器本地保存的实验快照；最多 ${MAX_EXPERIMENTS} 条</small></div>
+      <button class="btn primary sm" id="saveExperimentBtn">💾 保存当前实验</button>
+    </div>
+    <div class="pb">
+  `;
+  if (!list.length){
+    html += `<div class="empty">还没有保存的实验记录。点击“保存当前实验”即可。</div>`;
+  } else {
+    html += list.map(e => {
+      const s = e.snapshot || {};
+      const time = new Date(e.savedAt).toLocaleString('zh-CN');
+      const ladderName = (s.ladders || []).find(l => l.id === s.activeLadderId)?.name || '未知 Ladder';
+      const sampleCount = (s.samples || []).length;
+      const fragmentCount = (s.samples || []).reduce((n, x) => n + (x.fragments || []).length, 0);
+      return `<div class="experiment-row">
+        <div class="experiment-info">
+          <div class="experiment-name">${esc(e.name)}</div>
+          <div class="experiment-meta">${time} · ${sampleCount} 样品 / ${fragmentCount} 片段 · ${esc(ladderName)}</div>
+        </div>
+        <div class="experiment-actions">
+          <button class="btn sm" data-load-exp="${e.id}">加载</button>
+          <button class="btn sm danger" data-del-exp="${e.id}">删除</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  html += `</div>`;
+  box.innerHTML = html;
+}
+
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+function exportSVG(){
+  const svg = document.querySelector('#gelBox svg');
+  if (!svg){ toast('没有凝胶可导出'); return; }
+  const clone = svg.cloneNode(true);
+  const svgString = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+  downloadBlob(new Blob([svgString], { type:'image/svg+xml;charset=utf-8' }), `dna-gel-${Date.now()}.svg`);
+  toast('已导出 SVG');
+}
+
+
+async function exportPNG(){
+  const svg = document.querySelector('#gelBox svg');
+  if (!svg){ toast('没有凝胶可导出'); return; }
+  const clone = svg.cloneNode(true);
+  const vb = svg.viewBox.baseVal;
+  const w = vb && vb.width ? vb.width : GEL_VIEW.width;
+  const h = vb && vb.height ? vb.height : GEL_VIEW.height;
+  const svgString = new XMLSerializer().serializeToString(clone);
+  const svgBlob = new Blob([svgString], { type:'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('SVG 加载失败'));
+      im.src = url;
+    });
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0d1420';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const pngBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    downloadBlob(pngBlob, `dna-gel-${Date.now()}.png`);
+    toast('已导出 PNG');
+  } catch (e){
+    toast('PNG 导出失败：' + e.message);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+
+function exportJSON(){
+  downloadBlob(
+    new Blob([JSON.stringify(snapshotCurrent(), null, 2)], { type:'application/json' }),
+    `dna-gel-${state.experimentId}.json`
+  );
+  toast('已导出 JSON');
+}
+
+
+function importJSON(){
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!data || !Array.isArray(data.samples) || !Array.isArray(data.ladders)){
+        toast('文件格式不正确');
+        return;
+      }
+      const nextParams = { ...state.params, ...(data.params || {}) };
+      nextParams.agarose = clamp(Number(nextParams.agarose) || 1.0, 0.5, 3.0);
+      nextParams.voltage = clamp(Number(nextParams.voltage) || 100, 50, 200);
+      nextParams.time = clamp(Number(nextParams.time) || 30, 1, 60);
+      nextParams.gelLength = clamp(Number(nextParams.gelLength) || 8, 5, 12);
+      state.params = nextParams;
+      state.ladders = data.ladders.map(l => ({
+        id: l.id || ('ladder-' + Math.random().toString(36).slice(2)),
+        name: l.name || 'Imported Ladder',
+        isPreset: !!l.isPreset,
+        fragments: (l.fragments || []).map(f => ({
+          length: Number(f.length) || 100,
+          amount: clamp(Number(f.amount) || 1.0, AMOUNT_MIN, AMOUNT_MAX)
+        }))
+      }));
+      if (!state.ladders.length){
+        state.ladders = PRESET_LADDERS.map(l => ({
+          id:l.id, name:l.name, isPreset:true,
+          fragments:l.fragments.map(length => ({ length, amount:1.0 }))
+        }));
+      }
+      state.activeLadderId = state.ladders.some(l => l.id === data.activeLadderId)
+        ? data.activeLadderId
+        : state.ladders[0].id;
+      state.samples = data.samples.map(x => ({
+        id: x.id || ('s' + Math.random().toString(36).slice(2)),
+        name: x.name || 'Sample',
+        fragments: (x.fragments || []).map(f => ({
+          id: f.id || ('f' + Math.random().toString(36).slice(2)),
+          length: Number(f.length) || 100,
+          amount: clamp(Number(f.amount) || 1.0, AMOUNT_MIN, AMOUNT_MAX)
+        }))
+      }));
+      state.experimentId = data.experimentId || state.experimentId;
+      state.createdAt = data.createdAt || Date.now();
+      state.selectedBand = null;
+      state.selectedLane = null;
+      state.playback = { playing:false, progress:0, speed:1, lastFrameTime:null };
+      renderAll();
+      toast('实验已导入');
+    } catch (e){
+      toast('导入失败：' + e.message);
+    }
+  };
+  input.click();
+}
+
+
+/* ============================================================
+   13. 事件绑定
+============================================================ */
+document.addEventListener('click', e => {
+  const chip = e.target.closest('[data-band-chip-length]');
+  if (chip){
+    selectBandFromChip(
+      Number(chip.dataset.bandChipLane),
+      Number(chip.dataset.bandChipLength),
+      chip.dataset.bandChipType,
+      chip.dataset.bandChipSample || null
+    );
+    return;
+  }
+
+
+  const delSample = e.target.closest('[data-del-sample]');
+  if (delSample){ deleteSample(delSample.dataset.delSample); return; }
+
+
+  const addFrag = e.target.closest('[data-add-fragment]');
+  if (addFrag){ addFragment(addFrag.dataset.addFragment); return; }
+
+
+  const delFrag = e.target.closest('[data-del-fragment]');
+  if (delFrag){ deleteFragment(delFrag.dataset.sample, delFrag.dataset.delFragment); return; }
+
+
+  const loadExp = e.target.closest('[data-load-exp]');
+  if (loadExp){ loadExperiment(loadExp.dataset.loadExp); return; }
+
+
+  const delExp = e.target.closest('[data-del-exp]');
+  if (delExp){ deleteExperiment(delExp.dataset.delExp); return; }
+
+
+  if (e.target.closest('#addSampleBtn')){ addSample(); return; }
+  if (e.target.closest('#newLadderBtn')){ openLadderEditor(null); return; }
+  if (e.target.closest('#editLadderBtn')){ openLadderEditor(getActiveLadder().id); return; }
+  if (e.target.closest('#deleteLadderBtn')){ deleteActiveLadder(); return; }
+  if (e.target.closest('#ladderSaveBtn')){ saveLadderEditor(); return; }
+  if (e.target.closest('#ladderCancelBtn')){ closeLadderEditor(); return; }
+  if (e.target.closest('#exportSVG')){ exportSVG(); return; }
+  if (e.target.closest('#exportPNG')){ exportPNG(); return; }
+  if (e.target.closest('#exportJSON')){ exportJSON(); return; }
+  if (e.target.closest('#importJSON')){ importJSON(); return; }
+  if (e.target.closest('#runTests')){ renderTests(); return; }
+  if (e.target.closest('#saveExperimentBtn')){ saveCurrentExperiment(); return; }
+  if (e.target.closest('#btnPlayPause')){
+    if (state.playback.playing) pausePlayback();
+    else startPlayback();
+    return;
+  }
+  if (e.target.closest('#btnReset')){ resetPlayback(); return; }
+});
+
+
+/* 凝胶点击：整 SVG 事件委托，坐标转 SVG 坐标，JS 吸附最近条带 */
+document.addEventListener('click', e => {
+  const box = e.target.closest('#gelBox');
+  if (!box) return;
+  const svg = box.querySelector('svg');
+  if (!svg) return;
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return;
+  const sp = pt.matrixTransform(ctm.inverse());
+  handleGelClick(sp.x, sp.y);
+});
+
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'ladderSelect'){
+    state.activeLadderId = e.target.value;
+    renderLadder();
+    renderGel();
+    renderAnalysis();
+    return;
+  }
+  if (e.target.id === 'playbackSpeed'){
+    state.playback.speed = Number(e.target.value) || 1;
+    renderPlayback();
+    return;
+  }
+  const paramMap = {
+    pAgarose: ['agarose', 0.5, 3.0],
+    pVoltage: ['voltage', 50, 200],
+    pTime: ['time', 1, 60],
+    pGelLength: ['gelLength', 5, 12]
+  };
+  if (paramMap[e.target.id]){
+    const [key, min, max] = paramMap[e.target.id];
+    const val = Number(e.target.value);
+    if (!Number.isFinite(val)) toast('请输入有效数字');
+    else state.params[key] = clamp(val, min, max);
+    renderParams();
+    renderGel();
+    renderPlayback();
+    renderAnalysis();
+    return;
+  }
+});
+
+
+document.addEventListener('input', e => {
+  const row = e.target.closest('.fragment-row');
+  if (row && e.target.dataset.field){
+    const sampleId = row.dataset.sample;
+    const fragId = row.dataset.fragment;
+    const field = e.target.dataset.field;
+    const sample = state.samples.find(s => s.id === sampleId);
+    const frag = sample && sample.fragments.find(f => f.id === fragId);
+    if (!frag) return;
+    const val = Number(e.target.value);
+    if (field === 'length') frag.length = val;
+    if (field === 'amount') frag.amount = val;
+    updateFragmentErrors(row, frag);
+    updateSampleSummary(sampleId);
+    renderGel();
+    return;
+  }
+  if (e.target.dataset.field === 'sample-name'){
+    const sample = state.samples.find(s => s.id === e.target.dataset.sample);
+    if (sample){ sample.name = e.target.value; renderGel(); }
+    return;
+  }
+  if (e.target.id === 'ladderNameInput' && state.ladderEditor){ state.ladderEditor.name = e.target.value; return; }
+  if (e.target.id === 'ladderFragmentsInput' && state.ladderEditor){ state.ladderEditor.fragmentsText = e.target.value; return; }
+});
+
+
+/* ============================================================
+   14. 初始化
+============================================================ */
+initState();
+renderAll();
+</script>
+</body>
+</html>
