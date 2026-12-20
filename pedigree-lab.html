@@ -49,7 +49,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .locus-counter b{color:var(--accent)}
 
 
-.member-row{display:grid;grid-template-columns:1.3fr .6fr 1.4fr .9fr 2.4fr auto;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:8px;align-items:end}
+.member-row{display:grid;grid-template-columns:1.3fr .6fr .55fr 1.4fr .9fr 2.6fr auto;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-bottom:8px;align-items:end}
 .member-field{display:grid;gap:4px;min-width:0}
 .field-tag{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.04em;line-height:1;text-transform:uppercase}
 .member-row input,.member-row select{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;color:var(--text);width:100%;min-width:0}
@@ -144,7 +144,7 @@ button,input,select{font:inherit}button{cursor:pointer}
   <header class="top">
     <div class="brand">
       <div class="logo">🧬</div>
-      <div>GENETICS LAB <small style="display:block;color:var(--muted);font-size:9px;letter-spacing:.12em">家系遗传实验室 · v1.6</small></div>
+      <div>GENETICS LAB <small style="display:block;color:var(--muted);font-size:9px;letter-spacing:.12em">家系遗传实验室 · <span class="app-version">v1.10</span></small></div>
     </div>
     <div class="actions">
       <button class="btn" id="validationBadge" style="display:none">⚠</button>
@@ -219,6 +219,13 @@ button,input,select{font:inherit}button{cursor:pointer}
           </div>
           <div class="field"><label data-i="calcDad">父本（男性或未知）</label>
             <select id="calcDad"></select>
+          </div>
+          <div class="field"><label data-i="calcAge">预测年龄（可选，留空 = 终生外显）</label>
+            <input type="number" id="calcAge" min="0" max="150" step="1">
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" id="calcAssumeNormal" style="margin-top:3px"><span data-i="calcAssumeNormal"></span></label>
+            <small class="muted" data-i="calcAssumeNormalHelp"></small>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
@@ -299,7 +306,7 @@ button,input,select{font:inherit}button{cursor:pointer}
   </div>
 
 
-  <div class="footer" data-i="footer">Prototype B · 家系遗传实验室 v1.5。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。</div>
+  <div class="footer" data-i="footer">Prototype B · 家系遗传实验室 v1.10。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。</div>
 </div>
 
 
@@ -328,6 +335,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 /* ============================================================
    1. I18N
 ============================================================ */
+const APP_VERSION = '1.10';
 const I18N = {
 zh: {
   title:'家系遗传实验室',
@@ -343,6 +351,40 @@ zh: {
   locusNormal:'正常等位基因', locusAffected:'致病等位基因',
   locusAlleles:'多等位基因列表（逗号分隔）', locusPhenotypeRules:'基因型=表型规则（分号分隔）',
   locusAllelesHelp:'留空时继续使用原有双等位模型。填写后下方正常/致病字段不参与多等位计算；请为每种组合填写表型规则，例如 IA/IB=AB。',
+  locusViability:'基因型存活率（分号分隔）', locusViabilityHelp:'可选；格式：基因型=存活百分比，例如 AA=100%; Aa=100%; aa=0%。未列出的基因型默认 100%。0% 表示合子/胚胎致死。',
+  invalidViabilityRules:'存活率规则格式无效。请使用“基因型=0–100%”，并用分号分隔。',
+  survivalRate:'预计存活比例（按受精/受孕概率计算）', noViableOffspring:'按照当前致死规则（配子/合子），没有可存活的子代组合。',
+  locusPenetrance:'外显率（按基因型，分号分隔）',
+  locusPenetranceHelp:'可选；格式：基因型=外显百分比，例如 AA=0%; Aa=80%; aa=100%。外显率是“具备该基因型的个体表现出性状的概率”，只作用于遗传上应表现为“患病”的基因型；它不同于基因型存活率和配子存活率，三者独立计算。未设置默认 100%。多等位位点需让表型规则输出 affected 才会启用。',
+  invalidPenetranceRules:'外显率规则格式无效。请使用“基因型=0–100%”，并用分号分隔。',
+  locusOnsetCurve:'年龄累积外显率（分号分隔）',
+  locusOnsetCurveHelp:'可选；格式：年龄=累积百分比，例如 10=10%; 20=30%; 40=70%; 60=90%。表示到该年龄为止，应发病个体中已表现出性状的比例（须随年龄不下降；0 岁起点为 0%，最后一点之后保持最终值）。实际发病概率 = 基因型外显率 × 年龄累积外显率；个体未填年龄时按终生计算。',
+  invalidOnsetCurve:'年龄曲线格式无效：请使用“年龄=0–100%”，年龄不重复，且累积百分比不随年龄下降。',
+  onsetRange:'发病年龄范围：{from}–{to} 岁；典型（中位）发病年龄约 {median} 岁',
+  fieldAge:'年龄', obsLabel:'实际表现', obsUnknown:'未记录', obsAffected:'已患病', obsUnaffected:'未患病',
+  phenoNonpenetrant:'携带未发病', phenoPending:'尚未到发病年龄',
+  legNonpenetrant:'携带致病基因型但未发病（中心圆点）', legPending:'尚未到典型发病年龄（?）',
+  penetranceCurrentPheno:'当前表型', penetranceGenotype:'基因型外显率', penetranceAge:'该年龄累积外显率', penetranceProb:'当前发病概率',
+  inferWeightsNote:'括号内为相对可能性：仅依据外显率与年龄（等权先验）计算，不是完整的后验概率。',
+  calcAge:'预测年龄（可选，留空 = 终生外显）',
+  locusGameteViability:'配子存活率（分号分隔）',
+  locusGameteViabilityHelp:'可选；格式：等位基因=存活百分比，例如 A=100%; a=0%。0% 表示携带该等位基因的配子无法存活；未列出的配子默认 100%；部分存活会按比例降低其参与受精的概率，剩余配子重新归一化。性染色体位点可用 X:/Y: 前缀区分，例如 X:a=100%; Y:a=0%；只写 X 或 Y 表示该染色体上的全部配子（如 Y=50%：Y 精子半数存活，会改变子代性别比例）。规则同时作用于父母双方的配子（卵子均为 X 配子）。',
+  invalidGameteViabilityRules:'配子存活率规则格式无效。请使用“等位基因=0–100%”或“X:等位基因=0–100%”，等位基因须已定义；常染色体位点不能使用 X:/Y: 前缀。',
+  gameteSurvivalTitle:'配子存活比例', gameteEgg:'卵子', gameteSperm:'精子',
+  gameteSurvivalNote:'未存活的配子不参与受精，其余配子按比例重新归一化；X/Y 配子存活率不同会改变子代性别比例。',
+  calcAssumeNormal:'暂按正常基因型计算未知的亲本基因型',
+  calcAssumeNormalHelp:'默认关闭。开启后，基因型未知的亲本会被当作只携带正常等位基因（常染色体/X 女性为纯合子，X/Y 连锁男性为半合子）参与计算。这只是一个假设，不是家系推断的结果；结果页会标出被假设的亲本。',
+  calcNeedsAssumptionTitle:'有亲本的基因型未知，尚未计算',
+  calcNeedsAssumption:'请先填写下列基因型，或到「家系推断」中推断；如果只是教学演示，可以勾选「暂按正常基因型计算」后重新计算。',
+  calcModeExact:'精确计算', calcModeAssumed:'假设计算',
+  calcSourceTitle:'亲本基因型来源',
+  srcKnown:'已知', srcInferred:'推断得到（唯一）', srcAssumed:'假设为正常',
+  calcAssumedNote:'注意：部分亲本的基因型是假设的。下面的概率只有在这些假设成立时才成立，不代表对真实家系的推断。',
+  childCreatedAssumed:'已创建子代。注意：亲本中有假设的基因型，该子代只是假设条件下的模拟结果。',
+  independentNote:'多个位点按独立分配计算；位于同一条染色体上的连锁位点（交换/重组）尚未支持。',
+  inferStatusIncomplete:'结果不完整', inferNeedMore:'需进一步计算',
+  inferIncompleteWarn:'方案数超过上限（{n}），部分候选基因型无法在计算预算内逐一验证。相关成员标为「结果不完整」，不会被当作推断唯一；相对可能性百分比也不显示。',
+  inferTruncatedVerified:'方案数超过上限（{n}），已改为逐一验证每个候选基因型是否可行；候选集合完整，但不显示相对可能性百分比。',
   invalidAlleles:'至少输入两个不同的等位基因名称。',
   invalidPhenotypeRules:'表型规则格式无效。请使用“等位基因/等位基因=表型”，并用分号分隔。',
   invalidGenotypeSelection:'所选基因型无法解析，请重新选择。',
@@ -397,7 +439,7 @@ zh: {
   legStateTitle:'推断状态',
   legStateInferred:'推断唯一（蓝框）', legStateCandidate:'多候选（橙虚线）',
   legendNoFilter:'不显示位点状态',
-  footer:'Prototype B · 家系遗传实验室 v1.6。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。',
+  footer:'Prototype B · 家系遗传实验室 v' + APP_VERSION + '。仅用于教学与遗传分析，不构成医学诊断或生育风险评估。',
   phenoNormal:'正常', phenoCarrier:'携带者', phenoAffected:'患病', phenoUnknown:'未知',
   noLoci:'请先添加位点。', noMembers:'请先添加成员。',
   noGenotype:'未设置', chooseMom:'— 选择母本 —', chooseDad:'— 选择父本 —',
@@ -431,6 +473,40 @@ en: {
   locusNormal:'Normal allele', locusAffected:'Affected allele',
   locusAlleles:'Multiple alleles (comma-separated)', locusPhenotypeRules:'Genotype=phenotype rules (semicolon-separated)',
   locusAllelesHelp:'Leave blank to keep the legacy two-allele model. When set, the normal/affected fields below are not used; define every phenotype combination, e.g. IA/IB=AB.',
+  locusViability:'Genotype viability (semicolon-separated)', locusViabilityHelp:'Optional; format: genotype=survival percentage, e.g. AA=100%; Aa=100%; aa=0%. Unlisted genotypes default to 100%. 0% means zygotic/embryonic lethal.',
+  invalidViabilityRules:'Invalid viability rule. Use “genotype=0–100%” and separate rules with semicolons.',
+  survivalRate:'Expected survival rate (from conception probability)', noViableOffspring:'No viable offspring combinations under the current gamete/zygote lethal rules.',
+  locusPenetrance:'Penetrance (per genotype, semicolon-separated)',
+  locusPenetranceHelp:'Optional; format: genotype=penetrance percentage, e.g. AA=0%; Aa=80%; aa=100%. Penetrance is the probability that an individual with the genotype shows the trait. It only applies to genotypes that are genetically “affected”, and is independent of genotype viability and gamete viability. Default 100%. Multi-allele loci need a phenotype rule that outputs “affected”.',
+  invalidPenetranceRules:'Invalid penetrance rule. Use “genotype=0–100%” and separate rules with semicolons.',
+  locusOnsetCurve:'Age-dependent cumulative penetrance (semicolon-separated)',
+  locusOnsetCurveHelp:'Optional; format: age=cumulative percentage, e.g. 10=10%; 20=30%; 40=70%; 60=90%. Fraction of eventual cases already expressing the trait by that age (must not decrease; starts at 0% at age 0 and stays at the last value afterwards). Probability of being affected = genotype penetrance × cumulative onset fraction; when no age is entered, lifetime is used.',
+  invalidOnsetCurve:'Invalid age curve: use “age=0–100%” with unique ages and non-decreasing cumulative percentages.',
+  onsetRange:'Onset range: {from}–{to} years; typical (median) onset about {median}',
+  fieldAge:'Age', obsLabel:'Observed status', obsUnknown:'Not recorded', obsAffected:'Affected', obsUnaffected:'Unaffected',
+  phenoNonpenetrant:'Non-penetrant carrier', phenoPending:'Before typical onset',
+  legNonpenetrant:'Has affected genotype but unaffected (center dot)', legPending:'Before typical onset age (?)',
+  penetranceCurrentPheno:'Current phenotype', penetranceGenotype:'Genotype penetrance', penetranceAge:'Cumulative onset at this age', penetranceProb:'Probability affected now',
+  inferWeightsNote:'Percentages in brackets are relative likelihoods from penetrance and age only (equal priors); not a full posterior probability.',
+  calcAge:'Prediction age (optional; blank = lifetime)',
+  locusGameteViability:'Gamete viability (semicolon-separated)',
+  locusGameteViabilityHelp:'Optional; format: allele=survival percentage, e.g. A=100%; a=0%. 0% means gametes carrying that allele cannot survive; unlisted gametes default to 100%; partial survival scales down their chance of fertilization and the remaining gametes are renormalized. Sex-linked loci accept X:/Y: prefixes, e.g. X:a=100%; Y:a=0%; a bare X or Y means every gamete carrying that chromosome (e.g. Y=50%: half of Y sperm survive, shifting the offspring sex ratio). Rules apply to gametes of both parents (eggs are always X gametes).',
+  invalidGameteViabilityRules:'Invalid gamete viability rule. Use “allele=0–100%” or “X:allele=0–100%”; alleles must be defined; autosomal loci cannot use X:/Y: prefixes.',
+  gameteSurvivalTitle:'Gamete survival', gameteEgg:'Eggs', gameteSperm:'Sperm',
+  gameteSurvivalNote:'Dead gametes do not take part in fertilization; survivors are renormalized. Unequal X/Y gamete survival changes the offspring sex ratio.',
+  calcAssumeNormal:'Assume the normal genotype for unknown parents',
+  calcAssumeNormalHelp:'Off by default. When on, a parent whose genotype is unknown is treated as carrying only the normal allele (homozygous for autosomal/X females, hemizygous for X/Y-linked males). This is an assumption, not a pedigree inference; the results list every assumed parent.',
+  calcNeedsAssumptionTitle:'Some parent genotypes are unknown; nothing calculated',
+  calcNeedsAssumption:'Enter these genotypes first, or infer them on the Inference tab. For a classroom demo you can tick “Assume the normal genotype” and calculate again.',
+  calcModeExact:'Exact calculation', calcModeAssumed:'Assumption-based',
+  calcSourceTitle:'Parent genotype sources',
+  srcKnown:'Known', srcInferred:'Inferred (unique)', srcAssumed:'Assumed normal',
+  calcAssumedNote:'Note: some parent genotypes are assumed. The probabilities below hold only if those assumptions are true; they are not an inference about a real pedigree.',
+  childCreatedAssumed:'Child created. Note: some parent genotypes were assumed, so this child is only a simulation under those assumptions.',
+  independentNote:'Multiple loci are assigned independently; linked loci on the same chromosome (crossing over / recombination) are not supported yet.',
+  inferStatusIncomplete:'Incomplete', inferNeedMore:'needs further computation',
+  inferIncompleteWarn:'The number of solutions exceeds the cap ({n}); some candidate genotypes could not be verified within the compute budget. Affected members are marked “Incomplete” and are never labelled uniquely inferred; relative-likelihood percentages are hidden.',
+  inferTruncatedVerified:'The number of solutions exceeds the cap ({n}); every candidate genotype was verified individually instead. The candidate set is complete, but relative-likelihood percentages are hidden.',
   invalidAlleles:'Enter at least two distinct allele names.',
   invalidPhenotypeRules:'Invalid phenotype rule. Use “allele/allele=phenotype” and separate rules with semicolons.',
   invalidGenotypeSelection:'The selected genotype could not be decoded. Please select it again.',
@@ -485,7 +561,7 @@ en: {
   legStateTitle:'Inference status',
   legStateInferred:'Inferred (blue)', legStateCandidate:'Candidate (orange dashed)',
   legendNoFilter:'No locus filter',
-  footer:'Prototype B · Pedigree Genetics Lab v1.6. For education and genetic analysis only; not medical advice.',
+  footer:'Prototype B · Pedigree Genetics Lab v' + APP_VERSION + '. For education and genetic analysis only; not medical advice.',
   phenoNormal:'Normal', phenoCarrier:'Carrier', phenoAffected:'Affected', phenoUnknown:'Unknown',
   noLoci:'Add a locus first.', noMembers:'Add a member first.',
   noGenotype:'Not set', chooseMom:'— Choose mother —', chooseDad:'— Choose father —',
@@ -515,6 +591,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 
 
 function renderStaticI18N(){
+  document.querySelectorAll('.app-version').forEach(el => { el.textContent = 'v' + APP_VERSION; });
   document.querySelectorAll('[data-i]').forEach(el => {
     const k = el.dataset.i;
     if (typeof I18N[lang][k] === 'string') el.textContent = I18N[lang][k];
@@ -556,7 +633,7 @@ function getLocusColor(locus){
 ============================================================ */
 const MAX_LOCI = 4;
 const state = {
-  schemaVersion: '1.6',
+  schemaVersion: APP_VERSION,
   experimentId: 'exp-' + Date.now(),
   createdAt: Date.now(),
   loci: [],
@@ -602,6 +679,11 @@ function setGenotypeState(member, locusId, patch){
     delete member.genotypeMeta[locusId];
   }
 }
+function setObserved(member, locusId, value){
+  if (!member.observed) member.observed = {};
+  if (value === 'affected' || value === 'unaffected') member.observed[locusId] = value;
+  else delete member.observed[locusId];
+}
 function clearGenotype(member, locusId){
   delete member.genotypes[locusId];
   if (member.genotypeMeta) delete member.genotypeMeta[locusId];
@@ -640,9 +722,23 @@ function derivePhenotypeFromGenotype(member, locus){
 }
 function getPhenotype(member, locus){
   const derived = derivePhenotypeFromGenotype(member, locus);
+  if (!hasPenetrance(locus)) return { value: derived, source: derived === 'unknown' ? null : 'derived' };
+  /* 有外显率的位点：基因型（遗传上的表型）≠ 实际表现。实际表现来自个体的「表现」记录。 */
+  const observed = member.observed && member.observed[locus.id];
+  const age = normalizeAge(member.age);
+  if (observed === 'affected') return { value: 'affected', source: 'observed' };
+  if (observed === 'unaffected'){
+    if (derived === 'affected') return { value: unaffectedLabel(locus, age), source: 'observed' };
+    if (derived === 'unknown') return { value: 'unknown', source: null };
+    return { value: derived, source: 'observed' };
+  }
+  if (derived === 'affected'){
+    const g = member.genotypes[locus.id];
+    const sure = getExpressionProbability(locus, member.sex, g, age) >= 1 - 1e-9;
+    return sure ? { value: 'affected', source: 'derived' } : { value: 'unknown', source: null };
+  }
   return { value: derived, source: derived === 'unknown' ? null : 'derived' };
 }
-
 
 function addLocus(props = {}){
   if (state.loci.length >= MAX_LOCI) return null;
@@ -660,6 +756,10 @@ function addLocus(props = {}){
   };
   if (Array.isArray(props.alleles)) locus.alleles = [...props.alleles];
   if (props.phenotypeRules && typeof props.phenotypeRules === 'object') locus.phenotypeRules = { ...props.phenotypeRules };
+  if (props.genotypeViability && typeof props.genotypeViability === 'object') locus.genotypeViability = { ...props.genotypeViability };
+  if (props.gameteViability && typeof props.gameteViability === 'object') locus.gameteViability = { ...props.gameteViability };
+  if (props.penetrance && typeof props.penetrance === 'object') locus.penetrance = { ...props.penetrance };
+  if (Array.isArray(props.onsetCurve)) locus.onsetCurve = props.onsetCurve.map(pt => ({ ...pt }));
   state.loci.push(locus);
   return locus;
 }
@@ -668,6 +768,7 @@ function removeLocus(id){
   state.loci = state.loci.filter(l => l.id !== id);
   for (const m of state.members){
     delete m.genotypes[id];
+    if (m.observed) delete m.observed[id];
     if (m.genotypeMeta) delete m.genotypeMeta[id];
   }
 }
@@ -684,6 +785,8 @@ function addMember(props = {}){
     children: props.children || [],
     genotypes: props.genotypes || {},
     genotypeMeta: props.genotypeMeta || {},
+    age: (props.age === undefined || props.age === '') ? null : props.age,
+    observed: props.observed ? { ...props.observed } : {},
     manualPos: props.manualPos || null
   };
   for (const locusId of Object.keys(member.genotypes)){
@@ -857,7 +960,338 @@ function formatPhenotypeRules(locus){
     return `${alleles.join('/')}=${phenotype}`;
   }).join('; ');
 }
-function buildGametes(member, locus){
+function parseGenotypeViabilityRules(locus, text){
+  const rules = {};
+  for (const entry of text.split(';').map(part => part.trim()).filter(Boolean)){
+    const separator = entry.lastIndexOf('=');
+    if (separator <= 0 || separator === entry.length - 1) return null;
+    const genotypeText = entry.slice(0, separator).trim();
+    const percentText = entry.slice(separator + 1).trim().replace(/%$/, '');
+    const percent = Number(percentText);
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) return null;
+    let genotype;
+    if (usesAlleleArray(locus)){
+      const alleles = genotypeText.split('/').map(x => x.trim());
+      if (alleles.length < 1 || alleles.length > 2) return null;
+      genotype = encodeGenotype(locus, alleles);
+      if (genotype !== null){
+        const genotypeSex = locus.chromType === 'y' || (locus.chromType === 'x' && alleles.length === 1) ? 'M' : 'F';
+        if (!isValidGenotype(locus, genotypeSex, genotype)) return null;
+      }
+    } else {
+      genotype = genotypeText;
+      const genotypeSex = (locus.chromType === 'y' || (locus.chromType === 'x' && genotype.length === 1)) ? 'M' : 'F';
+      if (!isValidGenotype(locus, genotypeSex, genotype)) return null;
+    }
+    if (genotype === null || genotype === undefined || genotype === '') return null;
+    const key = genotypeStorageKey(locus, genotype);
+    if (Object.prototype.hasOwnProperty.call(rules, key)) return null;
+    rules[key] = percent / 100;
+  }
+  return rules;
+}
+function formatGenotypeViabilityRules(locus){
+  if (!locus.genotypeViability) return '';
+  return Object.entries(locus.genotypeViability).map(([key, viability]) => {
+    const genotype = genotypeFromStorageKey(locus, key);
+    return `${formatGenotype(locus, genotype)}=${(Number(viability) * 100).toFixed(2).replace(/\.?0+$/, '')}%`;
+  }).join('; ');
+}
+function getGenotypeViability(locus, genotype){
+  const key = genotypeStorageKey(locus, genotype);
+  const value = locus.genotypeViability && locus.genotypeViability[key];
+  return Number.isFinite(Number(value)) ? Math.max(0, Math.min(1, Number(value))) : 1;
+}
+/* ---------- 外显率（表型表现概率） ----------
+   外显率 = 具备某基因型的个体表现出性状的概率；它不是基因型存活率，也不是配子存活率，
+   不参与 predictOffspring 的基因型/配子/性别计算，只影响表型判断与家系推断。
+   locus.penetrance : { 基因型存储键: 0~1 }（只对遗传上为 affected 的基因型有意义）
+   locus.onsetCurve : [{ age, cum }]（升序，cum 不下降，0~1）
+   member.age       : 数字或 null
+   member.observed  : { 位点id: 'affected' | 'unaffected' }（未记录则无该键） */
+function hasPenetrance(locus){
+  return !!((locus.penetrance && Object.keys(locus.penetrance).length) || (locus.onsetCurve && locus.onsetCurve.length));
+}
+function normalizeAge(age){
+  if (age === null || age === undefined || age === '') return null;
+  const n = Number(age);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+function getGenotypePenetrance(locus, genotype){
+  const rules = locus.penetrance;
+  if (!rules) return 1;
+  const key = genotypeStorageKey(locus, genotype);
+  if (!Object.prototype.hasOwnProperty.call(rules, key)) return 1;
+  const v = Number(rules[key]);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 1;
+}
+/* 年龄累积外显比例 F(age)：无曲线 → 1；年龄未知 → 终生值（最后一点）；0 岁为 0，段内线性插值 */
+function getOnsetFraction(locus, age){
+  const curve = locus.onsetCurve;
+  if (!curve || !curve.length) return 1;
+  const last = curve[curve.length - 1];
+  const a = normalizeAge(age);
+  if (a === null || a >= last.age) return last.cum;
+  let prev = { age: 0, cum: 0 };
+  for (const pt of curve){
+    if (a <= pt.age){
+      if (pt.age === prev.age) return pt.cum;
+      return prev.cum + (pt.cum - prev.cum) * (a - prev.age) / (pt.age - prev.age);
+    }
+    prev = pt;
+  }
+  return last.cum;
+}
+function getMedianOnsetAge(locus){
+  const curve = locus.onsetCurve;
+  if (!curve || !curve.length) return null;
+  const target = curve[curve.length - 1].cum / 2;
+  if (!(target > 0)) return null;
+  let prev = { age: 0, cum: 0 };
+  for (const pt of curve){
+    if (pt.cum >= target){
+      if (pt.cum === prev.cum) return pt.age;
+      return prev.age + (pt.age - prev.age) * (target - prev.cum) / (pt.cum - prev.cum);
+    }
+    prev = pt;
+  }
+  return curve[curve.length - 1].age;
+}
+function getOnsetRange(locus){
+  const curve = locus.onsetCurve;
+  if (!curve || !curve.length) return null;
+  const finalCum = curve[curve.length - 1].cum;
+  let from = null, to = null, prev = { age: 0, cum: 0 };
+  for (const pt of curve){
+    if (from === null && pt.cum > 0) from = prev.age;
+    if (to === null && pt.cum === finalCum && finalCum > 0) to = pt.age;
+    prev = pt;
+  }
+  return from === null ? null : { from, to: to === null ? curve[curve.length - 1].age : to };
+}
+function onsetRangeText(locus){
+  const range = getOnsetRange(locus);
+  if (!range) return '';
+  const median = getMedianOnsetAge(locus);
+  return tr('onsetRange').replace('{from}', range.from).replace('{to}', range.to)
+    .replace('{median}', median === null ? '?' : Math.round(median * 10) / 10);
+}
+function geneticPhenotypeOf(sex, locus, genotype){
+  return derivePhenotypeFromGenotype({ sex, genotypes: { [locus.id]: genotype } }, locus);
+}
+/* 到 age 岁时表现出性状的概率 = 基因型外显率 × 年龄累积外显比例（仅遗传上 affected 的基因型） */
+function getExpressionProbability(locus, sex, genotype, age){
+  if (geneticPhenotypeOf(sex, locus, genotype) !== 'affected') return 0;
+  if (!hasPenetrance(locus)) return 1;
+  return getGenotypePenetrance(locus, genotype) * getOnsetFraction(locus, age);
+}
+/* 具有致病基因型但未表现：年龄小于中位发病年龄 → pending，否则 nonpenetrant */
+function unaffectedLabel(locus, age){
+  const a = normalizeAge(age), median = getMedianOnsetAge(locus);
+  return a !== null && median !== null && a < median ? 'pending' : 'nonpenetrant';
+}
+/* 个体记录的表现（患病/未患病）与候选基因型是否相容 */
+function phenotypeCompatible(member, locus, genotype){
+  if (!hasPenetrance(locus)) return true;
+  const observed = member.observed && member.observed[locus.id];
+  if (!observed) return true;
+  if (geneticPhenotypeOf(member.sex, locus, genotype) === 'unknown') return true;
+  const age = normalizeAge(member.age);
+  const p = getExpressionProbability(locus, member.sex, genotype, age);
+  if (observed === 'affected') return p > 1e-12;
+  if (age === null && locus.onsetCurve && locus.onsetCurve.length) return true;
+  return p < 1 - 1e-12;
+}
+/* P(观察到的表现 | 基因型)；无记录 → 1 */
+function phenotypeLikelihood(member, locus, genotype){
+  if (!hasPenetrance(locus)) return 1;
+  const observed = member.observed && member.observed[locus.id];
+  if (!observed) return 1;
+  const p = getExpressionProbability(locus, member.sex, genotype, normalizeAge(member.age));
+  return observed === 'affected' ? p : 1 - p;
+}
+/* 某基因型的个体在 age 岁时的表型分布（用于子代预测）：外显率把 affected 拆成 表现 / 未表现 */
+function phenotypeOutcomes(locus, sex, genotype, age){
+  const derived = geneticPhenotypeOf(sex, locus, genotype);
+  if (!hasPenetrance(locus) || derived !== 'affected') return [{ pheno: derived, prob: 1 }];
+  const p = getExpressionProbability(locus, sex, genotype, age);
+  const out = [];
+  if (p > 0) out.push({ pheno: 'affected', prob: p });
+  if (p < 1) out.push({ pheno: unaffectedLabel(locus, age), prob: 1 - p });
+  return out;
+}
+const KNOWN_PHENOS = ['normal', 'carrier', 'affected', 'unknown', 'nonpenetrant', 'pending'];
+function phenoLabel(locus, pheno){
+  return KNOWN_PHENOS.includes(pheno) ? phenoText(pheno) : String(pheno);
+}
+function parseOnsetCurve(text){
+  const points = [];
+  const seen = new Set();
+  for (const entry of text.split(';').map(part => part.trim()).filter(Boolean)){
+    const separator = entry.lastIndexOf('=');
+    if (separator <= 0 || separator === entry.length - 1) return null;
+    const age = Number(entry.slice(0, separator).trim().replace(/岁$/, ''));
+    const percent = Number(entry.slice(separator + 1).trim().replace(/%$/, ''));
+    if (!Number.isFinite(age) || age < 0 || age > 150 || seen.has(age)) return null;
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) return null;
+    seen.add(age);
+    points.push({ age, cum: percent / 100 });
+  }
+  points.sort((a, b) => a.age - b.age);
+  for (let i = 1; i < points.length; i++) if (points[i].cum < points[i - 1].cum - 1e-12) return null;
+  return points;
+}
+function formatOnsetCurve(locus){
+  return (locus.onsetCurve || []).map(pt => `${pt.age}=${formatPercent(pt.cum)}%`).join('; ');
+}
+function formatGenotypeRuleMap(locus, map){
+  if (!map) return '';
+  return Object.entries(map).map(([key, value]) => {
+    const genotype = genotypeFromStorageKey(locus, key);
+    return `${formatGenotype(locus, genotype)}=${formatPercent(value)}%`;
+  }).join('; ');
+}
+
+/* ---------- 配子存活率 ----------
+   locus.gameteViability: { 规则键: 0~1 }
+   规则键：'*:a'（任意染色体上的等位基因 a）、'X:a' / 'Y:a'（指定性染色体上的 a）、'X:*' / 'Y:*'（整条 X / Y 染色体上的全部配子）
+   查询优先级：染色体+等位基因 > 仅染色体 > 仅等位基因 > 默认 100% */
+const GAMETE_ANY = '*';
+function isSexLinkedLocus(locus){ return locus.chromType === 'x' || locus.chromType === 'y'; }
+function gameteRuleKey(chr, allele){
+  return (chr || GAMETE_ANY) + ':' + (allele === null || allele === undefined ? GAMETE_ANY : allele);
+}
+function parseGameteRuleKey(key){
+  if (typeof key !== 'string') return null;
+  const i = key.indexOf(':');
+  if (i < 0) return null;
+  const chr = key.slice(0, i), allele = key.slice(i + 1);
+  return { chr: chr === GAMETE_ANY ? null : chr, allele: allele === GAMETE_ANY ? null : allele };
+}
+function gameteRuleLabel(locus, key){
+  const r = parseGameteRuleKey(key);
+  if (!r) return String(key);
+  if (r.chr && r.allele !== null) return `${r.chr}:${r.allele}`;
+  if (r.chr) return getLocusAlleles(locus).includes(r.chr) ? `${r.chr}:*` : r.chr;
+  return r.allele === null ? String(key) : r.allele;
+}
+function formatPercent(v){
+  return (Number(v) * 100).toFixed(2).replace(/\.?0+$/, '');
+}
+function parseGameteViabilityRules(locus, text){
+  const rules = {};
+  const alleles = new Set(getLocusAlleles(locus));
+  const sexLinked = isSexLinkedLocus(locus);
+  for (const entry of text.split(';').map(part => part.trim()).filter(Boolean)){
+    const separator = entry.lastIndexOf('=');
+    if (separator <= 0 || separator === entry.length - 1) return null;
+    const lhs = entry.slice(0, separator).trim();
+    const percent = Number(entry.slice(separator + 1).trim().replace(/%$/, ''));
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) return null;
+    let chr = null, allele = null;
+    const colon = lhs.indexOf(':');
+    if (colon >= 0){
+      const chrText = lhs.slice(0, colon).trim().toUpperCase();
+      const alleleText = lhs.slice(colon + 1).trim();
+      if (!sexLinked || (chrText !== 'X' && chrText !== 'Y')) return null;
+      chr = chrText;
+      if (alleleText && alleleText !== GAMETE_ANY){
+        if (!alleles.has(alleleText)) return null;
+        allele = alleleText;
+      }
+    } else if (alleles.has(lhs)){
+      allele = lhs;
+    } else if (sexLinked && /^[XY]$/i.test(lhs)){
+      chr = lhs.toUpperCase();
+    } else {
+      return null;
+    }
+    const key = gameteRuleKey(chr, allele);
+    if (Object.prototype.hasOwnProperty.call(rules, key)) return null;
+    rules[key] = percent / 100;
+  }
+  return rules;
+}
+function formatGameteViabilityRules(locus){
+  if (!locus.gameteViability) return '';
+  return Object.entries(locus.gameteViability)
+    .map(([key, v]) => `${gameteRuleLabel(locus, key)}=${formatPercent(v)}%`).join('; ');
+}
+function getGameteViability(locus, chr, allele){
+  const rules = locus.gameteViability;
+  if (!rules) return 1;
+  const keys = [];
+  if (chr && allele !== null && allele !== undefined) keys.push(gameteRuleKey(chr, allele));
+  if (chr) keys.push(gameteRuleKey(chr, null));
+  if (allele !== null && allele !== undefined) keys.push(gameteRuleKey(null, allele));
+  for (const key of keys){
+    if (Object.prototype.hasOwnProperty.call(rules, key)){
+      const value = Number(rules[key]);
+      return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
+    }
+  }
+  return 1;
+}
+/* ---------- 未知基因型与「暂按正常基因型」假设 ----------
+   基因型缺失 ≠ 正常基因型。默认情况下，未知基因型的亲本不会参与计算（predictOffspring 返回 needsAssumption）；
+   只有用户明确开启 opts.assumeNormal 时才按「只携带正常等位基因」处理，并且每一处假设都会记录在结果里。
+   Y 连锁位点上的女性没有 Y 染色体，其空基因型是结构性的，不算未知。 */
+function isGenotypeUnknown(member, locus){
+  const g = member.genotypes && member.genotypes[locus.id];
+  const has = Array.isArray(g) ? g.length > 0 : !!g;
+  if (has) return false;
+  if (locus.chromType === 'y' && member.sex === 'F') return false;
+  return true;
+}
+function assumedGenotypeFor(member, locus){
+  const array = usesAlleleArray(locus);
+  const a = array ? getLocusAlleles(locus)[0] : locus.alleleNormal;
+  const haploid = locus.chromType === 'y' || (locus.chromType === 'x' && member.sex === 'M');
+  if (array) return encodeGenotype(locus, haploid ? [a] : [a, a]);
+  return haploid ? a : a + a;
+}
+function collectParentGenotypeInfo(mom, dad){
+  const infos = [];
+  for (const locus of state.loci){
+    const sexLinked = isSexLinkedLocus(locus);
+    const parents = [['mom', mom], ['dad', sexLinked && dad.sex !== 'M' ? { ...dad, sex: 'M' } : dad]];
+    for (const [role, member] of parents){
+      const unknown = isGenotypeUnknown(member, locus);
+      const meta = (member.genotypeMeta && member.genotypeMeta[locus.id]) || {};
+      const shown = unknown ? assumedGenotypeFor(member, locus) : member.genotypes[locus.id];
+      infos.push({
+        role, memberId: member.id, name: member.name, locusId: locus.id, symbol: locus.symbol, locusName: locus.name,
+        kind: unknown ? 'assumed' : (meta.status === 'inferred' ? 'inferred' : 'known'),
+        genotypeText: formatGenotype(locus, shown)
+      });
+    }
+  }
+  return infos;
+}
+/* 实际参与受精的配子：理论配子 → 查询存活率 → 剔除 0% → 余下配子重新归一化。
+   每个配子带：p（归一化后概率）、theoryP（理论概率）、viability、raw（theoryP×viability，未归一化）；
+   数组带 .survival（该配子池中存活配子的总比例）。opts.theoretical=true 时忽略存活率规则。 */
+function buildGametes(member, locus, opts){
+  const theory = buildTheoreticalGametes(member, locus, opts);
+  if (!theory) return null;
+  const useRules = !(opts && opts.theoretical);
+  const gametes = [];
+  let survival = 0;
+  for (const g of theory){
+    const viability = useRules ? getGameteViability(locus, g.chr, g.allele) : 1;
+    const raw = g.p * viability;
+    survival += raw;
+    if (raw > 0) gametes.push({ ...g, theoryP: g.p, viability, raw });
+  }
+  gametes.survival = survival;
+  if (survival > 0) for (const g of gametes) g.p = g.raw / survival;
+  return gametes;
+}
+function buildTheoreticalGametes(member, locus, opts){
+  if (isGenotypeUnknown(member, locus)){
+    if (!(opts && opts.assumeNormal)) return null;
+    member = { ...member, genotypes: { ...(member.genotypes || {}), [locus.id]: assumedGenotypeFor(member, locus) } };
+  }
   let g = member.genotypes[locus.id] || '';
   if (usesAlleleArray(locus)){
     const alleles = getLocusAlleles(locus);
@@ -907,7 +1341,7 @@ function buildGametes(member, locus){
       if (a1 === a2) return [{ chr: 'X', allele: a1, p: 1 }];
       return [{ chr: 'X', allele: a1, p: 0.5 }, { chr: 'X', allele: a2, p: 0.5 }];
     } else {
-      if (!g) return null;
+      if (!g || g.length !== 1) return null;
       return [{ chr: 'X', allele: g, p: 0.5 }, { chr: 'Y', allele: null, p: 0.5 }];
     }
   }
@@ -916,36 +1350,28 @@ function buildGametes(member, locus){
   if (a1 === a2) return [{ allele: a1, p: 1 }];
   return [{ allele: a1, p: 0.5 }, { allele: a2, p: 0.5 }];
 }
-function computeLocusDistForSex(mom, dad, locus, sex, dadChr){
-  const momGametes = buildGametes(mom, locus);
-  if (!momGametes) return null;
-  let dadGametes;
-  if (locus.chromType === 'x' || locus.chromType === 'y'){
-    if (usesAlleleArray(locus)){
-      const dadGenotypeValue = dad.genotypes[locus.id];
-      const dadGenotype = dadGenotypeValue === undefined
-        ? [getLocusAlleles(locus)[0]]
-        : (decodeGenotype(locus, dadGenotypeValue) || []);
-      if (dadChr === 'Y'){
-        dadGametes = [{ chr:'Y', allele:locus.chromType === 'y' ? dadGenotype[0] || null : null, p:1 }];
-      } else {
-        dadGametes = [{ chr:'X', allele:locus.chromType === 'x' ? (dadGenotype[0] || getLocusAlleles(locus)[0]) : null, p:1 }];
-      }
-    } else {
-      const g = dad.genotypes[locus.id] || '';
-      if (dadChr === 'Y'){
-        dadGametes = [{ chr: 'Y', allele: locus.chromType === 'y' ? g : null, p: 1 }];
-      } else {
-        dadGametes = [{ chr: 'X', allele: locus.chromType === 'x' ? (g || locus.alleleNormal) : null, p: 1 }];
-      }
-    }
-  } else {
-    dadGametes = buildGametes(dad, locus);
-    if (!dadGametes) return null;
-  }
+function computeLocusDistForSex(mom, dad, locus, sex, dadChr, opts){
+  /* 返回：在「子代性别 = sex」条件下，该位点基因型的归一化分布。
+     附加属性（未归一化的质量，供 predictOffspring 合并多位点与性别比例）：
+       dist.eggMass   卵子池中存活配子的比例
+       dist.spermMass 携带 dadChr 的精子中存活配子的比例（相对于该染色体的理论配子）
+       dist.mass      = eggMass × spermMass */
+  const eggs = buildGametes(mom, locus, opts);
+  if (!eggs) return null;
+  const sexLinked = isSexLinkedLocus(locus);
+  const father = sexLinked && dad.sex !== 'M' ? { ...dad, sex: 'M' } : dad;
+  const sperm = buildGametes(father, locus, opts);
+  if (!sperm) return null;
+  const chrUnit = sexLinked ? 0.5 : 1;
+  const spermPool = (sexLinked ? sperm.filter(g => g.chr === dadChr) : sperm)
+    .map(g => ({ ...g, weight: g.raw / chrUnit }));
+  const eggMass = eggs.survival;
+  const spermMass = spermPool.reduce((sum, g) => sum + g.weight, 0);
   const dist = new Map();
-  for (const mg of momGametes){
-    for (const dg of dadGametes){
+  dist.eggMass = eggMass; dist.spermMass = spermMass; dist.mass = 0;
+  if (!(eggMass > 0) || !(spermMass > 0)) return dist;
+  for (const mg of eggs){
+    for (const dg of spermPool){
       let geno;
       if (locus.chromType === 'y'){
         geno = sex === 'M'
@@ -964,29 +1390,52 @@ function computeLocusDistForSex(mom, dad, locus, sex, dadChr){
           : (mg.allele === dg.allele ? mg.allele + mg.allele : sortAlleles(mg.allele, dg.allele).join(''));
       }
       const key = genotypeStorageKey(locus, geno);
-      dist.set(key, (dist.get(key) || 0) + mg.p * dg.p);
+      dist.set(key, (dist.get(key) || 0) + mg.raw * dg.weight);
     }
   }
+  const mass = eggMass * spermMass;
+  for (const [key, weight] of dist) dist.set(key, weight / mass);
+  dist.mass = mass;
   return dist;
 }
-function predictOffspring(mom, dad){
+function predictOffspring(mom, dad, opts){
+  /* 两阶段：
+     1) 配子选择：死亡配子不参与受精，父母各自的配子池按存活配子重新归一化；
+        X/Y 精子存活率不同会改变性别比例（权重 = 0.5 × Π 各位点的卵/精子存活质量）。
+     2) 合子选择：再按基因型存活率剔除致死合子，并对存活子代重新归一化。 */
   const loci = state.loci;
   if (!loci.length) return null;
-  const result = new Map();
+  const parentInfo = collectParentGenotypeInfo(mom, dad);
+  const assumptions = parentInfo.filter(info => info.kind === 'assumed');
+  if (assumptions.length && !(opts && opts.assumeNormal)){
+    const blocked = new Map();
+    blocked.needsAssumption = true;
+    blocked.assumptions = assumptions;
+    blocked.parentInfo = parentInfo;
+    blocked.exact = false;
+    return blocked;
+  }
+  const pre = new Map();
   const sexes = [
     { sex: 'F', dadChr: 'X', p: 0.5 },
     { sex: 'M', dadChr: 'Y', p: 0.5 }
   ];
+  let eggPool = 0, spermPool = 0;
   for (const sg of sexes){
     const locusDists = [];
-    let valid = true;
+    let valid = true, weight = sg.p, spermProduct = 1, eggProduct = 1;
     for (const locus of loci){
-      const dist = computeLocusDistForSex(mom, dad, locus, sg.sex, sg.dadChr);
+      const dist = computeLocusDistForSex(mom, dad, locus, sg.sex, sg.dadChr, opts);
       if (!dist || !dist.size){ valid = false; break; }
       locusDists.push(dist);
+      weight *= dist.mass;
+      spermProduct *= dist.spermMass;
+      eggProduct *= dist.eggMass;
     }
-    if (!valid) continue;
-    let combos = new Map([['', sg.p]]);
+    if (!valid || !(weight > 0)) continue;
+    eggPool = eggProduct;
+    spermPool += sg.p * spermProduct;
+    let combos = new Map([['', weight]]);
     for (const dist of locusDists){
       const next = new Map();
       for (const [prefix, p1] of combos){
@@ -999,8 +1448,32 @@ function predictOffspring(mom, dad){
     }
     for (const [combo, p] of combos){
       const fullKey = sg.sex + '|' + combo;
-      result.set(fullKey, (result.get(fullKey) || 0) + p);
+      pre.set(fullKey, (pre.get(fullKey) || 0) + p);
     }
+  }
+  const preTotal = [...pre.values()].reduce((sum, probability) => sum + probability, 0);
+  const result = new Map();
+  if (preTotal > 0){
+    for (const [fullKey, p] of pre){
+      const genotypeKeys = fullKey.split('|').slice(1);
+      let viability = 1;
+      for (let index = 0; index < loci.length; index++){
+        const genotype = genotypeFromStorageKey(loci[index], genotypeKeys[index]);
+        viability *= getGenotypeViability(loci[index], genotype);
+      }
+      const survivingProbability = p / preTotal * viability;
+      if (survivingProbability <= 0) continue;
+      result.set(fullKey, survivingProbability);
+    }
+  }
+  const survivalRate = [...result.values()].reduce((sum, probability) => sum + probability, 0);
+  result.parentInfo = parentInfo;
+  result.assumptions = assumptions;
+  result.exact = assumptions.length === 0;
+  result.survivalRate = survivalRate;
+  result.gameteSurvival = { egg: eggPool, sperm: spermPool };
+  if (survivalRate > 0){
+    for (const [key, probability] of result) result.set(key, probability / survivalRate);
   }
   return result;
 }
@@ -1156,6 +1629,306 @@ function runCalculationTests(){
     const dad = { sex:'M', genotypes:{ t6:'aa' } };
     results.push(compareDist('Aa × aa（常显）→ Aa 50% / aa 50%', computeLocusDistForSex(mom, dad, locus, 'F', 'X'), { 'Aa':0.5, 'aa':0.5 }));
   }
+  {
+    const previousLoci = state.loci;
+    let pass = false, detail = '';
+    try {
+      const locus = { id:'tLethal', symbol:'A', chromType:'autosomal', alleleNormal:'A', alleleAffected:'a', genotypeViability:{ aa:0 } };
+      state.loci = [locus];
+      const mom = { sex:'F', genotypes:{ tLethal:'Aa' } };
+      const dad = { sex:'M', genotypes:{ tLethal:'Aa' } };
+      const dist = predictOffspring(mom, dad);
+      const expected = { 'F|AA':1/6, 'F|Aa':1/3, 'M|AA':1/6, 'M|Aa':1/3 };
+      pass = Math.abs(dist.survivalRate - 0.75) < 1e-9
+        && Object.entries(expected).every(([key, value]) => Math.abs((dist.get(key) || 0) - value) < 1e-9)
+        && !dist.has('F|aa') && !dist.has('M|aa');
+      detail = pass ? 'OK: aa eliminated; surviving AA:Aa = 1:2; survival=75%' : `survival=${dist.survivalRate}; dist=${JSON.stringify(Object.fromEntries(dist))}`;
+    } finally { state.loci = previousLoci; }
+    results.push({ name:'纯合致死：Aa × Aa 排除 aa，存活比例 75%', pass, detail });
+  }
+  {
+    const locus = { id:'tLethalInfer', symbol:'A', chromType:'autosomal', alleleNormal:'A', alleleAffected:'a', genotypeViability:{ aa:0 } };
+    const previousLoci = state.loci, previousMembers = state.members;
+    let pass = false;
+    try {
+      state.loci = [locus];
+      state.members = [{ id:'tlm', sex:'F', parents:[], genotypes:{}, genotypeMeta:{} }];
+      const candidates = getCandidateGenotypes(state.members[0], locus);
+      pass = candidates.includes('AA') && candidates.includes('Aa') && !candidates.includes('aa');
+    } finally { state.loci = previousLoci; state.members = previousMembers; }
+    results.push({ name:'家系推断候选排除 0% 存活率基因型', pass, detail:pass ? 'OK' : '致死基因型仍进入候选集' });
+  }
+  /* ---------- 配子存活率 ---------- */
+  {
+    const locus = { id:'tG1', symbol:'A', chromType:'autosomal', dominance:'recessive', alleleNormal:'A', alleleAffected:'a', gameteViability:{ '*:a':0 } };
+    const mom = { sex:'F', genotypes:{ tG1:'Aa' } }, dad = { sex:'M', genotypes:{ tG1:'Aa' } };
+    results.push(compareDist('配子致死：Aa × Aa，a 配子 0% → 子代全部 AA', computeLocusDistForSex(mom, dad, locus, 'F', 'X'), { 'AA':1 }));
+  }
+  {
+    const locus = { id:'tG2', symbol:'A', chromType:'autosomal', dominance:'recessive', alleleNormal:'A', alleleAffected:'a', gameteViability:{ '*:a':0.5 } };
+    const mom = { sex:'F', genotypes:{ tG2:'Aa' } }, dad = { sex:'M', genotypes:{ tG2:'Aa' } };
+    results.push(compareDist('配子部分存活：Aa × Aa，a 配子 50% → AA 4/9 · Aa 4/9 · aa 1/9', computeLocusDistForSex(mom, dad, locus, 'F', 'X'), { 'AA':4/9, 'Aa':4/9, 'aa':1/9 }));
+  }
+  {
+    const previousLoci = state.loci;
+    let pass = false, detail = '';
+    try {
+      const locus = { id:'tG3', symbol:'B', chromType:'x', dominance:'recessive', alleleNormal:'B', alleleAffected:'b', gameteViability:{ 'Y:*':0.5 } };
+      state.loci = [locus];
+      const res = predictOffspring({ sex:'F', genotypes:{ tG3:'BB' } }, { sex:'M', genotypes:{ tG3:'B' } });
+      let female = 0, male = 0;
+      for (const [key, p] of res){ if (key.startsWith('F|')) female += p; else male += p; }
+      pass = Math.abs(female - 2/3) < 1e-9 && Math.abs(male - 1/3) < 1e-9 && Math.abs(res.gameteSurvival.sperm - 0.75) < 1e-9;
+      detail = pass ? 'OK：Y 精子 50% 存活 → 女:男 = 2:1，精子存活 75%' : `F=${female}, M=${male}, sperm=${res.gameteSurvival.sperm}`;
+    } finally { state.loci = previousLoci; }
+    results.push({ name:'X/Y 配子存活率不同 → 性别比例改变（Y=50% → 女 2/3 · 男 1/3）', pass, detail });
+  }
+  {
+    const previousLoci = state.loci;
+    let pass = false, detail = '';
+    try {
+      const locus = { id:'tG3b', symbol:'D', chromType:'y', dominance:'recessive', alleleNormal:'D', alleleAffected:'d' };
+      const rules = parseGameteViabilityRules(locus, 'X:d=100%; Y:d=0%');
+      locus.gameteViability = rules || undefined;
+      state.loci = [locus];
+      const res = predictOffspring({ sex:'F', genotypes:{ tG3b:'' } }, { sex:'M', genotypes:{ tG3b:'d' } });
+      pass = !!rules && res.size === 1 && Math.abs((res.get('F|') || 0) - 1) < 1e-9
+        && formatGameteViabilityRules(locus) === 'X:d=100%; Y:d=0%';
+      detail = pass ? 'OK：携带 d 的 Y 精子全部死亡 → 只生女儿；规则可往返解析/格式化' : `rules=${JSON.stringify(rules)}, result=${JSON.stringify([...res])}`;
+    } finally { state.loci = previousLoci; }
+    results.push({ name:'Y 连锁：X:d=100%; Y:d=0% → 只剩 X 精子，全部为女儿', pass, detail });
+  }
+  {
+    const previousLoci = state.loci;
+    let pass = false, detail = '';
+    try {
+      const locus = { id:'tG4', symbol:'A', chromType:'autosomal', dominance:'recessive', alleleNormal:'A', alleleAffected:'a',
+        gameteViability:{ '*:a':0.5 }, genotypeViability:{ 'aa':0 } };
+      state.loci = [locus];
+      const res = predictOffspring({ sex:'F', genotypes:{ tG4:'Aa' } }, { sex:'M', genotypes:{ tG4:'Aa' } });
+      const expected = { 'F|AA':0.25, 'F|Aa':0.25, 'M|AA':0.25, 'M|Aa':0.25 };
+      pass = Math.abs(res.survivalRate - 8/9) < 1e-9
+        && Object.entries(expected).every(([key, value]) => Math.abs((res.get(key) || 0) - value) < 1e-9)
+        && !res.has('F|aa') && !res.has('M|aa');
+      detail = pass ? 'OK：配子阶段 aa=1/9，合子致死后存活 8/9，AA:Aa = 1:1' : `survival=${res.survivalRate}; dist=${JSON.stringify(Object.fromEntries(res))}`;
+    } finally { state.loci = previousLoci; }
+    results.push({ name:'配子致死 + 合子致死同时存在（a 配子 50%，aa 合子 0%）', pass, detail });
+  }
+  {
+    const locus = { id:'tG5', symbol:'ABO', chromType:'autosomal', alleleNormal:'IA', alleleAffected:'i', alleles:['IA','IB','i'], gameteViability:{ '*:i':0 } };
+    const mom = { sex:'F', genotypes:{ tG5:['IA','i'] } }, dad = { sex:'M', genotypes:{ tG5:['IB','i'] } };
+    results.push(compareDist('多等位基因：IAi × IBi，i 配子致死 → 全部 IA/IB', computeLocusDistForSex(mom, dad, locus, 'F', 'X'),
+      { [genotypeStorageKey(locus, ['IA','IB'])]:1 }));
+  }
+  {
+    const previousLoci = state.loci, previousMembers = state.members;
+    let pass = false, detail = '';
+    try {
+      const locus = { id:'tG6', symbol:'A', chromType:'autosomal', dominance:'recessive', alleleNormal:'A', alleleAffected:'a' };
+      state.loci = [locus];
+      const build = () => ([
+        { id:'gf', sex:'M', parents:[], genotypes:{}, genotypeMeta:{} },
+        { id:'gm', sex:'F', parents:[], genotypes:{ tG6:'AA' }, genotypeMeta:{} },
+        { id:'gc', sex:'U', parents:['gf','gm'], genotypes:{ tG6:'Aa' }, genotypeMeta:{} }
+      ]);
+      state.members = build();
+      const free = inferLocus('tG6');
+      const freeSet = JSON.stringify([...(free.memberCandidates.get('gf') || [])].sort());
+      locus.gameteViability = { '*:a':0.5 };
+      state.members = build();
+      const partial = inferLocus('tG6');
+      const partialSet = JSON.stringify([...(partial.memberCandidates.get('gf') || [])].sort());
+      locus.gameteViability = { '*:a':0 };
+      state.members = build();
+      const lethal = inferLocus('tG6');
+      pass = freeSet === '["Aa","aa"]' && partialSet === '["Aa","aa"]' && lethal.conflict === true;
+      detail = pass ? 'OK：a 配子 50% 仍可推断父亲为 Aa/aa；a 配子 0% 无法解释子代 Aa → 冲突' : `free=${freeSet}, partial=${partialSet}, lethalConflict=${lethal.conflict}`;
+    } finally { state.loci = previousLoci; state.members = previousMembers; }
+    results.push({ name:'家系推断：配子致死排除不可能路径，部分存活保留可能性', pass, detail });
+  }
+  {
+    const previousLoci = state.loci, previousMembers = state.members;
+    let pass = false, detail = '';
+    try {
+      const locus = { id:'tG7', symbol:'B', chromType:'x', dominance:'recessive', alleleNormal:'B', alleleAffected:'b' };
+      state.loci = [locus];
+      const build = () => ([
+        { id:'sf', sex:'M', parents:[], genotypes:{}, genotypeMeta:{} },
+        { id:'sm', sex:'F', parents:[], genotypes:{ tG7:'Bb' }, genotypeMeta:{} },
+        { id:'sc', sex:'M', parents:['sf','sm'], genotypes:{ tG7:'b' }, genotypeMeta:{} }
+      ]);
+      state.members = build();
+      const free = inferLocus('tG7');
+      locus.gameteViability = { 'Y:*':0 };
+      state.members = build();
+      const noY = inferLocus('tG7');
+      pass = !free.conflict && free.memberCandidates.get('sf').length === 2 && noY.conflict === true;
+      detail = pass ? 'OK：Y 精子全部死亡时，无法解释儿子的存在 → 冲突' : `free=${JSON.stringify(free.memberCandidates.get('sf'))}, noYConflict=${noY.conflict}`;
+    } finally { state.loci = previousLoci; state.members = previousMembers; }
+    results.push({ name:'家系推断：X 连锁 + Y 精子致死 → 不能有儿子', pass, detail });
+  }
+  /* ---------- 6.5 不完全外显率与年龄 ---------- */
+  const mkPenLocus = (id, extra) => ({ id, symbol:'A', chromType:'autosomal', dominance:'dominant', alleleNormal:'A', alleleAffected:'a',
+    penetrance:{ 'AA':0, 'Aa':0.8, 'aa':1 }, ...(extra || {}) });
+  const mkMember = (id, props) => ({ id, name:id, sex:'F', parents:[], genotypes:{}, genotypeMeta:{}, observed:{}, age:null, ...props });
+  const withState = (loci, members, fn) => {
+    const pl = state.loci, pm = state.members;
+    try { state.loci = loci; state.members = members; return fn(); }
+    finally { state.loci = pl; state.members = pm; }
+  };
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  const sortedKeys = (locus, list) => JSON.stringify((list || []).map(g => genotypeStorageKey(locus, g)).sort());
+  {
+    const locus = mkPenLocus('tP1');
+    const outs = phenotypeOutcomes(locus, 'F', 'Aa', null);
+    const aff = outs.find(o => o.pheno === 'affected'), non = outs.find(o => o.pheno === 'nonpenetrant');
+    const member = mkMember('x', { genotypes:{ tP1:'Aa' }, observed:{ tP1:'unaffected' } });
+    const pass = near(getExpressionProbability(locus, 'F', 'Aa', null), 0.8) && aff && near(aff.prob, 0.8) && non && near(non.prob, 0.2)
+      && getExpressionProbability(locus, 'F', 'AA', null) === 0 && near(getExpressionProbability(locus, 'F', 'aa', null), 1)
+      && getPhenotype(member, locus).value === 'nonpenetrant';
+    results.push({ name:'外显率 80%：Aa 表现 0.8 / 携带未发病 0.2；未发病者的表型是 nonpenetrant 而非 normal', pass:!!pass, detail:pass ? 'OK' : JSON.stringify(outs) });
+  }
+  {
+    const locus = mkPenLocus('tP2');
+    const run = () => withState([locus], [mkMember('p', { observed:{ tP2:'affected' } })], () => inferLocus('tP2').memberCandidates.get('p'));
+    const first = sortedKeys(locus, run());
+    locus.penetrance = { 'AA':0, 'Aa':0.8, 'aa':0 };
+    const second = sortedKeys(locus, run());
+    const pass = first === '["Aa","aa"]' && second === '["Aa"]';
+    results.push({ name:'患病个体反向推断：排除遗传上正常和外显率为 0 的基因型', pass, detail:pass ? 'OK' : `all=${first}, aa pen 0 → ${second}` });
+  }
+  {
+    const locus = mkPenLocus('tP3');
+    const r = withState([locus], [mkMember('p', { observed:{ tP3:'unaffected' } })], () => inferLocus('tP3'));
+    const cands = r.memberCandidates.get('p'), w = r.memberWeights.get('p');
+    const iAA = cands.indexOf('AA'), iAa = cands.indexOf('Aa');
+    const pass = sortedKeys(locus, cands) === '["AA","Aa"]' && near(w[iAA], 1 / 1.2) && near(w[iAa], 0.2 / 1.2);
+    results.push({ name:'未患病个体：保留 Aa（外显率 80%），排除 100% 外显的 aa；相对可能性 AA 1 : Aa 0.2', pass, detail:pass ? 'OK' : `cands=${JSON.stringify(cands)}, w=${JSON.stringify(w)}` });
+  }
+  const curve = [{ age:10, cum:0.1 }, { age:20, cum:0.3 }, { age:40, cum:0.7 }, { age:60, cum:0.9 }];
+  {
+    const locus = mkPenLocus('tP4', { penetrance:{ 'Aa':1, 'aa':1 }, onsetCurve:curve });
+    const known = mkMember('k', { genotypes:{ tP4:'Aa' }, age:5, observed:{ tP4:'unaffected' } });
+    const r = withState([locus], [mkMember('p', { age:5, observed:{ tP4:'unaffected' } })], () => inferLocus('tP4'));
+    const cands = r.memberCandidates.get('p'), w = r.memberWeights.get('p');
+    const ratio = w[cands.indexOf('Aa')] / w[cands.indexOf('AA')];
+    const pass = getPhenotype(known, locus).value === 'pending' && near(getOnsetFraction(locus, 5), 0.05)
+      && cands.length === 3 && near(ratio, 0.95);
+    results.push({ name:'年龄较小未发病（5 岁）：标记为 pending，三种基因型都保留，Aa 相对 AA = 0.95', pass, detail:pass ? 'OK' : `pheno=${getPhenotype(known, locus).value}, ratio=${ratio}` });
+  }
+  {
+    const locus = mkPenLocus('tP5', { penetrance:{ 'Aa':1, 'aa':1 }, onsetCurve:curve });
+    const known = mkMember('k', { genotypes:{ tP5:'Aa' }, age:60, observed:{ tP5:'unaffected' } });
+    const r = withState([locus], [mkMember('p', { age:80, observed:{ tP5:'unaffected' } })], () => inferLocus('tP5'));
+    const cands = r.memberCandidates.get('p'), w = r.memberWeights.get('p');
+    const ratio = w[cands.indexOf('Aa')] / w[cands.indexOf('AA')];
+    const pass = getPhenotype(known, locus).value === 'nonpenetrant' && near(getOnsetFraction(locus, 60), 0.9) && near(ratio, 0.1);
+    results.push({ name:'年龄较大仍未发病：nonpenetrant，Aa 相对 AA 降到 0.1（累积外显率 90%）', pass, detail:pass ? 'OK' : `ratio=${ratio}` });
+  }
+  {
+    const locus = mkPenLocus('tP6', { penetrance:{ 'Aa':0.8 }, genotypeViability:{ 'aa':0 } });
+    const plain = { ...locus }; delete plain.penetrance;
+    const mom = { sex:'F', genotypes:{ tP6:'Aa' } }, dad = { sex:'M', genotypes:{ tP6:'Aa' } };
+    const withPen = withState([locus], [], () => predictOffspring(mom, dad));
+    const noPen = withState([plain], [], () => predictOffspring(mom, dad));
+    let same = near(withPen.survivalRate, 0.75) && withPen.size === noPen.size;
+    for (const [k, v] of noPen) same = same && near(withPen.get(k) || 0, v);
+    const cands = withState([locus], [mkMember('p', { observed:{ tP6:'affected' } })], () => inferLocus('tP6').memberCandidates.get('p'));
+    const pass = same && sortedKeys(locus, cands) === '["Aa"]';
+    results.push({ name:'外显率 + 合子致死：基因型分布与存活率不受外显率影响；患病者推断排除致死的 aa', pass, detail:pass ? 'OK' : `same=${same}, cands=${sortedKeys(locus, cands)}` });
+  }
+  {
+    const l1 = mkPenLocus('tP7a', { penetrance:{ 'Aa':0.8, 'aa':1 } });
+    const l2 = mkPenLocus('tP7b', { symbol:'B', penetrance:{ 'Aa':0.5, 'aa':1 } });
+    const member = mkMember('m', { genotypes:{ tP7a:'Aa', tP7b:'Aa' }, observed:{ tP7a:'unaffected', tP7b:'affected' } });
+    const both = phenotypeOutcomes(l1, 'F', 'Aa', null).find(o => o.pheno === 'affected').prob
+      * phenotypeOutcomes(l2, 'F', 'Aa', null).find(o => o.pheno === 'affected').prob;
+    const u = mkMember('u', { observed:{ tP7a:'unaffected', tP7b:'affected' } });
+    const c1 = withState([l1, l2], [u], () => sortedKeys(l1, inferLocus('tP7a').memberCandidates.get('u')));
+    const c2 = withState([l1, l2], [mkMember('u', { observed:{ tP7a:'unaffected', tP7b:'affected' } })], () => sortedKeys(l2, inferLocus('tP7b').memberCandidates.get('u')));
+    const pass = getPhenotype(member, l1).value === 'nonpenetrant' && getPhenotype(member, l2).value === 'affected'
+      && near(both, 0.4) && c1 === '["AA","Aa"]' && c2 === '["Aa","aa"]';
+    results.push({ name:'多位点：不同位点外显率各自独立（80% / 50% → 双患 40%），各位点分别推断', pass, detail:pass ? 'OK' : `c1=${c1}, c2=${c2}, both=${both}` });
+  }
+  /* ---------- 稳定性：未知基因型 / 推断截断 / 版本号 ---------- */
+  const mkPlain = id => ({ id, symbol:'A', chromType:'autosomal', dominance:'recessive', alleleNormal:'A', alleleAffected:'a' });
+  {
+    const locus = mkPlain('tU1');
+    const mom = mkMember('mom', { sex:'F', genotypes:{ tU1:'Aa' } });
+    const dad = mkMember('dad', { sex:'M' });
+    const strict = withState([locus], [], () => predictOffspring(mom, dad));
+    const assumed = withState([locus], [], () => predictOffspring(mom, dad, { assumeNormal:true }));
+    let aa = 0, hetero = 0, recessive = 0;
+    for (const [key, p] of assumed){ if (key.endsWith('|AA')) aa += p; else if (key.endsWith('|Aa')) hetero += p; else recessive += p; }
+    const pass = strict.size === 0 && strict.needsAssumption === true && strict.assumptions.length === 1 && strict.assumptions[0].memberId === 'dad'
+      && assumed.exact === false && assumed.assumptions.length === 1 && assumed.assumptions[0].genotypeText.includes('AA')
+      && near(aa, 0.5) && near(hetero, 0.5) && recessive === 0;
+    results.push({ name:'未知亲本基因型：默认拒绝计算；开启「暂按正常」后才按 AA 计算，并记录为假设计算', pass, detail:pass ? 'OK' : `strict=${strict.size}/${strict.needsAssumption}, aa=${aa}, Aa=${hetero}` });
+  }
+  {
+    const locus = mkPlain('tU2');
+    const mom = mkMember('mom', { sex:'F', genotypes:{ tU2:'Aa' } });
+    const dad = mkMember('dad', { sex:'M', genotypes:{ tU2:'aa' }, genotypeMeta:{ tU2:{ status:'inferred', source:'inference' } } });
+    const res = withState([locus], [], () => predictOffspring(mom, dad));
+    const pass = res.exact === true && res.assumptions.length === 0 && !res.needsAssumption
+      && res.parentInfo.length === 2 && res.parentInfo[0].kind === 'known' && res.parentInfo[1].kind === 'inferred';
+    results.push({ name:'亲本基因型已知或推断唯一：精确计算，并标明来源', pass, detail:pass ? 'OK' : JSON.stringify(res.parentInfo) });
+  }
+  {
+    const locus = { id:'tU3', symbol:'D', chromType:'y', dominance:'recessive', alleleNormal:'D', alleleAffected:'d' };
+    const mom = mkMember('mom', { sex:'F' });
+    const dad = mkMember('dad', { sex:'M' });
+    const strict = withState([locus], [], () => predictOffspring(mom, dad));
+    const assumed = withState([locus], [], () => predictOffspring(mom, dad, { assumeNormal:true }));
+    const pass = strict.needsAssumption === true && strict.assumptions.length === 1 && strict.assumptions[0].memberId === 'dad'
+      && near(assumed.get('M|D') || 0, 0.5) && near(assumed.get('F|') || 0, 0.5);
+    results.push({ name:'Y 连锁：女性没有 Y 染色体不算未知；未知的男性才需要假设', pass, detail:pass ? 'OK' : `needs=${strict.needsAssumption}, n=${strict.assumptions && strict.assumptions.length}` });
+  }
+  const buildTruncFamily = (locusId, xParentGeno) => {
+    const members = [ mkMember('x', { sex:'M', parents:['dK', 'mK'] }) ];
+    for (let i = 1; i <= 6; i++) members.push(mkMember('y' + i, { sex:'F', parents:['d2', 'm2'] }));
+    members.push(
+      mkMember('mK', { sex:'F', genotypes:{ [locusId]:xParentGeno } }), mkMember('dK', { sex:'M', genotypes:{ [locusId]:xParentGeno } }),
+      mkMember('m2', { sex:'F', genotypes:{ [locusId]:'Aa' } }), mkMember('d2', { sex:'M', genotypes:{ [locusId]:'Aa' } }));
+    return members;
+  };
+  {
+    const locus = mkPlain('tT1');
+    const r = withState([locus], buildTruncFamily('tT1', 'Aa'), () => inferLocus('tT1', { maxSolutions:100 }));
+    const pass = r.truncated && r.solutions.length === 100 && !r.incompleteMembers.has('x')
+      && sortedKeys(locus, r.memberCandidates.get('x')) === '["AA","Aa","aa"]';
+    results.push({ name:'推断截断：前 N 个解只含 AA，也不能把成员误判为唯一（逐候选验证后恢复 AA/Aa/aa）', pass, detail:pass ? 'OK' : `trunc=${r.truncated}, n=${r.solutions.length}, cands=${sortedKeys(locus, r.memberCandidates.get('x'))}` });
+  }
+  {
+    const locus = mkPlain('tT2');
+    const out = withState([locus], buildTruncFamily('tT2', 'AA'), () => {
+      const r = inferLocus('tT2', { maxSolutions:100 });
+      applyInference(locus, r);
+      return { r, g: findMember('x').genotypes.tT2, status: findMember('x').genotypeMeta.tT2 && findMember('x').genotypeMeta.tT2.status };
+    });
+    const pass = out.r.truncated && !out.r.incompleteMembers.has('x') && sortedKeys(locus, out.r.memberCandidates.get('x')) === '["AA"]'
+      && out.g === 'AA' && out.status === 'inferred';
+    results.push({ name:'推断截断但验证完成：真正唯一的候选仍可标为推断唯一', pass, detail:pass ? 'OK' : `cands=${sortedKeys(locus, out.r.memberCandidates.get('x'))}, g=${out.g}` });
+  }
+  {
+    const locus = mkPlain('tT3');
+    const out = withState([locus], buildTruncFamily('tT3', 'AA'), () => {
+      const r = inferLocus('tT3', { maxSolutions:100, verifyBudget:0 });
+      applyInference(locus, r);
+      const x = findMember('x');
+      return { r, g: x.genotypes.tT3, meta: x.genotypeMeta.tT3 };
+    });
+    const pass = out.r.incompleteMembers.has('x') && out.r.memberCandidates.get('x').length === 3 && out.r.complete === false
+      && !out.g && out.meta && out.meta.status === 'candidate' && out.meta.incomplete === true;
+    results.push({ name:'推断截断且预算不足：标记「结果不完整」，不写入唯一基因型', pass, detail:pass ? 'OK' : `incomplete=${out.r.incompleteMembers.has('x')}, g=${out.g}, meta=${JSON.stringify(out.meta)}` });
+  }
+  {
+    const html = (typeof document !== 'undefined' && document.documentElement && document.documentElement.outerHTML) || '';
+    const found = html ? [...html.matchAll(/v1\.\d+/g)].map(x => x[0]) : [];
+    const pass = serializeExperiment().schemaVersion === APP_VERSION && I18N.zh.footer.includes('v' + APP_VERSION) && I18N.en.footer.includes('v' + APP_VERSION)
+      && found.every(v => v === 'v' + APP_VERSION);
+    results.push({ name:'版本号统一：页眉、页脚、数据结构都来自同一个 APP_VERSION', pass, detail:pass ? 'OK：v' + APP_VERSION : `found=${[...new Set(found)].join(',')}` });
+  }
   return results;
 }
 function renderTestResults(){
@@ -1209,7 +1982,17 @@ function getPossibleGenotypes(locus, sex){
 function getCandidateGenotypes(member, locus){
   const g = member.genotypes[locus.id];
   if (g) return [g];
-  return getPossibleGenotypes(locus, member.sex);
+  const hasOffspring = state.members.some(x => x.parents && x.parents.includes(member.id));
+  return getPossibleGenotypes(locus, member.sex).filter(candidate => {
+    if (getGenotypeViability(locus, candidate) <= 0) return false;
+    if (!phenotypeCompatible(member, locus, candidate)) return false;
+    if (hasOffspring){
+      /* 有子女的成员：其配子必须至少有一类能存活，否则无法解释任何子代 */
+      const gametes = buildGametes({ sex: member.sex, genotypes: { [locus.id]: candidate } }, locus);
+      if (gametes && gametes.length === 0) return false;
+    }
+    return true;
+  });
 }
 function enumerateGametes(geno, sex, locus){
   const fakeMember = { sex, genotypes: { [locus.id]: geno } };
@@ -1277,6 +2060,11 @@ function canParentsProduceChild(fatherGeno, motherGeno, fatherSex, motherSex, lo
 }
 function checkConstraints(assignment, locus){
   for (const m of state.members){
+    const genotype = assignment[m.id] !== undefined ? assignment[m.id] : m.genotypes[locus.id];
+    if (genotype !== undefined && getGenotypeViability(locus, genotype) <= 0) return false;
+    if (genotype !== undefined && !phenotypeCompatible(m, locus, genotype)) return false;
+  }
+  for (const m of state.members){
     if (m.parents.length < 2) continue;
     const fatherId = m.parents[0], motherId = m.parents[1];
     if (!fatherId || !motherId) continue;
@@ -1303,7 +2091,7 @@ function clearInference(locusId){
     }
   }
 }
-function inferLocus(locusId){
+function inferLocus(locusId, opts){
   const locus = findLocus(locusId);
   if (!locus) return null;
   if (!state.members.length) return { error: 'no-members', message: tr('inferNoMembers') };
@@ -1318,7 +2106,7 @@ function inferLocus(locusId){
     const allKnown = {};
     for (const m of state.members) allKnown[m.id] = m.genotypes[locusId] || '';
     const consistent = checkConstraints(allKnown, locus);
-    return { locusId, solutions: consistent ? [allKnown] : [], memberCandidates: new Map(), conflict: !consistent, truncated: false, error: null, noUnknown: true };
+    return { locusId, solutions: consistent ? [allKnown] : [], memberCandidates: new Map(), incompleteMembers: new Set(), conflict: !consistent, truncated: false, error: null, noUnknown: true };
   }
   const candidates = new Map();
   for (const m of unknownMembers){
@@ -1326,51 +2114,119 @@ function inferLocus(locusId){
     if (cands.length === 0) return { error: 'no-candidates', message: tr('inferNoCandidates').replace('{name}', m.name) };
     candidates.set(m.id, cands);
   }
+  /* 性能保护：最多保存 maxSolutions 个完整解。超过上限时，保存下来的只是前一部分解，
+     不能据此判断「某成员只有一种可能基因型」——所以截断后必须改为逐个候选验证（见下）。 */
+  const maxSolutions = opts && opts.maxSolutions > 0 ? opts.maxSolutions : 5000;
+  const verifyBudget = opts && opts.verifyBudget !== undefined ? opts.verifyBudget : 200000;
   const solutions = [];
-  const MAX_SOLUTIONS = 5000;
   let truncated = false;
   function backtrack(index, assignment){
-    if (solutions.length >= MAX_SOLUTIONS){ truncated = true; return; }
+    if (solutions.length >= maxSolutions){ truncated = true; return; }
     if (index === unknownMembers.length){
       if (checkConstraints(assignment, locus)) solutions.push({ ...assignment });
       return;
     }
     const m = unknownMembers[index];
-    const cands = candidates.get(m.id);
-    for (const g of cands){
+    for (const g of candidates.get(m.id)){
       assignment[m.id] = g;
-      backtrack(index + 1, assignment);
+      /* 部分赋值剪枝：checkConstraints 会跳过尚未赋值的成员 */
+      if (checkConstraints(assignment, locus)) backtrack(index + 1, assignment);
       delete assignment[m.id];
-      if (solutions.length >= MAX_SOLUTIONS){ truncated = true; return; }
+      if (solutions.length >= maxSolutions){ truncated = true; return; }
     }
   }
   backtrack(0, {});
-  const memberCandidates = new Map();
-  for (const m of unknownMembers){
-    const possible = new Set();
-    for (const sol of solutions){
-      if (sol[m.id] !== undefined) possible.add(sol[m.id]);
+  const support = new Map(unknownMembers.map(m => [m.id, new Set()]));
+  const addSupport = sol => {
+    for (const m of unknownMembers) if (sol[m.id] !== undefined) support.get(m.id).add(genotypeStorageKey(locus, sol[m.id]));
+  };
+  solutions.forEach(addSupport);
+  const unverified = new Map(unknownMembers.map(m => [m.id, new Set()]));
+  if (truncated){
+    /* 对尚未在已保存解中出现的候选基因型，固定该候选后单独搜索是否存在完整解：
+       found = 可行；none = 已穷尽，确实不可行；budget = 预算耗尽，无法判断（保守地保留，并标记不完整） */
+    const searchWith = (fixedId, fixedGeno) => {
+      let nodes = 0, outcome = 'none';
+      const assignment = {};
+      const dfs = index => {
+        if (index === unknownMembers.length){
+          if (checkConstraints(assignment, locus)){ addSupport(assignment); outcome = 'found'; return true; }
+          return false;
+        }
+        const m = unknownMembers[index];
+        const list = m.id === fixedId ? [fixedGeno] : candidates.get(m.id);
+        for (const g of list){
+          if (++nodes > verifyBudget){ outcome = 'budget'; return true; }
+          assignment[m.id] = g;
+          if (checkConstraints(assignment, locus) && dfs(index + 1)) return true;
+          delete assignment[m.id];
+        }
+        return false;
+      };
+      dfs(0);
+      return outcome;
+    };
+    for (const m of unknownMembers){
+      for (const c of candidates.get(m.id)){
+        const key = genotypeStorageKey(locus, c);
+        if (support.get(m.id).has(key)) continue;
+        if (searchWith(m.id, c) === 'budget') unverified.get(m.id).add(key);
+      }
     }
-    memberCandidates.set(m.id, [...possible]);
   }
-  return { locusId, solutions, memberCandidates, conflict: solutions.length === 0, truncated, error: null };
+  const memberCandidates = new Map();
+  const incompleteMembers = new Set();
+  for (const m of unknownMembers){
+    const sup = support.get(m.id), unv = unverified.get(m.id);
+    const list = candidates.get(m.id).filter(c => {
+      const key = genotypeStorageKey(locus, c);
+      return sup.has(key) || unv.has(key);
+    });
+    memberCandidates.set(m.id, list);
+    if ([...unv].some(key => !sup.has(key))) incompleteMembers.add(m.id);
+  }
+  /* 相对可能性：每个解的权重 = 各未知成员「观察到的表现 | 基因型」似然之积（等权先验），再按成员边缘化。
+     解被截断时，已保存的解只是一部分，边缘化会有偏差，所以不计算。 */
+  const memberWeights = new Map();
+  if (solutions.length && !truncated){
+    const solutionWeights = solutions.map(sol =>
+      unknownMembers.reduce((w, m) => w * phenotypeLikelihood(m, locus, sol[m.id]), 1));
+    for (const m of unknownMembers){
+      const cands = memberCandidates.get(m.id);
+      const acc = cands.map(() => 0);
+      const candKeys = cands.map(c => genotypeStorageKey(locus, c));
+      solutions.forEach((sol, i) => {
+        const index = candKeys.indexOf(genotypeStorageKey(locus, sol[m.id]));
+        if (index >= 0) acc[index] += solutionWeights[i];
+      });
+      const total = acc.reduce((s, x) => s + x, 0);
+      memberWeights.set(m.id, total > 0 ? acc.map(x => x / total) : acc.map(() => 1 / acc.length));
+    }
+  }
+  return {
+    locusId, solutions, memberCandidates, memberWeights, incompleteMembers,
+    complete: incompleteMembers.size === 0,
+    conflict: solutions.length === 0, truncated, error: null
+  };
 }
 function applyInference(locus, result){
   if (!result || result.error || result.conflict) return;
+  const incomplete = result.incompleteMembers || new Set();
   for (const [memberId, cands] of result.memberCandidates){
     const m = findMember(memberId);
-    if (!m) continue;
-    if (cands.length === 1){
-      if (!m.genotypes[locus.id]){
-        m.genotypes[locus.id] = cands[0];
-        if (!m.genotypeMeta) m.genotypeMeta = {};
-        m.genotypeMeta[locus.id] = { status: 'inferred', source: 'inference', candidates: [cands[0]] };
-      }
-    } else if (cands.length > 1){
-      if (!m.genotypes[locus.id]){
-        if (!m.genotypeMeta) m.genotypeMeta = {};
-        m.genotypeMeta[locus.id] = { status: 'candidate', source: 'inference', candidates: cands };
-      }
+    if (!m || m.genotypes[locus.id]) continue;
+    const isIncomplete = incomplete.has(memberId);
+    if (cands.length === 1 && !isIncomplete){
+      m.genotypes[locus.id] = cands[0];
+      if (!m.genotypeMeta) m.genotypeMeta = {};
+      m.genotypeMeta[locus.id] = { status: 'inferred', source: 'inference', candidates: [cands[0]], weights: [1] };
+    } else if (cands.length >= 1){
+      if (!m.genotypeMeta) m.genotypeMeta = {};
+      m.genotypeMeta[locus.id] = {
+        status: 'candidate', source: 'inference', candidates: cands,
+        weights: (result.memberWeights && result.memberWeights.get(memberId)) || null,
+        incomplete: isIncomplete
+      };
     }
   }
 }
@@ -1455,6 +2311,58 @@ function validateExperiment(){
       if (!l.alleleNormal || !l.alleleAffected) errors.push({ code:'incomplete-locus', msg:`位点 ${l.name} 等位基因不完整`, locus:l.id });
       if (l.alleleNormal === l.alleleAffected) errors.push({ code:'duplicate-alleles', msg:`位点 ${l.name} 正常/致病等位基因相同`, locus:l.id });
     }
+    for (const [genotypeKey, viability] of Object.entries(l.genotypeViability || {})){
+      const genotype = genotypeFromStorageKey(l, genotypeKey);
+      const genotypeSex = l.chromType === 'y' || (l.chromType === 'x' && (Array.isArray(genotype) ? genotype.length === 1 : typeof genotype === 'string' && genotype.length === 1)) ? 'M' : 'F';
+      if (genotype === null || !isValidGenotype(l, genotypeSex, genotype) || !Number.isFinite(Number(viability)) || Number(viability) < 0 || Number(viability) > 1){
+        errors.push({ code:'invalid-genotype-viability', msg:`位点 ${l.name} 存在无效的基因型存活率规则`, locus:l.id });
+      }
+    }
+  }
+  for (const l of state.loci){
+    const alleleSet = new Set(getLocusAlleles(l));
+    for (const [ruleKey, viability] of Object.entries(l.gameteViability || {})){
+      const rule = parseGameteRuleKey(ruleKey);
+      const value = Number(viability);
+      let bad = !rule || !Number.isFinite(value) || value < 0 || value > 1;
+      if (!bad && rule.allele !== null && !alleleSet.has(rule.allele)) bad = true;
+      if (!bad && rule.chr && (!isSexLinkedLocus(l) || (rule.chr !== 'X' && rule.chr !== 'Y'))) bad = true;
+      if (bad){
+        errors.push({ code:'invalid-gamete-viability', msg:`位点 ${l.name} 存在无效的配子存活率规则（${gameteRuleLabel(l, ruleKey)}）`, locus:l.id });
+      } else if (rule.chr && rule.allele !== null && ((l.chromType === 'x' && rule.chr === 'Y') || (l.chromType === 'y' && rule.chr === 'X'))){
+        warnings.push({ code:'gamete-rule-inapplicable', msg:`位点 ${l.name} 的配子规则 ${gameteRuleLabel(l, ruleKey)} 不会生效：${rule.chr} 配子在该位点不携带等位基因（可改用 ${rule.chr} 表示整条染色体）`, locus:l.id });
+      }
+    }
+  }
+  for (const l of state.loci){
+    for (const [key, value] of Object.entries(l.penetrance || {})){
+      const genotype = genotypeFromStorageKey(l, key);
+      const genotypeSex = l.chromType === 'y' || (l.chromType === 'x' && (Array.isArray(genotype) ? genotype.length === 1 : typeof genotype === 'string' && genotype.length === 1)) ? 'M' : 'F';
+      const v = Number(value);
+      if (genotype === null || !isValidGenotype(l, genotypeSex, genotype) || !Number.isFinite(v) || v < 0 || v > 1){
+        errors.push({ code:'invalid-penetrance', msg:`位点 ${l.name} 存在无效的外显率规则`, locus:l.id });
+      }
+    }
+    if (l.onsetCurve){
+      let ok = Array.isArray(l.onsetCurve);
+      if (ok) l.onsetCurve.forEach((pt, i) => {
+        if (!pt || !Number.isFinite(pt.age) || pt.age < 0 || !Number.isFinite(pt.cum) || pt.cum < 0 || pt.cum > 1) ok = false;
+        else if (i > 0 && (pt.age <= l.onsetCurve[i - 1].age || pt.cum < l.onsetCurve[i - 1].cum)) ok = false;
+      });
+      if (!ok) errors.push({ code:'invalid-onset-curve', msg:`位点 ${l.name} 的年龄累积外显率曲线无效`, locus:l.id });
+    }
+  }
+  for (const m of state.members){
+    if (m.age !== null && m.age !== undefined && normalizeAge(m.age) === null){
+      errors.push({ code:'invalid-age', msg:`成员 ${m.name} 的年龄无效`, member:m.id });
+    }
+    for (const l of state.loci){
+      const g = m.genotypes[l.id];
+      const observed = m.observed && m.observed[l.id];
+      if (observed && hasPenetrance(l) && g !== undefined && g !== '' && !phenotypeCompatible(m, l, g)){
+        errors.push({ code:'phenotype-genotype-conflict', msg:`成员 ${m.name} 位点 ${l.symbol}：记录为${observed === 'affected' ? '已患病' : '未患病'}，与基因型 ${formatGenotype(l, g)} 的外显率不相容`, member:m.id, locus:l.id });
+      }
+    }
   }
   const visited = new Set(), visiting = new Set();
   function dfs(id){
@@ -1474,13 +2382,23 @@ function serializeExperiment(){
     schemaVersion: state.schemaVersion,
     experimentId: state.experimentId,
     createdAt: state.createdAt,
-    loci: state.loci.map(l => ({ ...l })),
+    loci: state.loci.map(l => ({
+      ...l,
+      ...(l.alleles ? { alleles: [...l.alleles] } : {}),
+      ...(l.phenotypeRules ? { phenotypeRules: { ...l.phenotypeRules } } : {}),
+      ...(l.genotypeViability ? { genotypeViability: { ...l.genotypeViability } } : {}),
+      ...(l.gameteViability ? { gameteViability: { ...l.gameteViability } } : {}),
+      ...(l.penetrance ? { penetrance: { ...l.penetrance } } : {}),
+      ...(l.onsetCurve ? { onsetCurve: l.onsetCurve.map(pt => ({ ...pt })) } : {})
+    })),
     members: state.members.map(m => ({
       id:m.id, name:m.name, sex:m.sex,
       parents:[...m.parents], spouse:m.spouse,
       children:[...m.children],
       genotypes:{ ...m.genotypes },
       genotypeMeta:{ ...(m.genotypeMeta || {}) },
+      age: m.age === undefined ? null : m.age,
+      observed:{ ...(m.observed || {}) },
       manualPos: m.manualPos ? { ...m.manualPos } : null
     }))
   };
@@ -1540,6 +2458,23 @@ function renderLoci(){
         </div>
         <div class="field" style="grid-column:1/-1"><label>${tr('locusPhenotypeRules')}</label>
           <textarea data-field="phenotypeRulesText" rows="3" placeholder="IA/IA=A; IA/IB=AB; IA/i=A; IB/IB=B; IB/i=B; i/i=O">${esc(formatPhenotypeRules(l))}</textarea>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label>${tr('locusViability')}</label>
+          <textarea data-field="genotypeViabilityText" rows="2" placeholder="AA=100%; Aa=100%; aa=0%">${esc(formatGenotypeViabilityRules(l))}</textarea>
+          <small class="muted">${tr('locusViabilityHelp')}</small>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label>${tr('locusGameteViability')}</label>
+          <textarea data-field="gameteViabilityText" rows="2" placeholder="A=100%; a=0%${l.chromType === 'autosomal' ? '' : ' / X:a=100%; Y:a=0%'}">${esc(formatGameteViabilityRules(l))}</textarea>
+          <small class="muted">${tr('locusGameteViabilityHelp')}</small>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label>${tr('locusPenetrance')}</label>
+          <textarea data-field="penetranceText" rows="2" placeholder="AA=0%; Aa=80%; aa=100%">${esc(formatGenotypeRuleMap(l, l.penetrance))}</textarea>
+          <small class="muted">${tr('locusPenetranceHelp')}</small>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label>${tr('locusOnsetCurve')}</label>
+          <textarea data-field="onsetCurveText" rows="2" placeholder="10=10%; 20=30%; 40=70%; 60=90%">${esc(formatOnsetCurve(l))}</textarea>
+          <small class="muted">${tr('locusOnsetCurveHelp')}</small>
+          ${l.onsetCurve && l.onsetCurve.length ? `<small style="color:var(--accent)">${esc(onsetRangeText(l))}</small>` : ''}
         </div>
       </div>
     </div>
@@ -1637,6 +2572,9 @@ function renderMembers(){
         <select data-geno-locus="${locus.id}">
           ${options.map(o => `<option value="${esc(o.value)}" ${o.value === current ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
         </select>
+        ${hasPenetrance(locus) ? `<select data-obs-locus="${locus.id}" title="${esc(tr('obsLabel'))}">
+          ${['', 'affected', 'unaffected'].map(v => `<option value="${v}" ${((m.observed && m.observed[locus.id]) || '') === v ? 'selected' : ''}>${esc(v === 'affected' ? tr('obsAffected') : v === 'unaffected' ? tr('obsUnaffected') : tr('obsUnknown'))}</option>`).join('')}
+        </select>` : ''}
       </span>`;
     }).join('');
     const fatherCandidates = state.members.filter(x => x.id !== m.id && (x.sex === 'M' || x.sex === 'U'));
@@ -1669,6 +2607,10 @@ function renderMembers(){
           <option value="F" ${m.sex === 'F' ? 'selected' : ''}>${tr('sexF')}</option>
           <option value="U" ${m.sex === 'U' ? 'selected' : ''}>${tr('sexU')}</option>
         </select>
+      </div>
+      <div class="member-field">
+        <span class="field-tag">${tr('fieldAge')}</span>
+        <input type="number" min="0" max="150" step="1" data-field="age" value="${m.age === null || m.age === undefined ? '' : esc(m.age)}">
       </div>
       <div class="member-field parent-field">
         <span class="field-tag">${tr('fieldFather')} / ${tr('fieldMother')}</span>
@@ -1709,14 +2651,49 @@ function renderCalcSelectors(){
 }
 
 
+function needsAssumptionHtml(result){
+  const list = result.assumptions.map(a =>
+    `<li>${esc(a.role === 'mom' ? L('母本', 'Mother') : L('父本', 'Father'))} ${esc(a.name)} · ${esc(a.locusName)} (${esc(a.symbol)})</li>`).join('');
+  return `<div class="result-block"><h3 style="color:var(--bad)">${tr('calcNeedsAssumptionTitle')}</h3>
+    <div style="font-size:12px">${tr('calcNeedsAssumption')}</div>
+    <ul style="font-size:12px;margin:6px 0 0 18px;padding:0">${list}</ul></div>`;
+}
+function calcModeHtml(result){
+  if (!result || !result.parentInfo) return '';
+  const assumed = result.assumptions && result.assumptions.length > 0;
+  const badge = assumed
+    ? `<span class="infer-badge candidate">${tr('calcModeAssumed')}</span>`
+    : `<span class="infer-badge known">${tr('calcModeExact')}</span>`;
+  const kindLabel = kind => kind === 'assumed' ? tr('srcAssumed') : kind === 'inferred' ? tr('srcInferred') : tr('srcKnown');
+  const rows = result.parentInfo.map(info => `<tr>
+    <td>${esc(info.role === 'mom' ? L('母本', 'Mother') : L('父本', 'Father'))} ${esc(info.name)}</td>
+    <td>${esc(info.locusName)} (${esc(info.symbol)})</td>
+    <td><code>${esc(info.genotypeText)}</code></td>
+    <td${info.kind === 'assumed' ? ' style="color:var(--bad);font-weight:700"' : ''}>${esc(kindLabel(info.kind))}</td></tr>`).join('');
+  return `<div class="result-block"><h3>${tr('calcSourceTitle')} ${badge}</h3>
+    ${assumed ? `<div style="font-size:12px;color:var(--bad);margin-bottom:6px">${tr('calcAssumedNote')}</div>` : ''}
+    <table class="result-table"><thead><tr><th>${L('亲本', 'Parent')}</th><th>${L('位点', 'Locus')}</th><th>${L('基因型', 'Genotype')}</th><th>${L('来源', 'Source')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function gameteSurvivalBlockHtml(result){
+  const gs = result && result.gameteSurvival;
+  if (!gs || !(gs.egg < 1 - 1e-9 || gs.sperm < 1 - 1e-9)) return '';
+  return `<div class="result-block"><h3>${tr('gameteSurvivalTitle')}</h3>
+    <table class="result-table"><thead><tr><th>${L('配子','Gametes')}</th><th>${L('存活比例','Surviving fraction')}</th></tr></thead><tbody>
+      <tr><td>${tr('gameteEgg')}</td><td>${(gs.egg * 100).toFixed(2)}%</td></tr>
+      <tr><td>${tr('gameteSperm')}</td><td>${(gs.sperm * 100).toFixed(2)}%</td></tr>
+    </tbody></table><small class="muted">${tr('gameteSurvivalNote')}</small></div>`;
+}
 function renderCalcResults(){
   const box = $('#calcResults');
   if (!state.lastCalc){ box.innerHTML = `<div class="empty">${tr('calcEmpty')}</div>`; return; }
   const { mom, dad, result } = state.lastCalc;
-  if (!result || !result.size){ box.innerHTML = `<div class="empty">${tr('noData')}</div>`; return; }
+  if (result && result.needsAssumption){ box.innerHTML = needsAssumptionHtml(result); return; }
+  if (!result || !result.size){ box.innerHTML = `<div class="empty">${result && result.survivalRate === 0 ? tr('noViableOffspring') : tr('noData')}</div>`; return; }
   const sexDist = new Map();
   const locusDist = new Map();
   const combinedPhenoDist = new Map();
+  const ageEl = $('#calcAge');
+  const calcAge = ageEl ? normalizeAge(ageEl.value) : null;
   for (const locus of state.loci) locusDist.set(locus.id, new Map());
   for (const [key, p] of result){
     const parts = key.split('|');
@@ -1728,16 +2705,25 @@ function renderCalcResults(){
       const dist = locusDist.get(locus.id);
       dist.set(genoKey, (dist.get(genoKey) || 0) + p);
     });
-    const phenoKey = state.loci.map((locus, idx) => {
+    /* 表型 = 基因型 × 外显率：各位点的表型结果独立展开（外显率不影响基因型分布本身） */
+    let phenoCombos = [{ key: [], p }];
+    state.loci.forEach((locus, idx) => {
       const geno = genotypeFromStorageKey(locus, parts[idx + 1]);
-      const fakeMember = { sex, genotypes: { [locus.id]: geno } };
-      const pheno = getPhenotype(fakeMember, locus).value;
-      return [locus.symbol, pheno];
+      const outcomes = phenotypeOutcomes(locus, sex, geno, calcAge);
+      const next = [];
+      for (const c of phenoCombos) for (const o of outcomes) next.push({ key: [...c.key, [locus.symbol, o.pheno]], p: c.p * o.prob });
+      phenoCombos = next;
     });
-    const phenoKeyJson = JSON.stringify(phenoKey);
-    combinedPhenoDist.set(phenoKeyJson, (combinedPhenoDist.get(phenoKeyJson) || 0) + p);
+    for (const c of phenoCombos){
+      const phenoKeyJson = JSON.stringify(c.key);
+      combinedPhenoDist.set(phenoKeyJson, (combinedPhenoDist.get(phenoKeyJson) || 0) + c.p);
+    }
   }
-  let html = '';
+  let html = calcModeHtml(result);
+  html += gameteSurvivalBlockHtml(result);
+  if (Number.isFinite(result.survivalRate)){
+    html += `<div class="result-block"><h3>${tr('survivalRate')}</h3><div style="font-size:20px;font-weight:800;color:var(--green)">${(result.survivalRate * 100).toFixed(2)}%</div><small class="muted">${L('子代基因型概率已按可存活组合重新归一化。','Offspring genotype probabilities are normalized among viable combinations.')}</small></div>`;
+  }
   html += `<div class="result-block"><h3>${tr('sexProb')}</h3>
     <table class="result-table"><thead><tr><th>${L('性别','Sex')}</th><th>${L('概率','Probability')}</th></tr></thead><tbody>
     ${['F', 'M'].map(s => {
@@ -1758,11 +2744,12 @@ function renderCalcResults(){
     <table class="result-table"><thead><tr><th>${L('表现型组合','Phenotype combination')}</th><th>${L('概率','Probability')}</th></tr></thead><tbody>
     ${[...combinedPhenoDist].sort((a, b) => b[1] - a[1]).map(([key, p]) => {
       const displayKey = JSON.parse(key).map(([sym, pheno], idx) =>
-        `${sym}:${usesAlleleArray(state.loci[idx]) ? pheno : phenoText(pheno)}`
+        `${sym}:${phenoLabel(state.loci[idx], pheno)}`
       ).join(' · ');
       return `<tr><td>${esc(displayKey)}</td><td>${(p * 100).toFixed(2)}%</td></tr>`;
     }).join('')}
     </tbody></table></div>`;
+  if (state.loci.length > 1) html += `<div class="muted" style="font-size:11px;margin-top:6px">${tr('independentNote')}</div>`;
   box.innerHTML = html;
 }
 
@@ -1807,19 +2794,23 @@ function renderInferResults(){
     box.innerHTML = '';
     return;
   }
-  let knownCount = 0, uniqueCount = 0, candidateCount = 0;
+  let knownCount = 0, uniqueCount = 0, candidateCount = 0, incompleteCount = 0;
+  const incompleteSet = r.incompleteMembers || new Set();
   for (const m of state.members){
     if (m.genotypes[locusId]) knownCount++;
     else if (r.memberCandidates.has(m.id)){
       const cands = r.memberCandidates.get(m.id);
-      if (cands.length === 1) uniqueCount++;
+      if (incompleteSet.has(m.id)) incompleteCount++;
+      else if (cands.length === 1) uniqueCount++;
       else if (cands.length > 1) candidateCount++;
     }
   }
   summary.innerHTML = `<div class="result-block">
     <h3>${esc(locus.name)} (${esc(locus.symbol)})</h3>
-    <div style="font-size:12px;color:var(--muted)">${tr('inferSolutions')}: <b>${r.solutions.length}</b>${r.truncated ? ' · ' + tr('inferTruncated') : ''}</div>
+    <div style="font-size:12px;color:var(--muted)">${tr('inferSolutions')}: <b>${r.truncated ? '≥ ' : ''}${r.solutions.length}</b>${r.truncated ? ' · ' + tr('inferTruncated') : ''}</div>
     <div style="font-size:12px;color:var(--muted);margin-top:4px">${tr('inferSummary').replace('{n}', state.members.length).replace('{k}', knownCount).replace('{u}', uniqueCount).replace('{c}', candidateCount)}</div>
+    ${hasPenetrance(locus) && !r.truncated ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">${tr('inferWeightsNote')}</div>` : ''}
+    ${r.truncated ? `<div style="font-size:12px;margin-top:4px;color:${incompleteSet.size ? 'var(--bad)' : 'var(--muted)'}">${(incompleteSet.size ? tr('inferIncompleteWarn') : tr('inferTruncatedVerified')).replace('{n}', r.solutions.length)}${incompleteCount ? ' (' + incompleteCount + ')' : ''}</div>` : ''}
   </div>`;
   let html = `<div class="result-block"><table class="result-table"><thead><tr>
     <th>${tr('inferMember')}</th><th>${tr('fieldSex')}</th><th>${L('状态','Status')}</th><th>${tr('inferValues')}</th>
@@ -1835,8 +2826,13 @@ function renderInferResults(){
       valuesHtml = `<code>${esc(formatGenotype(locus, g))}</code>`;
     } else if (r.memberCandidates.has(m.id)){
       const cands = r.memberCandidates.get(m.id);
-      if (cands.length === 1){ badgeClass = 'inferred'; badgeLabel = tr('inferStatusInferred'); valuesHtml = `<code>${esc(formatGenotype(locus, cands[0]))}</code>`; }
-      else { badgeClass = 'candidate'; badgeLabel = tr('inferStatusCandidate'); valuesHtml = cands.map(c => `<code>${esc(formatGenotype(locus, c))}</code>`).join(' / '); }
+      if (incompleteSet.has(m.id)){ badgeClass = 'candidate'; badgeLabel = tr('inferStatusIncomplete'); valuesHtml = cands.map(c => `<code>${esc(formatGenotype(locus, c))}</code>`).join(' / ') + ` <span class="muted">${tr('inferNeedMore')}</span>`; }
+      else if (cands.length === 1){ badgeClass = 'inferred'; badgeLabel = tr('inferStatusInferred'); valuesHtml = `<code>${esc(formatGenotype(locus, cands[0]))}</code>`; }
+      else {
+        badgeClass = 'candidate'; badgeLabel = tr('inferStatusCandidate');
+        const weights = hasPenetrance(locus) && r.memberWeights ? r.memberWeights.get(m.id) : null;
+        valuesHtml = cands.map((c, i) => `<code>${esc(formatGenotype(locus, c))}</code>${weights ? ` <span class="muted">(${(weights[i] * 100).toFixed(0)}%)</span>` : ''}`).join(' / ');
+      }
     } else { badgeClass = 'skipped'; badgeLabel = tr('inferStatusUnknown'); valuesHtml = '—'; }
     html += `<tr><td>${esc(m.name)}</td><td>${m.sex === 'M' ? tr('sexM') : m.sex === 'F' ? tr('sexF') : tr('sexU')}</td><td><span class="infer-badge ${badgeClass}">${esc(badgeLabel)}</span></td><td>${valuesHtml}</td></tr>`;
   }
@@ -2073,6 +3069,11 @@ function drawPedigreeSymbol(m, x, y, phenotype, genoStatus, locusColor){
       shape += `<polygon points="${x},${y - half} ${x + half},${y} ${x},${y + half}" ${overlayFill}/>`;
     }
   }
+  if (locusColor && phenotype === 'nonpenetrant'){
+    shape += `<circle cx="${x}" cy="${y}" r="5" fill="${locusColor.affected}" pointer-events="none"/>`;
+  } else if (locusColor && phenotype === 'pending'){
+    shape += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="${locusColor.affected}" pointer-events="none">?</text>`;
+  }
   return shape;
 }
 
@@ -2199,7 +3200,7 @@ function renderPedigreeSVG(){
     }
     if (state.detailMode){
       const detailText = filterLocus
-        ? `表型: ${usesAlleleArray(filterLocus) ? phenotype : phenoText(phenotype)}`
+        ? `表型: ${phenoLabel(filterLocus, phenotype)}${normalizeAge(m.age) !== null ? ' · ' + normalizeAge(m.age) + '岁' : ''}`
         : (state.loci.length ? `A:${m.genotypes[state.loci[0].id] ? formatGenotype(state.loci[0], m.genotypes[state.loci[0].id]) : '?'}` : '');
       if (detailText){
         svg += `<text class="pd-geno" x="${x}" y="${y + NODE_HALF + 42}">${esc(detailText)}</text>`;
@@ -2229,6 +3230,8 @@ function renderPedigreeLegend(){
         ${showCarrier ? `<div class="legend-block-item"><span class="legend-shape half" style="background:${color.carrier};border-color:${colors.text}"></span><span>${tr('phenoCarrier')}</span></div>` : ''}
         <div class="legend-block-item"><span class="legend-shape" style="background:${colors.panel2}"></span><span>${tr('phenoNormal')}</span></div>
         <div class="legend-block-item"><span class="legend-shape dashed"></span><span>${tr('phenoUnknown')}</span></div>
+        ${hasPenetrance(locus) ? `<div class="legend-block-item"><span class="legend-shape" style="background:radial-gradient(circle,${color.affected} 28%,transparent 32%)"></span><span>${tr('legNonpenetrant')}</span></div>
+        <div class="legend-block-item"><span class="legend-shape" style="color:${color.affected};font-size:10px;font-weight:700;line-height:12px;text-align:center">?</span><span>${tr('legPending')}</span></div>` : ''}
       </div>
     </div>`;
   });
@@ -2454,6 +3457,9 @@ function renderPanelBasic(m){
         ${spouseCandidates.map(x => `<option value="${x.id}" ${m.spouse === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
       </select>
     </div>
+    <div class="field"><label>${tr('fieldAge')}</label>
+      <input type="number" id="mp-age" min="0" max="150" step="1" value="${m.age === null || m.age === undefined ? '' : esc(m.age)}">
+    </div>
   `;
 
 
@@ -2502,6 +3508,14 @@ function renderPanelBasic(m){
     renderMemberPanel(m.id);
     invalidateInference();
   });
+  $('#mp-age').addEventListener('change', e => {
+    m.age = normalizeAge(e.target.value);
+    renderMembers();
+    renderPedigree();
+    renderMemberPanel(m.id);
+    renderCalcResults();
+    invalidateInference();
+  });
   $('#mp-spouse').addEventListener('change', e => {
     const sid = e.target.value;
     if (!sid) clearSpouse(m.id);
@@ -2514,6 +3528,24 @@ function renderPanelBasic(m){
 }
 
 
+function penetranceInfoHtml(m, locus){
+  if (!hasPenetrance(locus)) return '';
+  const observed = (m.observed && m.observed[locus.id]) || '';
+  const age = normalizeAge(m.age);
+  const g = m.genotypes[locus.id];
+  const pheno = getPhenotype(m, locus).value;
+  let info = `${tr('penetranceCurrentPheno')}: ${esc(phenoLabel(locus, pheno))}`;
+  if (age !== null) info += ` · ${tr('fieldAge')}: ${age}`;
+  if (g !== undefined && g !== '' && geneticPhenotypeOf(m.sex, locus, g) === 'affected'){
+    const pen = getGenotypePenetrance(locus, g), fraction = getOnsetFraction(locus, age);
+    info += `<br>${tr('penetranceGenotype')}: ${formatPercent(pen)}% · ${tr('penetranceAge')}: ${formatPercent(fraction)}% · ${tr('penetranceProb')}: ${formatPercent(pen * fraction)}%`;
+  }
+  const options = ['', 'affected', 'unaffected'].map(v =>
+    `<option value="${v}" ${observed === v ? 'selected' : ''}>${esc(v === 'affected' ? tr('obsAffected') : v === 'unaffected' ? tr('obsUnaffected') : tr('obsUnknown'))}</option>`).join('');
+  return `<div class="field"><label>${esc(locus.symbol)} · ${tr('obsLabel')}</label>
+    <select data-mp-obs="${locus.id}">${options}</select>
+    <small class="muted" style="font-size:10px">${info}</small></div>`;
+}
 function renderPanelGeno(m){
   const box = $('#mp-geno');
   if (!state.loci.length){ box.innerHTML = `<div class="empty">${tr('mpNoLoci')}</div>`; return; }
@@ -2532,9 +3564,19 @@ function renderPanelGeno(m){
           ${options.map(o => `<option value="${esc(o.value)}" ${o.value === current ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
         </select>
         <small class="muted" style="font-size:10px">${tr('mpGenoStatus')}: ${stateInfo.status}${stateInfo.source ? ' · ' + stateInfo.source : ''}</small>
-      </div>
+      </div>${penetranceInfoHtml(m, locus)}
     `;
   }).join('');
+  box.querySelectorAll('[data-mp-obs]').forEach(sel => {
+    sel.addEventListener('change', e => {
+      setObserved(m, sel.dataset.mpObs, e.target.value);
+      renderMembers();
+      renderPedigree();
+      renderMemberPanel(m.id);
+      renderCalcResults();
+      invalidateInference();
+    });
+  });
   box.querySelectorAll('[data-mp-geno]').forEach(sel => {
     sel.addEventListener('change', e => {
       const locusId = sel.dataset.mpGeno;
@@ -2557,16 +3599,19 @@ function renderPanelInfer(m){
   if (!state.loci.length){ box.innerHTML = `<div class="empty">${tr('mpNoLoci')}</div>`; return; }
   const rows = state.loci.map(locus => {
     const stateInfo = getGenotypeState(m, locus.id);
+    const meta = (m.genotypeMeta && m.genotypeMeta[locus.id]) || {};
     let badgeClass, badgeText, valueText;
     if (stateInfo.status === 'known'){
       badgeClass = 'known'; badgeText = tr('inferStatusKnown');
-      valueText = stateInfo.value ? formatGenotype(findLocus(locusId), stateInfo.value) : '—';
+      valueText = stateInfo.value ? formatGenotype(locus, stateInfo.value) : '—';
     } else if (stateInfo.status === 'inferred'){
       badgeClass = 'inferred'; badgeText = tr('inferStatusInferred');
-      valueText = stateInfo.value ? formatGenotype(findLocus(locusId), stateInfo.value) : '—';
+      valueText = stateInfo.value ? formatGenotype(locus, stateInfo.value) : '—';
     } else if (stateInfo.status === 'candidate'){
-      badgeClass = 'candidate'; badgeText = tr('inferStatusCandidate');
-      valueText = (stateInfo.candidates || []).map(c => formatGenotype(findLocus(locusId), c)).join(' / ');
+      badgeClass = 'candidate'; badgeText = meta.incomplete ? tr('inferStatusIncomplete') : tr('inferStatusCandidate');
+      const cands = stateInfo.candidates || [];
+      const weights = meta.weights && meta.weights.length === cands.length && hasPenetrance(locus) ? meta.weights : null;
+      valueText = cands.map((c, i) => formatGenotype(locus, c) + (weights ? ` (${(weights[i] * 100).toFixed(0)}%)` : '')).join(' / ');
     } else {
       badgeClass = 'skipped'; badgeText = tr('inferStatusUnknown');
       valueText = '—';
@@ -2576,7 +3621,7 @@ function renderPanelInfer(m){
     const sourceText = stateInfo.source || '';
     return `<div class="result-block" style="padding:10px;margin-bottom:8px">
       <div style="font-weight:700;font-size:12px">${esc(locus.name)} (${esc(locus.symbol)})</div>
-      <div style="margin-top:4px;display:flex;align-items:center;gap:8px">
+      <div style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span class="infer-badge ${badgeClass}">${esc(badgeText)}</span>
         <code>${esc(valueText)}</code>
       </div>
@@ -2676,7 +3721,7 @@ $('#locusList').addEventListener('input', e => {
   const locus = findLocus(card.dataset.locus);
   if (!locus) return;
   const field = e.target.dataset.field;
-  if (!field || field === 'allelesText' || field === 'phenotypeRulesText') return;
+  if (!field || field === 'allelesText' || field === 'phenotypeRulesText' || field === 'genotypeViabilityText' || field === 'gameteViabilityText' || field === 'penetranceText' || field === 'onsetCurveText') return;
   locus[field] = e.target.value;
   if (field === 'symbol'){
     const sym = e.target.value.toUpperCase();
@@ -2695,7 +3740,7 @@ $('#locusList').addEventListener('change', e => {
   if (field === 'allelesText'){
     const raw = e.target.value.trim();
     const alleles = raw ? raw.split(',').map(allele => allele.trim()) : [];
-    if (raw && (alleles.length < 2 || alleles.some(allele => !allele || /[\/;=]/.test(allele)) || new Set(alleles).size !== alleles.length)){
+    if (raw && (alleles.length < 2 || alleles.some(allele => !allele || /[\/;=:*]/.test(allele)) || new Set(alleles).size !== alleles.length)){
       alert(tr('invalidAlleles'));
       renderLoci();
       return;
@@ -2712,6 +3757,46 @@ $('#locusList').addEventListener('change', e => {
     }
     if (Object.keys(rules).length) locus.phenotypeRules = rules;
     else delete locus.phenotypeRules;
+  } else if (field === 'genotypeViabilityText'){
+    const raw = e.target.value.trim();
+    const rules = raw ? parseGenotypeViabilityRules(locus, raw) : {};
+    if (rules === null){
+      alert(tr('invalidViabilityRules'));
+      renderLoci();
+      return;
+    }
+    if (Object.keys(rules).length) locus.genotypeViability = rules;
+    else delete locus.genotypeViability;
+  } else if (field === 'gameteViabilityText'){
+    const raw = e.target.value.trim();
+    const rules = raw ? parseGameteViabilityRules(locus, raw) : {};
+    if (rules === null){
+      alert(tr('invalidGameteViabilityRules'));
+      renderLoci();
+      return;
+    }
+    if (Object.keys(rules).length) locus.gameteViability = rules;
+    else delete locus.gameteViability;
+  } else if (field === 'penetranceText'){
+    const raw = e.target.value.trim();
+    const rules = raw ? parseGenotypeViabilityRules(locus, raw) : {};
+    if (rules === null){
+      alert(tr('invalidPenetranceRules'));
+      renderLoci();
+      return;
+    }
+    if (Object.keys(rules).length) locus.penetrance = rules;
+    else delete locus.penetrance;
+  } else if (field === 'onsetCurveText'){
+    const raw = e.target.value.trim();
+    const curve = raw ? parseOnsetCurve(raw) : [];
+    if (curve === null){
+      alert(tr('invalidOnsetCurve'));
+      renderLoci();
+      return;
+    }
+    if (curve.length) locus.onsetCurve = curve;
+    else delete locus.onsetCurve;
   } else if (field) {
     locus[field] = e.target.value;
   }
@@ -2782,6 +3867,7 @@ $('#memberList').addEventListener('change', e => {
   const field = e.target.dataset.field;
   const genoLocus = e.target.dataset.genoLocus;
   const parentSlot = e.target.dataset.parentSlot;
+  const obsLocus = e.target.dataset.obsLocus;
 
 
   if (field === 'sex'){
@@ -2838,6 +3924,24 @@ $('#memberList').addEventListener('change', e => {
     renderValidation();
     invalidateInference();
     if (state.selectedMemberId === id) renderMemberPanel(id);
+  } else if (field === 'age'){
+    m.age = normalizeAge(e.target.value);
+    setTimeout(() => {
+      renderMembers();
+      renderPedigree();
+      renderCalcResults();
+      invalidateInference();
+      if (state.selectedMemberId === id) renderMemberPanel(id);
+    }, 0);
+  } else if (obsLocus !== undefined){
+    setObserved(m, obsLocus, e.target.value);
+    setTimeout(() => {
+      renderMembers();
+      renderPedigree();
+      renderCalcResults();
+      invalidateInference();
+      if (state.selectedMemberId === id) renderMemberPanel(id);
+    }, 0);
   } else if (parentSlot !== undefined){
     const slot = parseInt(parentSlot);
     const newParents = [m.parents[0] || '', m.parents[1] || ''];
@@ -2873,13 +3977,13 @@ $('#runCalc').addEventListener('click', () => {
   const mom = findMember(momId);
   const dad = findMember(dadId);
   if (!mom || !dad){ alert(tr('invalidParents')); return; }
-  const result = predictOffspring(mom, dad);
-  state.lastCalc = { mom, dad, result };
+  const assumeNormal = $('#calcAssumeNormal').checked;
+  const result = predictOffspring(mom, dad, { assumeNormal });
+  state.lastCalc = { mom, dad, result, assumeNormal };
   renderCalcResults();
-  if (result && result.size){
-    $('#createChild').style.display = '';
-    $('#randomChild').style.display = '';
-  }
+  const canCreate = !!(result && result.size);
+  $('#createChild').style.display = canCreate ? '' : 'none';
+  $('#randomChild').style.display = canCreate ? '' : 'none';
 });
 
 
@@ -2891,10 +3995,11 @@ function createChildFromKey(key, mom, dad){
     const genotype = genotypeFromStorageKey(locus, parts[idx + 1] || '');
     genotypes[locus.id] = genotype === null ? '' : genotype;
   });
+  const usedAssumption = !!(state.lastCalc && state.lastCalc.result && state.lastCalc.result.assumptions && state.lastCalc.result.assumptions.length);
   const child = addMember({ name: L('子代', 'Child'), sex, genotypes });
   for (const locusId of Object.keys(genotypes)){
     if (genotypes[locusId]){
-      child.genotypeMeta[locusId] = { status:'known', source:'calculation' };
+      child.genotypeMeta[locusId] = { status:'known', source:'calculation', ...(usedAssumption ? { assumed:true } : {}) };
     }
   }
   setParents(child.id, [dad.id, mom.id]);
@@ -2902,7 +4007,7 @@ function createChildFromKey(key, mom, dad){
   renderCalcSelectors();
   renderPedigree();
   invalidateInference();
-  alert(tr('childCreated'));
+  alert(usedAssumption ? tr('childCreatedAssumed') : tr('childCreated'));
 }
 
 
@@ -2928,6 +4033,14 @@ $('#randomChild').addEventListener('click', () => {
   createChildFromKey(key, mom, dad);
 });
 $('#runTests').addEventListener('click', () => renderTestResults());
+$('#calcAge').addEventListener('input', () => renderCalcResults());
+$('#calcAssumeNormal').addEventListener('change', () => {
+  /* 开关变化后，旧结果不再对应当前设置：清空，要求重新计算 */
+  state.lastCalc = null;
+  $('#createChild').style.display = 'none';
+  $('#randomChild').style.display = 'none';
+  renderCalcResults();
+});
 $('#runInfer').addEventListener('click', () => runInferenceNow());
 $('#clearInfer').addEventListener('click', () => {
   const locusId = $('#inferLocusFilter').value;
